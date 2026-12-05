@@ -51,6 +51,9 @@ export default function TrainingPage() {
               </Box>
             </Stack>
             <PlanForm suggestion={data.suggestion} />
+            <Box sx={{ borderTop: 1, borderColor: 'divider', mt: 3, pt: 2 }}>
+              <ClaudeAccess />
+            </Box>
           </CardContent>
         </Card>
       )}
