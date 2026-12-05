@@ -1,10 +1,12 @@
-import { Box, Button, Card, CardActionArea, CardContent, Chip, Stack, Typography } from '@mui/material';
-import { Check as CheckIcon, FitnessCenter as StrengthIcon } from '../icons';
-import { formatKm, todayIso } from '../lib/format';
+import { Box, Button, Card, CardContent, Stack, Typography } from '@mui/material';
+import { ChevronRight, FitnessCenter as StrengthIcon } from '../icons';
+import { todayIso } from '../lib/format';
 import { t } from '../lib/i18n';
 import { navigate } from '../lib/nav';
 import { useTraining } from '../lib/training';
-import { LOOK, PHASE, tx } from './TrainingPage';
+import { ROUNDED } from '../theme';
+import { SessionTile } from './TrainingPage';
+import { PHASE } from './training/look';
 
 /** Home screen: today's training at a glance, or a nudge to set up a plan. */
 export default function TrainingTodayCard() {
@@ -26,33 +28,37 @@ export default function TrainingTodayCard() {
   }
   const today = todayIso();
   const sessions = data.week?.sessions.filter((s) => s.date === today) ?? [];
-  const phase = data.week?.season?.phase;
+  const idx = data.week?.season ? data.season.findIndex((w) => w.weekOf === data.week!.weekOf) : -1;
   return (
-    <Card>
-      <CardActionArea onClick={open}>
-        <CardContent>
-          <Stack direction="row" sx={{ alignItems: 'center', gap: 1, mb: 1 }}>
-            <StrengthIcon color="primary" />
-            <Typography variant="h6" sx={{ flexGrow: 1, lineHeight: 1.2 }}>
-              {t('Training today')}
-            </Typography>
-            {phase && <Chip size="small" label={t(PHASE[phase])} />}
-          </Stack>
-          {sessions.length === 0 && <Typography color="text.secondary">{t('Rest day. Walk, stretch, sleep well.')}</Typography>}
-          <Stack spacing={0.75}>
-            {sessions.map((s) => (
-              <Stack key={s.id} direction="row" sx={{ alignItems: 'center', gap: 1, opacity: s.status === 'skipped' ? 0.5 : 1 }}>
-                <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: LOOK[s.type].color, flexShrink: 0 }} />
-                <Typography sx={{ flexGrow: 1, fontWeight: 600 }} noWrap>
-                  {tx(s.title)}
-                </Typography>
-                {s.status === 'done' && <CheckIcon color="success" fontSize="small" />}
-                {s.actual && <Typography variant="body2" color="text.secondary">{formatKm(s.actual.km * 1000)}</Typography>}
-              </Stack>
-            ))}
-          </Stack>
-        </CardContent>
-      </CardActionArea>
-    </Card>
+    <Box>
+      <Stack direction="row" sx={{ alignItems: 'baseline', mb: 1, gap: 1 }}>
+        <Typography variant="h6" sx={{ fontFamily: ROUNDED, fontWeight: 800, flexGrow: 1 }}>
+          {t('Training today')}
+        </Typography>
+        {idx >= 0 && (
+          <Typography variant="body2" color="text.secondary">
+            {t('Week {n} of {total}', { n: idx + 1, total: data.season.length })} · {t(PHASE[data.week!.season!.phase])}
+          </Typography>
+        )}
+      </Stack>
+      <Stack spacing={1}>
+        {sessions.length === 0 && (
+          <Card>
+            <CardContent sx={{ py: '14px !important' }}>
+              <Typography sx={{ fontWeight: 700 }}>{t('Rest day')}</Typography>
+              <Typography variant="body2" color="text.secondary">
+                {t('Walk, stretch, sleep well.')}
+              </Typography>
+            </CardContent>
+          </Card>
+        )}
+        {sessions.map((s) => (
+          <SessionTile key={s.id} s={s} refPace={data.plan!.ref10kS} onOpen={open} />
+        ))}
+        <Button size="small" endIcon={<ChevronRight />} onClick={open} sx={{ alignSelf: 'flex-end' }}>
+          {t('Whole week')}
+        </Button>
+      </Stack>
+    </Box>
   );
 }

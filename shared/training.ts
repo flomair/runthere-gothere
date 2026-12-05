@@ -34,6 +34,8 @@ export interface TrainingPlan {
   /** Weekly km the runner can do now, and their current longest comfortable run. */
   startKm: number;
   startLongKm: number;
+  /** Current 10k time in seconds; paces are derived from it. */
+  ref10kS?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -80,6 +82,8 @@ export interface PlannedSession {
   details: Txt[];
   km?: number;
   minutes?: number;
+  /** Structure of a run: warm-up, main set, cool-down. */
+  blocks?: Block[];
   exercises?: Exercise[];
 }
 
@@ -238,7 +242,7 @@ export function buildSeason(plan: TrainingPlan): SeasonWeek[] {
       out.push({
         weekOf: w,
         phase: isRace ? 'race' : 'taper',
-        km: round(Math.max(12, peak * f)),
+        km: round(Math.max(isRace ? RACE_KM[race.distance] + 12 : 12, peak * f)),
         longKm: isRace ? RACE_KM[race.distance] : half(Math.max(8, longPeak * (k === taper - 1 ? 0.7 : 0.5))),
         deload: false,
         race,
@@ -330,62 +334,111 @@ function strengthLevel(s: SeasonWeek): { legs: Level | null; upper: Level | null
   }
 }
 
+// ---- workout structure and paces ----
+
+/** Effort of one part of a run. Paces come from the runner's 10k time (see paceRange). */
+export type Intensity = 'easy' | 'long' | 'jog' | 'walk' | 'steady' | 'mp' | 'hmp' | 'threshold' | '10k' | '5k' | 'stride';
+
+export interface Segment {
+  intensity: Intensity;
+  km?: number;
+  seconds?: number;
+}
+
+/** One step of a run: warm-up, a repeated set with recoveries, cool-down. */
+export interface Block {
+  kind: 'warmup' | 'main' | 'cooldown' | 'strides';
+  reps: number;
+  work: Segment;
+  rest?: Segment;
+}
+
+/** Pace window as a share of 10k pace (slow end first: higher = slower). */
+const PACE_FACTOR: Partial<Record<Intensity, [number, number]>> = {
+  easy: [1.27, 1.15],
+  long: [1.25, 1.15],
+  jog: [1.45, 1.3],
+  steady: [1.15, 1.1],
+  mp: [1.11, 1.08],
+  hmp: [1.06, 1.03],
+  threshold: [1.04, 1.01],
+  '10k': [1.01, 0.98],
+  '5k': [0.97, 0.94],
+};
+/** Without a 10k time the estimate assumes 6:00 /km at 10k. */
+const DEFAULT_10K_PACE = 360;
+
+/** Pace range in s/km (slow, fast) for an effort, or null where pace does not apply. */
+export function paceRange(i: Intensity, ref10kS?: number): [number, number] | null {
+  const f = PACE_FACTOR[i];
+  if (!f || !ref10kS) return null;
+  const p = ref10kS / 10;
+  return [Math.round(p * f[0]), Math.round(p * f[1])];
+}
+
+const midPace = (i: Intensity, ref10kS?: number) => {
+  const f = PACE_FACTOR[i] ?? [1.3, 1.3];
+  return ((ref10kS ?? DEFAULT_10K_PACE * 10) / 10) * ((f[0] + f[1]) / 2);
+};
+
+export const raceIntensity = (d: RaceDistance): Intensity => (d === 'marathon' ? 'mp' : d === 'half' ? 'hmp' : d);
+
+/** Seconds for one segment at the middle of its pace window. */
+export const segmentSeconds = (s: Segment, ref10kS?: number) => s.seconds ?? (s.km ?? 0) * midPace(s.intensity, ref10kS);
+const segKm = (s: Segment, ref?: number) => s.km ?? (s.seconds ?? 0) / midPace(s.intensity, ref);
+const segSeconds = (s: Segment, pace: (i: Intensity) => number) => s.seconds ?? (s.km ?? 0) * pace(s.intensity);
+
+/** Distance of a block list in km (time-based parts at the mid pace). */
+export const blocksKm = (blocks: Block[], ref10kS?: number) =>
+  blocks.reduce((n, b) => n + b.reps * segKm(b.work, ref10kS) + (b.rest ? (b.reps - 1) * segKm(b.rest, ref10kS) : 0), 0);
+
+/** Estimated duration in minutes (fast end, slow end), rounded to 5. */
+export function blocksMinutes(blocks: Block[], ref10kS?: number): [number, number] {
+  const ref = ref10kS ?? DEFAULT_10K_PACE * 10;
+  const at = (k: 0 | 1) => (i: Intensity) => ((PACE_FACTOR[i] ?? [1.3, 1.3])[k] * ref) / 10;
+  const total = (pace: (i: Intensity) => number) =>
+    blocks.reduce((n, b) => n + b.reps * segSeconds(b.work, pace) + (b.rest ? (b.reps - 1) * segSeconds(b.rest, pace) : 0), 0) / 60;
+  const r5 = (m: number) => Math.max(5, Math.round(m / 5) * 5);
+  return [r5(total(at(1))), r5(total(at(0)))];
+}
+
+type Main = Omit<Block, 'kind'>;
+const M = (reps: number, work: Segment, rest: Segment): Main => ({ reps, work, rest });
+const jog = (seconds: number): Segment => ({ intensity: 'jog', seconds });
+const MAIN_SETS: Record<'base' | 'half' | 'marathon' | 'short', Main[]> = {
+  base: [M(3, { intensity: 'threshold', seconds: 480 }, jog(120)), M(3, { intensity: 'threshold', seconds: 600 }, jog(120)), M(2, { intensity: 'threshold', seconds: 900 }, jog(180)), M(4, { intensity: 'threshold', seconds: 360 }, jog(90))],
+  half: [M(5, { intensity: 'hmp', km: 1 }, jog(120)), M(3, { intensity: 'hmp', km: 2 }, jog(120)), M(2, { intensity: 'hmp', km: 4 }, jog(180)), M(6, { intensity: 'threshold', km: 0.8 }, jog(90))],
+  marathon: [M(3, { intensity: 'threshold', km: 3 }, jog(120)), M(2, { intensity: 'mp', seconds: 1200 }, jog(180)), M(5, { intensity: 'threshold', km: 1 }, jog(90)), M(2, { intensity: 'threshold', seconds: 900 }, jog(180))],
+  short: [M(6, { intensity: '10k', km: 0.8 }, jog(120)), M(5, { intensity: '10k', km: 1 }, jog(120)), M(8, { intensity: '5k', km: 0.4 }, jog(90)), M(3, { intensity: '10k', km: 2 }, jog(180))],
+};
+const STRIDES: Block = { kind: 'strides', reps: 4, work: { intensity: 'stride', seconds: 20 }, rest: { intensity: 'walk', seconds: 60 } };
+
+/** Warm-up, main set and cool-down that add up to about km. The main set rotates week by week and shrinks to fit. */
+function qualityBlocks(main: Main[], idx: number, km: number): Block[] {
+  const warm = km >= 7 ? 2 : 1.5;
+  const room = km - warm - 1;
+  const len = (m: Main) => blocksKm([{ kind: 'main', ...m }]);
+  // this week's set; fewer reps when it does not fit the run, else the next one that fits
+  let pick: Main = { ...main[idx % main.length] };
+  while (pick.reps > 2 && len(pick) > room) pick = { ...pick, reps: pick.reps - 1 };
+  if (len(pick) > room) {
+    const order = [...main.slice(idx % main.length), ...main.slice(0, idx % main.length)];
+    pick = order.find((m) => len(m) <= room) ?? [...main].sort((a, b) => len(a) - len(b))[0];
+  }
+  const mainKm = blocksKm([{ kind: 'main', ...pick }]);
+  return [
+    { kind: 'warmup', reps: 1, work: { intensity: 'easy', km: warm } },
+    { kind: 'main', ...pick },
+    { kind: 'cooldown', reps: 1, work: { intensity: 'easy', km: Math.max(1, half(km - warm - mainKm)) } },
+  ];
+}
+
+/** Strides and the walks between them count about half a km. */
+const easyBlocks = (km: number, strides = false): Block[] => (strides ? [{ kind: 'main', reps: 1, work: { intensity: 'easy', km: Math.max(2, km - 0.5) } }, STRIDES] : [{ kind: 'main', reps: 1, work: { intensity: 'easy', km } }]);
+
 // ---- the sessions of a week ----
 
 const WEEKDAY = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
-
-/** Main sets for the quality run, rotated week by week. */
-function qualitySet(s: SeasonWeek, idx: number, km: number): Txt[] {
-  const d = s.race?.distance ?? 'half';
-  const warm: Txt = { en: 'Warm up 2 km easy, cool down 1–2 km easy.' };
-  if (s.phase === 'base') {
-    const sets: Txt[] = [
-      { en: '3 × 8 min comfortably hard (threshold), 2 min easy jog between.' },
-      { en: '3 × 10 min comfortably hard (threshold), 2 min easy jog between.' },
-      { en: '2 × 15 min comfortably hard (threshold), 3 min easy jog between.' },
-      { en: '4 × 6 min comfortably hard (threshold), 90 s easy jog between.' },
-    ];
-    return [km < 7 ? sets[0] : sets[idx % sets.length], warm, { en: 'Threshold: you can speak a few words, not sentences.' }];
-  }
-  if (s.phase === 'specific') {
-    const sets: Record<string, Txt[]> = {
-      half: [
-        { en: '5 × 1 km at half-marathon pace, 2 min easy jog between.' },
-        { en: '3 × 2 km at half-marathon pace, 2 min easy jog between.' },
-        { en: '2 × 4 km at half-marathon pace, 3 min easy jog between.' },
-        { en: '6 × 800 m a little faster than half-marathon pace, 90 s jog between.' },
-      ],
-      marathon: [
-        { en: '3 × 3 km comfortably hard (threshold), 2 min easy jog between.' },
-        { en: '2 × 20 min at a steady, controlled effort, 3 min easy jog between.' },
-        { en: '5 × 1 km comfortably hard (threshold), 90 s easy jog between.' },
-        { en: '2 × 15 min comfortably hard (threshold), 3 min easy jog between.' },
-      ],
-      short: [
-        { en: '6 × 800 m at 10k pace, 2 min easy jog between.' },
-        { en: '5 × 1 km at 10k pace, 2 min easy jog between.' },
-        { en: '8 × 400 m at 5k pace, 90 s easy jog between.' },
-        { en: '3 × 2 km at 10k pace, 3 min easy jog between.' },
-      ],
-    };
-    const list = sets[d === 'half' || d === 'marathon' ? d : 'short'];
-    return [list[idx % list.length], warm];
-  }
-  if (s.phase === 'taper') return [{ en: '3 × 1 km at race pace, 2 min easy jog between. Keep it controlled.' }, warm];
-  return [{ en: '2 × 1 km at race pace, 2 min easy jog between. Just to stay sharp.' }, warm];
-}
-
-function longDetails(s: SeasonWeek, idx: number): Txt[] {
-  const easy: Txt = { en: 'Easy, conversational pace. Drink and eat as you would on race day.' };
-  if (s.phase === 'specific' && !s.deload && idx % 2 === 1) {
-    if (s.race?.distance === 'marathon') {
-      const mp = Math.min(16, Math.max(6, Math.round(s.longKm * 0.4)));
-      return [{ en: 'The last {mp} km at goal marathon pace.', vars: { mp } }, easy];
-    }
-    if (s.race?.distance === 'half') return [{ en: 'The last {mp} km at goal half-marathon pace.', vars: { mp: Math.min(8, Math.max(3, Math.round(s.longKm * 0.3))) } }, easy];
-  }
-  return [easy];
-}
 
 function strengthSession(id: string, weekOf: string, date: string, which: 'legs' | 'upper', lv: Level): PlannedSession {
   const exercises = which === 'legs' ? LEGS(lv) : UPPER(lv);
@@ -421,27 +474,39 @@ const mobilitySession = (id: string, weekOf: string, date: string): PlannedSessi
 export function planWeek(s: SeasonWeek, weekIdx: number): PlannedSession[] {
   const w = s.weekOf;
   const day = (i: number) => addDays(w, i);
-  const run = (i: number, type: WorkoutType, km: number, title: Txt, details: Txt[]): PlannedSession => ({ id: `${w}-${WEEKDAY[i]}-run`, weekOf: w, date: day(i), kind: 'run', type, title, details, km });
+  const run = (i: number, type: WorkoutType, title: Txt, blocks: Block[], details: Txt[]): PlannedSession => ({
+    id: `${w}-${WEEKDAY[i]}-run`,
+    weekOf: w,
+    date: day(i),
+    kind: 'run',
+    type,
+    title,
+    details,
+    km: half(blocksKm(blocks)),
+    blocks,
+  });
   const out: PlannedSession[] = [];
   const lv = strengthLevel(s);
-  const strides: Txt = { en: 'At the end 4 × 20 s strides: quick and relaxed, not a sprint, walk back.' };
-  const easyTxt: Txt = { en: 'Easy, you can talk in full sentences. Pace does not matter.' };
+  const easyTxt: Txt = { en: 'Easy, you can talk in full sentences.' };
+  const stridesTxt: Txt = { en: 'Strides: quick and relaxed, not a sprint. Walk back between them.' };
+  const EASY: Txt = { en: 'Easy run' };
+  const EASY_STRIDES: Txt = { en: 'Easy run with strides' };
 
   if (s.phase === 'holiday') {
     const k = Math.max(4, half(s.km / 3));
-    out.push(run(1, 'easy', k, { en: 'Easy {km} km', vars: { km: k } }, [{ en: 'Holiday week: 30–40 min, whenever it fits.' }, easyTxt]));
-    out.push(run(3, 'easy', k, { en: 'Easy {km} km + strides', vars: { km: k } }, [easyTxt, strides]));
-    out.push(run(5, 'easy', k, { en: 'Easy {km} km', vars: { km: k } }, [{ en: 'Holiday week: 30–40 min, whenever it fits.' }, easyTxt]));
+    out.push(run(1, 'easy', EASY, easyBlocks(k), [{ en: 'Holiday week: 30–40 min, whenever it fits.' }, easyTxt]));
+    out.push(run(3, 'easy', EASY_STRIDES, easyBlocks(k, true), [easyTxt, stridesTxt]));
+    out.push(run(5, 'easy', EASY, easyBlocks(k), [{ en: 'Holiday week: 30–40 min, whenever it fits.' }, easyTxt]));
     if (lv.upper) out.push(strengthSession(`${w}-thu-strength`, w, day(3), 'upper', lv.upper));
-    return out;
+    return sortSessions(out);
   }
   if (s.phase === 'recovery' || s.phase === 'maintain') {
     const long = s.longKm;
     const rest = Math.max(MIN_EASY * 2, s.km - long);
     const k = Math.max(MIN_EASY, half(rest / 2));
-    out.push(run(2, 'recovery', k, { en: 'Easy {km} km', vars: { km: k } }, [easyTxt]));
-    out.push(run(4, 'easy', k, { en: 'Easy {km} km + strides', vars: { km: k } }, [easyTxt, strides]));
-    out.push(run(6, 'long', long, { en: 'Steady {km} km', vars: { km: long } }, [easyTxt]));
+    out.push(run(2, 'recovery', { en: 'Recovery run' }, easyBlocks(k), [easyTxt]));
+    out.push(run(4, 'easy', EASY_STRIDES, easyBlocks(k, true), [easyTxt, stridesTxt]));
+    out.push(run(6, 'long', { en: 'Steady long run' }, [{ kind: 'main', reps: 1, work: { intensity: 'long', km: long } }], [easyTxt]));
     if (lv.legs) out.push(strengthSession(`${w}-tue-strength`, w, day(1), 'legs', lv.legs));
     out.push(mobilitySession(`${w}-thu-mobility`, w, day(3)));
     if (lv.upper) out.push(strengthSession(`${w}-fri-strength`, w, day(4), 'upper', lv.upper));
@@ -449,14 +514,16 @@ export function planWeek(s: SeasonWeek, weekIdx: number): PlannedSession[] {
   }
   if (s.phase === 'race' && s.race) {
     const shortRace = s.race.distance === '5k' || s.race.distance === '10k';
+    const ri = raceIntensity(s.race.distance);
     // races on a weekday: the race replaces that day's run
     const raceDay = daysBetween(w, s.race.date);
-    const tue = Math.max(MIN_EASY, half((s.km - RACE_KM[s.race.distance]) * 0.45));
-    const wed = Math.max(MIN_EASY, half((s.km - RACE_KM[s.race.distance]) * 0.3));
-    const fri = Math.max(3, half(Math.min(6, (s.km - RACE_KM[s.race.distance]) * 0.25)));
-    if (raceDay > 1) out.push(run(1, 'tempo', tue, { en: 'Sharpener {km} km', vars: { km: tue } }, qualitySet(s, weekIdx, tue)));
-    if (raceDay > 2) out.push(run(2, 'easy', wed, { en: 'Easy {km} km', vars: { km: wed } }, [easyTxt]));
-    if (raceDay > 4) out.push(run(4, 'easy', fri, { en: 'Shakeout {km} km + strides', vars: { km: fri } }, [{ en: 'Very easy, legs fresh for the race.' }, strides]));
+    const left = s.km - RACE_KM[s.race.distance];
+    const tue = Math.max(5, half(left * 0.45));
+    const wed = Math.max(MIN_EASY, half(left * 0.3));
+    const fri = Math.max(3, half(Math.min(6, left * 0.25)));
+    if (raceDay > 1) out.push(run(1, 'tempo', { en: 'Race-pace sharpener' }, qualityBlocks([M(2, { intensity: ri, km: 1 }, jog(120))], 0, tue), [{ en: 'Just to stay sharp. Controlled, not hard.' }]));
+    if (raceDay > 2) out.push(run(2, 'easy', EASY, easyBlocks(wed), [easyTxt]));
+    if (raceDay > 4) out.push(run(4, 'easy', { en: 'Shakeout with strides' }, easyBlocks(fri, true), [{ en: 'Very easy, legs fresh for the race.' }, stridesTxt]));
     out.push({
       id: `${w}-race`,
       weekOf: w,
@@ -466,6 +533,7 @@ export function planWeek(s: SeasonWeek, weekIdx: number): PlannedSession[] {
       title: { en: 'Race day: {name}', vars: { name: s.race.name } },
       details: [{ en: 'Start controlled, the first km a little slower than goal pace.' }, { en: shortRace ? 'Warm up 10 min easy with a few strides.' : 'Eat a familiar breakfast 3 h before the start.' }],
       km: RACE_KM[s.race.distance],
+      blocks: [{ kind: 'main', reps: 1, work: { intensity: ri, km: RACE_KM[s.race.distance] } }],
     });
     if (lv.upper && raceDay > 3) out.push(strengthSession(`${w}-tue-strength`, w, day(1), 'upper', lv.upper));
     out.push(mobilitySession(`${w}-thu-mobility`, w, day(Math.min(3, Math.max(0, raceDay - 2)))));
@@ -480,12 +548,29 @@ export function planWeek(s: SeasonWeek, weekIdx: number): PlannedSession[] {
   const q = Math.max(minEasy, half(rest * (quality ? 0.38 : 0.34)));
   const e1 = Math.max(minEasy, half((rest - q) / 2));
   const e2 = Math.max(minEasy, half(rest - q - e1));
+  const d = s.race?.distance ?? 'half';
 
-  if (quality) out.push(run(1, s.phase === 'specific' && weekIdx % 2 ? 'intervals' : 'tempo', q, s.phase === 'taper' ? { en: 'Race-pace check {km} km', vars: { km: q } } : { en: 'Quality run {km} km', vars: { km: q } }, qualitySet(s, weekIdx, q)));
-  else out.push(run(1, 'easy', q, { en: 'Easy {km} km + strides', vars: { km: q } }, [easyTxt, strides]));
-  out.push(run(2, 'easy', e1, { en: 'Easy {km} km', vars: { km: e1 } }, [easyTxt]));
-  out.push(run(4, 'easy', e2, { en: 'Easy {km} km + strides', vars: { km: e2 } }, [easyTxt, strides]));
-  out.push(run(6, 'long', long, { en: 'Long run {km} km', vars: { km: long } }, longDetails(s, weekIdx)));
+  if (!quality) out.push(run(1, 'easy', EASY_STRIDES, easyBlocks(q, true), [easyTxt, stridesTxt]));
+  else if (s.phase === 'taper') out.push(run(1, 'tempo', { en: 'Race-pace check' }, qualityBlocks([M(3, { intensity: raceIntensity(d), km: 1 }, jog(120))], 0, q), [{ en: 'Keep it controlled: you should finish feeling you could do more.' }]));
+  else if (s.phase === 'base') out.push(run(1, 'tempo', { en: 'Threshold run' }, qualityBlocks(MAIN_SETS.base, weekIdx, q), [{ en: 'Threshold: comfortably hard. You can speak a few words, not sentences.' }]));
+  else {
+    const set = d === 'half' || d === 'marathon' ? MAIN_SETS[d] : MAIN_SETS.short;
+    out.push(run(1, weekIdx % 2 ? 'intervals' : 'tempo', d === 'half' ? { en: 'Half-marathon pace session' } : d === 'marathon' ? { en: 'Threshold intervals' } : { en: 'Intervals' }, qualityBlocks(set, weekIdx, q), [{ en: 'Even pace across all reps. The last one should feel like the first.' }]));
+  }
+  out.push(run(2, 'easy', EASY, easyBlocks(e1), [easyTxt]));
+  out.push(run(4, 'easy', EASY_STRIDES, easyBlocks(e2, true), [easyTxt, stridesTxt]));
+
+  const longTxt: Txt = { en: 'Easy, conversational pace. Drink and eat as you would on race day.' };
+  const finish = s.phase === 'specific' && !s.deload && weekIdx % 2 === 1 && (d === 'half' || d === 'marathon');
+  if (finish) {
+    const fk = d === 'marathon' ? Math.min(16, Math.max(6, Math.round(long * 0.4))) : Math.min(8, Math.max(3, Math.round(long * 0.3)));
+    out.push(
+      run(6, 'long', d === 'marathon' ? { en: 'Long run with marathon-pace finish' } : { en: 'Long run with half-marathon-pace finish' }, [
+        { kind: 'main', reps: 1, work: { intensity: 'long', km: long - fk } },
+        { kind: 'main', reps: 1, work: { intensity: raceIntensity(d), km: fk } },
+      ], [longTxt]),
+    );
+  } else out.push(run(6, 'long', { en: 'Long run' }, [{ kind: 'main', reps: 1, work: { intensity: 'long', km: long } }], [longTxt]));
   if (lv.legs) out.push(strengthSession(`${w}-tue-strength`, w, day(1), 'legs', lv.legs));
   out.push(mobilitySession(`${w}-thu-mobility`, w, day(3)));
   if (lv.upper) out.push(strengthSession(`${w}-fri-strength`, w, day(4), 'upper', lv.upper));
@@ -555,6 +640,7 @@ export interface PlanInput {
   blackouts?: unknown;
   startKm?: unknown;
   startLongKm?: unknown;
+  ref10kS?: unknown;
 }
 
 /** Check a plan from the client; returns an error message or the clean plan. */
@@ -582,6 +668,12 @@ export function validatePlan(b: PlanInput, today: string, prev: TrainingPlan | n
   const startLongKm = Number(b.startLongKm);
   if (!Number.isFinite(startKm) || startKm < 0 || startKm > 150) return 'Weekly km must be between 0 and 150.';
   if (!Number.isFinite(startLongKm) || startLongKm < 0 || startLongKm > 45) return 'Longest run must be between 0 and 45 km.';
+  let ref10kS: number | undefined;
+  if (b.ref10kS !== undefined && b.ref10kS !== null && b.ref10kS !== '') {
+    ref10kS = Number(b.ref10kS);
+    if (!Number.isFinite(ref10kS) || ref10kS < 1500 || ref10kS > 6000) return '10k time must be between 25:00 and 1:40:00.';
+    ref10kS = Math.round(ref10kS);
+  }
   const now = new Date().toISOString();
   return {
     races,
@@ -590,6 +682,7 @@ export function validatePlan(b: PlanInput, today: string, prev: TrainingPlan | n
     startDate: prev && prev.startDate <= today ? prev.startDate : mondayOf(today),
     startKm: Math.round(startKm),
     startLongKm: Math.round(startLongKm),
+    ...(ref10kS ? { ref10kS } : {}),
     createdAt: prev?.createdAt ?? now,
     updatedAt: now,
   };

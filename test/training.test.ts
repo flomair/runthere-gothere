@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setRepo } from '../server/repo';
 import { memoryRepo } from '../server/repo-memory';
-import { type TrainingPlan, addDays, buildSeason, buildWeek, mondayOf, planWeek, validatePlan } from '../shared/training';
+import { type TrainingPlan, addDays, blocksKm, blocksMinutes, buildSeason, buildWeek, mondayOf, paceRange, planWeek, validatePlan } from '../shared/training';
 import { bearer, fakeVerify, req } from './helpers';
 
 vi.mock('../server/firebase', () => ({
@@ -143,6 +143,41 @@ describe('week sessions', () => {
   });
 });
 
+describe('workout structure and paces', () => {
+  const season = buildSeason(berlin);
+
+  it('gives every run a structure that adds up to its distance', () => {
+    for (let i = 0; i < season.length; i++) {
+      for (const x of planWeek(season[i], i)) {
+        if (x.kind !== 'run' && x.kind !== 'race') continue;
+        expect(x.blocks?.length).toBeGreaterThan(0);
+        expect(Math.abs(blocksKm(x.blocks!) - x.km!)).toBeLessThanOrEqual(0.3);
+      }
+    }
+  });
+
+  it('frames quality runs with warm-up and cool-down', () => {
+    const i = season.findIndex((w) => w.phase === 'specific');
+    const q = planWeek(season[i], i).find((x) => x.type === 'tempo' || x.type === 'intervals')!;
+    expect(q.blocks!.map((b) => b.kind)).toEqual(['warmup', 'main', 'cooldown']);
+    expect(q.blocks![1].rest?.intensity).toBe('jog');
+  });
+
+  it('derives paces from the 10k time, slow end first', () => {
+    const t10 = 57 * 60 + 17;
+    const easy = paceRange('easy', t10)!;
+    const thr = paceRange('threshold', t10)!;
+    expect(easy[0]).toBeGreaterThan(easy[1]);
+    expect(easy[1]).toBeGreaterThan(thr[0]);
+    expect(paceRange('10k', t10)![1]).toBeLessThanOrEqual(344);
+    expect(paceRange('stride', t10)).toBeNull();
+    expect(paceRange('easy')).toBeNull();
+    const [lo, hi] = blocksMinutes([{ kind: 'main', reps: 1, work: { intensity: 'hmp', km: 21.1 } }], t10);
+    expect(lo).toBeGreaterThanOrEqual(120);
+    expect(hi).toBeLessThanOrEqual(135);
+  });
+});
+
 describe('validating a plan', () => {
   const today = '2026-12-05';
   it('accepts a clean plan and starts it this week', () => {
@@ -158,6 +193,9 @@ describe('validating a plan', () => {
     expect(validatePlan({ races: [{ name: 'a', date: '2027-04-04', distance: 'half' }, { name: 'b', date: '2027-04-11', distance: '10k' }], startKm: 10, startLongKm: 5 }, today, null)).toMatch(/three weeks/);
     expect(validatePlan({ races: berlin.races, startKm: 500, startLongKm: 5 }, today, null)).toMatch(/Weekly km/);
     expect(validatePlan({ races: [], startKm: 10, startLongKm: 5 }, today, null)).toMatch(/races/);
+    expect(validatePlan({ races: berlin.races, startKm: 10, startLongKm: 5, ref10kS: 600 }, today, null)).toMatch(/10k time/);
+    const p = validatePlan({ races: berlin.races, startKm: 10, startLongKm: 5, ref10kS: 3437 }, today, null);
+    expect(typeof p === 'object' && p.ref10kS).toBe(3437);
   });
 });
 

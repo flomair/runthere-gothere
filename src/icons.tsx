@@ -13,6 +13,9 @@ import {
   faCalendarDays,
   faCheck,
   faDumbbell,
+  faGaugeHigh,
+  faSpa,
+  faStopwatch,
   faForwardStep,
   faCamera,
   faChevronLeft,
@@ -196,6 +199,9 @@ export const AddBoxOutlined = make(faSquarePlus, 'pop');
 export const AddAPhotoOutlined = make(faCamera, 'pop');
 export const PlayArrowRounded = make(faPlay, 'pop');
 export const FitnessCenter = make(faDumbbell, 'bounce');
+export const SelfImprovement = make(faSpa, 'pop');
+export const TimerOutlined = make(faStopwatch, 'pop');
+export const Speed = make(faGaugeHigh, 'pop');
 export const CalendarMonthOutlined = make(faCalendarDays, 'pop');
 export const Check = make(faCheck, 'pop');
 export const SkipNext = make(faForwardStep, 'nudge');
