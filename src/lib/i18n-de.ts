@@ -983,4 +983,10 @@ export const DE: Record<string, string> = {
   "Fits the distance": "Passt zur Distanz",
   "Private": "Privat",
   "New routes: create them in Strava, then they show up here.": "Neue Routen legst du in Strava an, dann erscheinen sie hier.",
+  // exercise guides
+  "Hide guide": "Anleitung ausblenden",
+  "How to do it": "So geht’s",
+  "Watch out for": "Achte darauf",
+  "Watch the video": "Video ansehen",
+  "Find videos on YouTube": "Videos auf YouTube finden",
 };
