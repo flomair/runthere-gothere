@@ -989,4 +989,18 @@ export const DE: Record<string, string> = {
   "Watch out for": "Achte darauf",
   "Watch the video": "Video ansehen",
   "Find videos on YouTube": "Videos auf YouTube finden",
+  // Claude connector
+  "Connect {client}": "{client} verbinden",
+  "This link is incomplete. Start connecting again in Claude.": "Dieser Link ist unvollständig. Starte die Verbindung in Claude neu.",
+  "{client} asks for access to your training in this app. It will be able to:": "{client} möchte auf dein Training in dieser App zugreifen. Erlaubt wird:",
+  "read your plan, weeks and Strava runs": "deinen Plan, deine Wochen und Strava-Läufe lesen",
+  "change, add and remove sessions": "Einheiten ändern, hinzufügen und entfernen",
+  "write feedback and week notes": "Rückmeldungen und Wochennotizen schreiben",
+  "read your saved Strava routes": "deine gespeicherten Strava-Routen lesen",
+  "Nothing outside training: no journeys, friends or settings. You can revoke the access any time under Training → settings → Access for your coach.": "Nichts außerhalb des Trainings: keine Reisen, Freunde oder Einstellungen. Du kannst den Zugriff jederzeit unter Training → Zahnrad → Zugang für deinen Coach widerrufen.",
+  "You will be sent back to {host}.": "Danach geht es zurück zu {host}.",
+  "Deny": "Ablehnen",
+  "Allow": "Erlauben",
+  "Back to the app": "Zurück zur App",
+  "This link has expired. Start connecting again in Claude.": "Dieser Link ist abgelaufen. Starte die Verbindung in Claude neu.",
 };

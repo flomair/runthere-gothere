@@ -1,8 +1,9 @@
 import { authed } from '../server/access.js';
-import { HttpError, json, readJson } from '../server/http.js';
+import { json, readJson } from '../server/http.js';
 import { repo } from '../server/repo.js';
+import { savePlan } from '../server/training-actions.js';
 import { localToday, trainingResponse } from '../server/training.js';
-import { type PlanInput, validatePlan } from '../shared/training.js';
+import type { PlanInput } from '../shared/training.js';
 
 const noStore = { headers: { 'Cache-Control': 'no-store' } };
 
@@ -13,15 +14,8 @@ export const GET = authed(async (req, user) => {
   return json(await trainingResponse(user.uid, today, url.searchParams.get('week')), noStore);
 }, { apiToken: true });
 
-/** PUT { races, blackouts, startKm, startLongKm, today } – create or change the plan. */
-export const PUT = authed(async (req, user) => {
-  const b = await readJson<PlanInput & { today?: string }>(req);
-  const today = localToday(b.today ?? null);
-  const plan = validatePlan(b, today, await repo.getTrainingPlan(user.uid));
-  if (typeof plan === 'string') throw new HttpError(400, plan);
-  await repo.putTrainingPlan(user.uid, plan);
-  return json(await trainingResponse(user.uid, today, null), noStore);
-}, { apiToken: true });
+/** PUT { races, blackouts, startKm, startLongKm, ref10kS, today } – create or change the plan. */
+export const PUT = authed(async (req, user) => json(await savePlan(user.uid, await readJson<PlanInput & { today?: string }>(req)), noStore), { apiToken: true });
 
 /** DELETE – remove the plan (session changes stay, they are keyed by date). */
 export const DELETE = authed(async (_req, user) => {
