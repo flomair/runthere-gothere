@@ -25,6 +25,7 @@ import MiniMap from './MiniMap';
 import { AnimatedBar, Stagger, StaggerItem } from './motion';
 import SharedJourneys from './SharedJourneys';
 import PlayStrip from './PlayStrip';
+import TrainingTodayCard from './TrainingTodayCard';
 import StravaButton from './StravaButton';
 import { InstallBanner } from './InstallPrompt';
 import { t } from '../lib/i18n';
@@ -243,6 +244,8 @@ export default function JourneyList() {
           {importError}
         </Alert>
       )}
+
+      {me && <TrainingTodayCard />}
 
       {me && journeys.length > 0 && <PlayStrip />}
 

@@ -1,0 +1,49 @@
+import { type PlanSuggestion, type RaceDistance, type TrainingPlan, type TrainingResponse, type TrainingRace, type TrainingWeek, RUN_SPORTS, addDays, buildSeason, buildWeek, daysBetween, isIsoDate, mondayOf } from '../shared/training.js';
+import { repo } from './repo.js';
+
+/**
+ * The runner's local date. The client sends it (the server runs in UTC); anything implausible
+ * falls back to the server's date.
+ */
+export function localToday(param: string | null): string {
+  const utc = new Date().toISOString().slice(0, 10);
+  return isIsoDate(param) && Math.abs(daysBetween(utc, param)) <= 1 ? param : utc;
+}
+
+/** One week with the runner's changes and Strava runs. */
+export async function loadWeek(uid: string, plan: TrainingPlan, weekOf: string): Promise<TrainingWeek> {
+  const [overrides, acts] = await Promise.all([
+    repo.listSessionOverrides(uid, weekOf, weekOf),
+    // stored start dates are UTC; a day of margin covers every time zone, buildWeek filters by local date
+    repo.listActivities(uid, `${addDays(weekOf, -1)}T00:00:00Z`),
+  ]);
+  return buildWeek(plan, weekOf, overrides, acts);
+}
+
+const guessDistance = (name: string): RaceDistance | null =>
+  /half|halb|semi|21/i.test(name) ? 'half' : /marathon|42/i.test(name) ? 'marathon' : /10\s?k|10\s?km/i.test(name) ? '10k' : /5\s?k|5\s?km/i.test(name) ? '5k' : null;
+
+/** Starting values for a new plan: recent weekly km and longest run from Strava, races from journey events. */
+export async function suggestPlan(uid: string, today: string): Promise<PlanSuggestion> {
+  const since = addDays(mondayOf(today), -28);
+  const [acts, journeys] = await Promise.all([repo.listActivities(uid, `${since}T00:00:00Z`), repo.listJourneys(uid)]);
+  const runs = acts.filter((a) => RUN_SPORTS.includes(a.sportType) && a.startDateLocal.slice(0, 10) >= since && a.startDateLocal.slice(0, 10) < mondayOf(today));
+  const km = runs.reduce((n, a) => n + a.distanceM, 0) / 1000 / 4;
+  const longest = runs.reduce((n, a) => Math.max(n, a.distanceM), 0) / 1000;
+  const races: TrainingRace[] = [];
+  for (const j of journeys) {
+    const e = j.event;
+    if (!e || !isIsoDate(e.date) || e.date <= today || races.some((r) => r.date === e.date)) continue;
+    races.push({ name: e.name, date: e.date, distance: guessDistance(e.name) ?? 'half' });
+  }
+  races.sort((a, b) => a.date.localeCompare(b.date));
+  return { startKm: Math.round(km), startLongKm: Math.round(longest), races: races.slice(0, 4) };
+}
+
+export async function trainingResponse(uid: string, today: string, week: string | null): Promise<TrainingResponse> {
+  const plan = await repo.getTrainingPlan(uid);
+  if (!plan) return { plan: null, season: [], week: null, today, suggestion: await suggestPlan(uid, today) };
+  const weekOf = mondayOf(isIsoDate(week) ? week : today);
+  return { plan, season: buildSeason(plan), week: await loadWeek(uid, plan, weekOf), today };
+}
+

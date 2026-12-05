@@ -60,6 +60,8 @@ export const ROUTES: Record<string, () => Promise<RouteModule>> = {
   'strava/sync': () => import('../routes/strava/sync.js'),
   'strava/webhook': () => import('../routes/strava/webhook.js'),
   surroundings: () => import('../routes/surroundings.js'),
+  training: () => import('../routes/training.js'),
+  'training/session': () => import('../routes/training/session.js'),
   'trails/route': () => import('../routes/trails/route.js'),
   'trails/search': () => import('../routes/trails/search.js'),
 };

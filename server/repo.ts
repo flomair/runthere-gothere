@@ -1,6 +1,7 @@
 import { FieldValue } from 'firebase-admin/firestore';
 import { decodePolyline, encodePolyline } from '../shared/geo.js';
 import type { Activity, Bookmark, CoachPlan, Draw, FeedItem, Group, Journey, Milestone, Prize, Quest, Reward, Stage } from '../shared/types.js';
+import type { SessionOverride, TrainingPlan } from '../shared/training.js';
 import { db } from './firebase.js';
 import { migrateJourney } from '../shared/legs.js';
 
@@ -17,6 +18,8 @@ import { migrateJourney } from '../shared/legs.js';
  *   secrets/{uid}                      encrypted Strava tokens and Anthropic key
  *   stravaAthletes/{athleteId}         → uid, for webhook routing
  *   quests/{id}                        friend challenges (fromUid / toUid / toEmail for queries)
+ *   users/{uid}/training/plan          training planner: races, holidays, starting point
+ *   users/{uid}/trainingSessions/{id}  the runner's changes to generated sessions (done, skipped, moved, ticked exercises)
  */
 
 export interface AllowEntry {
@@ -129,6 +132,13 @@ export interface Repo {
 
   getCoachPlan(uid: string, journeyId: string): Promise<CoachPlan | null>;
   putCoachPlan(uid: string, journeyId: string, plan: CoachPlan): Promise<void>;
+
+  getTrainingPlan(uid: string): Promise<TrainingPlan | null>;
+  putTrainingPlan(uid: string, plan: TrainingPlan): Promise<void>;
+  deleteTrainingPlan(uid: string): Promise<void>;
+  /** Session changes for weeks starting fromWeek..toWeek (inclusive). */
+  listSessionOverrides(uid: string, fromWeek: string, toWeek: string): Promise<SessionOverride[]>;
+  putSessionOverride(uid: string, o: SessionOverride): Promise<void>;
 
   incrementStat(uid: string, key: 'stories' | 'postcards' | 'coachPlans'): Promise<void>;
   addPushToken(uid: string, token: string): Promise<void>;
@@ -378,6 +388,23 @@ export const firestoreRepo: Repo = {
   },
   async putCoachPlan(uid, journeyId, plan) {
     await db().collection('users').doc(uid).collection('coach').doc(docId(journeyId)).set(plan);
+  },
+  async getTrainingPlan(uid) {
+    const d = await db().collection('users').doc(uid).collection('training').doc('plan').get();
+    return d.exists ? (d.data() as TrainingPlan) : null;
+  },
+  async putTrainingPlan(uid, plan) {
+    await db().collection('users').doc(uid).collection('training').doc('plan').set(plan);
+  },
+  async deleteTrainingPlan(uid) {
+    await db().collection('users').doc(uid).collection('training').doc('plan').delete();
+  },
+  async listSessionOverrides(uid, fromWeek, toWeek) {
+    const snap = await db().collection('users').doc(uid).collection('trainingSessions').where('weekOf', '>=', fromWeek).where('weekOf', '<=', toWeek).get();
+    return snap.docs.map((d) => d.data() as SessionOverride);
+  },
+  async putSessionOverride(uid, o) {
+    await db().collection('users').doc(uid).collection('trainingSessions').doc(docId(o.id)).set(o);
   },
   async incrementStat(uid, key) {
     await db().collection('users').doc(uid).set({ stats: { [key]: FieldValue.increment(1) } }, { merge: true });

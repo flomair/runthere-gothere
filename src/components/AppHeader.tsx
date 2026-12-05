@@ -40,6 +40,7 @@ import { InstallMobile as InstallMobileIcon } from '../icons';
 import { CollectionsBookmarkOutlined as CollectionsIcon } from '../icons';
 import { SportsKabaddiOutlined as QuestIcon } from '../icons';
 import { CardGiftcardOutlined as GiftIcon } from '../icons';
+import { FitnessCenter as TrainingIcon } from '../icons';
 import { usePlayCount } from './PlayStrip';
 
 export default function AppHeader() {
@@ -228,6 +229,17 @@ export default function AppHeader() {
                   <Switch edge="end" size="small" checked={push.status === 'on'} tabIndex={-1} sx={{ ml: 1 }} />
                 </MenuItem>
               )}
+              <MenuItem
+                onClick={() => {
+                  close();
+                  navigate('/training');
+                }}
+              >
+                <ListItemIcon>
+                  <TrainingIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText primary={t('Training')} secondary={t('Your plan, today and this week')} />
+              </MenuItem>
               <MenuItem
                 onClick={() => {
                   close();

@@ -15,8 +15,9 @@ const GroupView = lazy(() => import('./components/GroupView'));
 const QuestsPage = lazy(() => import('./components/QuestsPage'));
 const CollectionPage = lazy(() => import('./components/CollectionPage'));
 const PublicView = lazy(() => import('./components/PublicView'));
+const TrainingPage = lazy(() => import('./components/TrainingPage'));
 
-/** Tiny hash router: #/ (list), #/j/<id>, #/j/<id>/diary, #/j/<id>/trip, #/g/<id> (shared journey), #/s/<token> (public), #/collection, #/play (challenges & gifts; #/quests too), #/admin. */
+/** Tiny hash router: #/ (list), #/training, #/j/<id>, #/j/<id>/diary, #/j/<id>/trip, #/g/<id> (shared journey), #/s/<token> (public), #/collection, #/play (challenges & gifts; #/quests too), #/admin. */
 function useHashRoute() {
   const [hash, setHash] = useState(() => window.location.hash);
   useEffect(() => {
@@ -35,6 +36,7 @@ function useHashRoute() {
     admin: hash.startsWith('#/admin'),
     collection: hash.startsWith('#/collection'),
     quests: hash.startsWith('#/quests') || hash.startsWith('#/play'),
+    training: hash.startsWith('#/training'),
   };
 }
 
@@ -53,7 +55,7 @@ function useStravaFlash() {
 }
 
 function Main() {
-  const { journeyId, sub, groupId, admin, collection, quests } = useHashRoute();
+  const { journeyId, sub, groupId, admin, collection, quests, training } = useHashRoute();
   const { journeys, status, error } = useJourneyState();
   const journey = journeyId ? journeys.find((j) => j.id === journeyId) : undefined;
   const [flash, clearFlash] = useStravaFlash();
@@ -67,9 +69,13 @@ function Main() {
             {error}
           </Alert>
         )}
-        <PageTransition routeKey={admin ? 'admin' : collection ? 'collection' : quests ? 'quests' : groupId ? `g/${groupId}` : journey ? `${journey.id}${sub ? `/${sub}` : ''}` : status === 'ready' || status === 'error' ? 'list' : 'loading'}>
+        <PageTransition routeKey={admin ? 'admin' : training ? 'training' : collection ? 'collection' : quests ? 'quests' : groupId ? `g/${groupId}` : journey ? `${journey.id}${sub ? `/${sub}` : ''}` : status === 'ready' || status === 'error' ? 'list' : 'loading'}>
         {admin ? (
             <AdminPage />
+          ) : training ? (
+            <Suspense fallback={<CircularProgress sx={{ display: 'block', mx: 'auto', mt: 8 }} />}>
+              <TrainingPage />
+            </Suspense>
           ) : quests ? (
             <Suspense fallback={<CircularProgress sx={{ display: 'block', mx: 'auto', mt: 8 }} />}>
               <QuestsPage />
