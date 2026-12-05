@@ -400,15 +400,15 @@ export interface Block {
   rest?: Segment;
 }
 
-/** Pace window as a share of 10k pace (slow end first: higher = slower). */
+/** Pace window as a share of 10k pace (slow end first: higher = slower). Easy, long and threshold follow trainingsplan-2027 (version 2). */
 const PACE_FACTOR: Partial<Record<Intensity, [number, number]>> = {
-  easy: [1.27, 1.15],
-  long: [1.25, 1.15],
+  easy: [1.205, 1.09],
+  long: [1.22, 1.12],
   jog: [1.45, 1.3],
   steady: [1.15, 1.1],
   mp: [1.11, 1.08],
   hmp: [1.06, 1.03],
-  threshold: [1.04, 1.01],
+  threshold: [1.022, 0.995],
   '10k': [1.01, 0.98],
   '5k': [0.97, 0.94],
 };

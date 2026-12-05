@@ -67,6 +67,8 @@ export const ROUTES: Record<string, () => Promise<RouteModule>> = {
   'strava/routes': () => import('../routes/strava/routes.js'),
   tokens: () => import('../routes/tokens.js'),
   mcp: () => import('../routes/mcp.js'),
+  intervals: () => import('../routes/intervals.js'),
+  'intervals/sync': () => import('../routes/intervals/sync.js'),
   'oauth/register': () => import('../routes/oauth/register.js'),
   'oauth/authorize': () => import('../routes/oauth/authorize.js'),
   'oauth/approve': () => import('../routes/oauth/approve.js'),

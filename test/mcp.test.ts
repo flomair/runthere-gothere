@@ -80,7 +80,7 @@ describe('MCP connector with OAuth', () => {
       expect(init.result.protocolVersion).toBe('2025-06-18');
       expect((await rpc({ jsonrpc: '2.0', method: 'notifications/initialized' })).status).toBe(202);
       const list = (await (await rpc({ jsonrpc: '2.0', id: 2, method: 'tools/list' })).json()) as { result: { tools: { name: string }[] } };
-      expect(list.result.tools.map((x) => x.name)).toEqual(['get_training', 'get_weeks', 'save_plan', 'update_session', 'add_session', 'set_week_note', 'list_strava_routes']);
+      expect(list.result.tools.map((x) => x.name)).toEqual(['get_training', 'get_weeks', 'save_plan', 'update_session', 'add_session', 'set_week_note', 'sync_intervals', 'list_strava_routes']);
 
       const call = async (name: string, args: unknown) => (await (await rpc({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name, arguments: args } })).json()) as { result: { content: { text: string }[]; isError?: boolean } };
       const saved = await call('save_plan', { races: [{ name: 'Berliner Halbmarathon', date: '2027-04-04', distance: 'half' }], startKm: 12, startLongKm: 8, ref10kS: 3570, today: '2026-12-05' });

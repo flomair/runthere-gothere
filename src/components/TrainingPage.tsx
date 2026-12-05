@@ -8,6 +8,7 @@ import { type SeasonWeek, type SessionPatch, type TrainingPlan, type TrainingSes
 import { ROUNDED, WIDGET_GRADIENT } from '../theme';
 import { AnimatedBar } from './motion';
 import ClaudeAccess from './training/ClaudeAccess';
+import IntervalsSection from './training/IntervalsSection';
 import PlanForm from './training/PlanForm';
 import WorkoutSheet from './training/WorkoutSheet';
 import { KIND_ICON, LOOK, PHASE, kmText, sessionMeta, tx } from './training/look';
@@ -74,6 +75,9 @@ export default function TrainingPage() {
         <DialogTitle>{t('Edit plan')}</DialogTitle>
         <DialogContent>
           {data?.plan && <PlanForm initial={data.plan} onSaved={() => setEditing(false)} />}
+          <Box sx={{ borderTop: 1, borderColor: 'divider', mt: 3, pt: 2 }}>
+            <IntervalsSection />
+          </Box>
           <Box sx={{ borderTop: 1, borderColor: 'divider', mt: 3, pt: 2 }}>
             <ClaudeAccess />
           </Box>
