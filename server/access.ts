@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { HttpError, handle } from './http.js';
 import { verifyIdToken } from './firebase.js';
 import { repo } from './repo.js';
@@ -16,14 +17,28 @@ export function adminEmails(): string[] {
   return (process.env.ADMIN_EMAILS ?? '').split(/[,\s;]+/).filter(Boolean).map(normalizeEmail);
 }
 
+export const API_TOKEN_PREFIX = 'rtgt_';
+export const hashToken = (t: string) => createHash('sha256').update(t).digest('hex');
+
 /**
  * Verifies the Firebase ID token (Authorization: Bearer …) and checks the allowlist.
+ * With allowApiToken, a personal API key (rtgt_…) is accepted too; keys only work on routes that opt in.
  * 401 = not signed in, 403 = signed in but not allowed.
  */
-export async function requireUser(req: Request): Promise<User> {
+export async function requireUser(req: Request, allowApiToken = false): Promise<User> {
   const header = req.headers.get('authorization') ?? '';
   const token = /^Bearer\s+(.+)$/i.exec(header)?.[1];
   if (!token) throw new HttpError(401, 'Please sign in');
+  if (token.startsWith(API_TOKEN_PREFIX)) {
+    if (!allowApiToken) throw new HttpError(403, 'API keys only work for the training routes');
+    const hash = hashToken(token);
+    const k = await repo.getApiToken(hash);
+    if (!k) throw new HttpError(401, 'Unknown or revoked API key');
+    const isAdmin = adminEmails().includes(k.email);
+    if (!isAdmin && !(await repo.isAllowed(k.email))) throw new HttpError(403, `not_allowed: ${k.email}`);
+    await repo.touchApiToken(hash, new Date().toISOString());
+    return { uid: k.uid, email: k.email, isAdmin };
+  }
   let t;
   try {
     t = await verifyIdToken(token);
@@ -37,9 +52,9 @@ export async function requireUser(req: Request): Promise<User> {
   return { uid: t.uid, email, name: t.name, picture: t.picture, isAdmin };
 }
 
-/** Like `handle`, but only for signed-in, allowlisted users. */
-export function authed(fn: (req: Request, user: User) => Promise<Response>) {
-  return handle(async (req) => fn(req, await requireUser(req)));
+/** Like `handle`, but only for signed-in, allowlisted users. apiToken: personal API keys are accepted too. */
+export function authed(fn: (req: Request, user: User) => Promise<Response>, opts: { apiToken?: boolean } = {}) {
+  return handle(async (req) => fn(req, await requireUser(req, opts.apiToken)));
 }
 
 /** Only for admins (ADMIN_EMAILS). */

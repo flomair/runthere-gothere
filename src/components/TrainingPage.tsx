@@ -7,6 +7,7 @@ import { navigate } from '../lib/nav';
 import { type SeasonWeek, type SessionPatch, type TrainingPlan, type TrainingSession, type TrainingWeek, addDays, mondayOf, useSessionActions, useTraining } from '../lib/training';
 import { ROUNDED, WIDGET_GRADIENT } from '../theme';
 import { AnimatedBar } from './motion';
+import ClaudeAccess from './training/ClaudeAccess';
 import PlanForm from './training/PlanForm';
 import WorkoutSheet from './training/WorkoutSheet';
 import { KIND_ICON, LOOK, PHASE, kmText, sessionMeta, tx } from './training/look';
@@ -61,7 +62,12 @@ export default function TrainingPage() {
       )}
       <Dialog open={editing} onClose={() => setEditing(false)} fullWidth maxWidth="sm">
         <DialogTitle>{t('Edit plan')}</DialogTitle>
-        <DialogContent>{data?.plan && <PlanForm initial={data.plan} onSaved={() => setEditing(false)} />}</DialogContent>
+        <DialogContent>
+          {data?.plan && <PlanForm initial={data.plan} onSaved={() => setEditing(false)} />}
+          <Box sx={{ borderTop: 1, borderColor: 'divider', mt: 3, pt: 2 }}>
+            <ClaudeAccess />
+          </Box>
+        </DialogContent>
       </Dialog>
     </Stack>
   );
@@ -148,6 +154,17 @@ function WeekPanel({ week, plan, today, onWeek }: { week: TrainingWeek; plan: Tr
         </CardContent>
       </Card>
 
+      {week.note && (
+        <Box sx={{ bgcolor: 'action.hover', borderRadius: 3, p: 2, borderLeft: 0 }}>
+          <Typography variant="overline" color="primary" sx={{ fontWeight: 800 }}>
+            {t('Coach note for this week')}
+          </Typography>
+          <Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>
+            {week.note}
+          </Typography>
+        </Box>
+      )}
+
       <Stack spacing={1.25}>
         {days.map((d) => {
           const ses = week.sessions.filter((s) => s.date === d);
@@ -217,6 +234,7 @@ export function SessionTile({ s, refPace, onOpen, onToggle }: { s: TrainingSessi
             <Typography variant="body2" color="text.secondary" noWrap>
               {s.actual ? t('{km} run', { km: kmText(s.actual.km) }) : sessionMeta(s, refPace)}
               {s.movedFrom ? ` · ${t('moved')}` : ''}
+              {s.feedback ? ` · ${t('Feedback')}` : ''}
             </Typography>
           </Box>
         </ButtonBase>

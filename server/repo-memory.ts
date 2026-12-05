@@ -1,5 +1,6 @@
 import type { Activity, Bookmark, CoachPlan, Draw, FeedItem, Group, Journey, Milestone, Prize, Quest, Reward, Stage } from '../shared/types.js';
 import type { SessionOverride, TrainingPlan } from '../shared/training.js';
+import type { ApiToken } from './repo.js';
 import { type AllowEntry, type Repo, type Secrets, type UserDoc, fromStored, fromStoredGroup, toStored, toStoredGroup } from './repo.js';
 import { migrateJourney } from '../shared/legs.js';
 
@@ -30,6 +31,7 @@ export function memoryRepo(): Repo & { dump: () => unknown } {
   const coach = new Map<string, Map<string, CoachPlan>>();
   const trainingPlans = new Map<string, TrainingPlan>();
   const overrides = new Map<string, Map<string, SessionOverride>>();
+  const tokens = new Map<string, ApiToken>();
   const quests = new Map<string, Quest>();
   const stages = new Map<string, Map<string, Stage>>();
   const prizes = new Map<string, Map<string, Prize>>();
@@ -122,6 +124,14 @@ export function memoryRepo(): Repo & { dump: () => unknown } {
     deleteTrainingPlan: async (uid) => void trainingPlans.delete(uid),
     listSessionOverrides: async (uid, fromWeek, toWeek) => [...sub(overrides, uid).values()].filter((o) => o.weekOf >= fromWeek && o.weekOf <= toWeek).map((o) => structuredClone(o)),
     putSessionOverride: async (uid, o) => void sub(overrides, uid).set(o.id, structuredClone(o)),
+    putApiToken: async (t) => void tokens.set(t.hash, structuredClone(t)),
+    getApiToken: async (h) => structuredClone(tokens.get(h) ?? null),
+    listApiTokens: async (uid) => [...tokens.values()].filter((t) => t.uid === uid).map((t) => structuredClone(t)),
+    deleteApiToken: async (h) => void tokens.delete(h),
+    touchApiToken: async (h, at) => {
+      const t = tokens.get(h);
+      if (t) t.lastUsedAt = at;
+    },
     incrementStat: async (uid, key) => {
       const u = users.get(uid) ?? {};
       users.set(uid, { ...u, stats: { ...(u.stats ?? {}), [key]: (u.stats?.[key] ?? 0) + 1 } });

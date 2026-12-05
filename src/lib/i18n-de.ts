@@ -945,4 +945,18 @@ export const DE: Record<string, string> = {
   "Enter the 10k time as mm:ss, e.g. 57:30.": "Gib die 10-km-Zeit als mm:ss ein, z. B. 57:30.",
   "Current 10k time (mm:ss)": "Aktuelle 10-km-Zeit (mm:ss)",
   "Optional. Your target paces are worked out from it; update it when you get faster.": "Optional. Daraus werden deine Ziel-Paces berechnet; aktualisier sie, wenn du schneller wirst.",
+  // training: coach access
+  "Copy": "Kopieren",
+  "Access for your coach": "Zugang für deinen Coach",
+  "A key lets Claude read your plan and write sessions, feedback and notes. It only works for training, not for anything else in the app. Revoke it here at any time.": "Mit einem Schlüssel kann Claude deinen Plan lesen und Einheiten, Rückmeldungen und Notizen eintragen. Er gilt nur fürs Training, nicht für den Rest der App. Du kannst ihn hier jederzeit widerrufen.",
+  "Copy the key now. It is shown only once.": "Kopier den Schlüssel jetzt. Er wird nur einmal angezeigt.",
+  "Copied": "Kopiert",
+  "Last used {date}": "Zuletzt genutzt {date}",
+  "Not used yet": "Noch nicht genutzt",
+  "Revoke": "Widerrufen",
+  "Create key": "Schlüssel erzeugen",
+  "Coach note for this week": "Notiz vom Coach zu dieser Woche",
+  "Feedback": "Rückmeldung",
+  "Feedback from your coach": "Rückmeldung vom Coach",
+  "adjusted": "angepasst",
 };
