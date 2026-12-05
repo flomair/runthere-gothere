@@ -179,7 +179,7 @@ function WeekPanel({ week, plan, today, onWeek }: { week: TrainingWeek; plan: Tr
                 <Typography variant="caption" sx={{ display: 'block', fontWeight: 800, textTransform: 'uppercase', color: isToday ? 'primary.main' : 'text.secondary', lineHeight: 1.2 }}>
                   {formatDate(d, { weekday: 'short' })}
                 </Typography>
-                <Box sx={{ mx: 'auto', mt: 0.25, width: 34, height: 34, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: isToday ? 'primary.main' : 'transparent', color: isToday ? '#fff' : 'text.primary' }}>
+                <Box sx={{ mx: 'auto', mt: 0.25, width: 34, height: 34, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: isToday ? 'primary.main' : 'transparent', color: isToday ? 'primary.contrastText' : 'text.primary' }}>
                   <Typography sx={{ fontFamily: ROUNDED, fontWeight: 800, fontSize: '1.1rem' }}>{Number(d.slice(8))}</Typography>
                 </Box>
               </Box>
