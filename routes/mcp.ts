@@ -1,6 +1,7 @@
 import { type User, requireUser } from '../server/access.js';
 import { HttpError, json, originOf } from '../server/http.js';
 import { repo } from '../server/repo.js';
+import { syncIntervals } from '../server/intervals.js';
 import { listRoutes } from '../server/strava.js';
 import { tokensFor } from '../server/sync.js';
 import { addSession, patchSession, savePlan, setWeekNote } from '../server/training-actions.js';
@@ -73,6 +74,11 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { weekOf: { type: 'string', description: 'Any day of the week' }, note: { type: 'string' } }, required: ['weekOf', 'note'] },
   },
   {
+    name: 'sync_intervals',
+    description: 'Send the planned runs of the next 14 days to Intervals.icu (structured, with heart-rate zones), from where Watchletic puts them on the watch. Happens automatically after changes and daily; use this to force it or to check the result.',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
     name: 'list_strava_routes',
     description: "The runner's saved Strava routes (id, name, km, elevation, type 2 = run) to link to runs with update_session.route.",
     inputSchema: { type: 'object', properties: {} },
@@ -106,6 +112,11 @@ async function callTool(user: User, name: string, a: Args): Promise<unknown> {
     }
     case 'set_week_note':
       return { week: await setWeekNote(user.uid, a.weekOf, a.note) };
+    case 'sync_intervals': {
+      const r = await syncIntervals(user.uid);
+      if (!r) throw new HttpError(409, 'Intervals.icu is not connected in the app (Training → settings), or there is no plan');
+      return r;
+    }
     case 'list_strava_routes': {
       const [tokens, doc] = await Promise.all([tokensFor(user.uid), repo.getUser(user.uid)]);
       if (!tokens || !doc?.strava?.athleteId) throw new HttpError(409, 'Strava is not connected');

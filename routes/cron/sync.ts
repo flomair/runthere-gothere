@@ -30,5 +30,18 @@ export const GET = handle(async (req) => {
       results[uid] = `error: ${e instanceof Error ? e.message : e}`;
     }
   }
-  return json({ users: uids.length, results });
+  // training plans: roll the two-week window on Intervals.icu forward
+  const { syncIntervals } = await import('../../server/intervals.js');
+  const intervalsUsers = (await repo.listUsers()).filter((u) => u.intervals);
+  const intervals: Record<string, string> = {};
+  for (const u of intervalsUsers) {
+    if (Date.now() - started > 55_000) break;
+    try {
+      const r = await syncIntervals(u.uid);
+      intervals[u.uid] = r ? `${r.sent} sent, ${r.deleted} deleted` : 'no plan';
+    } catch (e) {
+      intervals[u.uid] = `error: ${e instanceof Error ? e.message : e}`;
+    }
+  }
+  return json({ users: uids.length, results, intervals });
 });

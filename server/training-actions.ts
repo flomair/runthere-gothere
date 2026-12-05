@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { type PlanInput, type PlannedSession, type SessionOverride, type TrainingWeek, addDays, buildSeason, isIsoDate, mondayOf, parseSessionContent, planWeek, validatePlan } from '../shared/training.js';
 import { HttpError } from './http.js';
 import { repo } from './repo.js';
+import { syncIntervalsQuietly } from './intervals.js';
 import { getRoute } from './strava.js';
 import { tokensFor } from './sync.js';
 import { loadWeek, localToday, trainingResponse } from './training.js';
@@ -123,6 +124,8 @@ export async function patchSession(uid: string, b: SessionPatchBody): Promise<Tr
   }
 
   await repo.putSessionOverride(uid, o);
+  // what the watch shows changed: send it on to Intervals.icu
+  if (b.replace !== undefined || b.removed !== undefined || b.date !== undefined || b.status !== undefined) await syncIntervalsQuietly(uid);
   return loadWeek(uid, plan, weekOf);
 }
 
@@ -139,6 +142,7 @@ export async function addSession(uid: string, b: Record<string, unknown>): Promi
   const id = `${weekOf}-x-${randomBytes(4).toString('hex')}`;
   const now = new Date().toISOString();
   await repo.putSessionOverride(uid, { id, weekOf, date: b.date, added: true, replace: c, updatedAt: now });
+  await syncIntervalsQuietly(uid);
   return { id, week: await loadWeek(uid, plan, weekOf) };
 }
 
@@ -160,5 +164,6 @@ export async function savePlan(uid: string, b: PlanInput & { today?: string }) {
   const plan = validatePlan(b, today, await repo.getTrainingPlan(uid));
   if (typeof plan === 'string') throw new HttpError(400, plan);
   await repo.putTrainingPlan(uid, plan);
+  await syncIntervalsQuietly(uid);
   return trainingResponse(uid, today, null);
 }

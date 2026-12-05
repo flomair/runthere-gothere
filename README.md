@@ -52,6 +52,7 @@ routes/         the /api handlers (all require sign-in except Strava's callbacks
   training/     session.ts: done / skipped, move, tick exercises, weights; replace, add (POST), remove, feedback
                 weeks.ts: up to 16 weeks at once; note.ts: the coach's note per week
   strava/routes.ts  saved Strava routes (private ones need the read_all scope) to link to training runs
+  intervals.ts  Intervals.icu connection (key stored encrypted); intervals/sync.ts sends the next 14 days now
   mcp.ts        MCP server (Streamable HTTP) for Claude: training tools, auth via OAuth or a personal key
   oauth/        register (dynamic client registration), authorize, approve (consent at #/connect), token (PKCE)
   well-known.ts OAuth discovery (/.well-known/oauth-protected-resource, oauth-authorization-server)

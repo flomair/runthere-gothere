@@ -1003,4 +1003,18 @@ export const DE: Record<string, string> = {
   "Allow": "Erlauben",
   "Back to the app": "Zurück zur App",
   "This link has expired. Start connecting again in Claude.": "Dieser Link ist abgelaufen. Starte die Verbindung in Claude neu.",
+  // Intervals.icu
+  "Watch: Intervals.icu": "Uhr: Intervals.icu",
+  "Your runs of the next two weeks go to Intervals.icu with heart-rate zones, after every change and once a day. Watchletic and other watch apps pick them up from there.": "Deine Läufe der nächsten zwei Wochen gehen mit Pulszonen nach Intervals.icu, nach jeder Änderung und einmal am Tag. Watchletic und andere Uhren-Apps holen sie von dort.",
+  "Connected{name}.": "Verbunden{name}.",
+  "Last sent {date}: {n} runs.": "Zuletzt übertragen {date}: {n} Läufe.",
+  "Last attempt failed: {error}": "Letzter Versuch fehlgeschlagen: {error}",
+  "Sent to Intervals.icu.": "An Intervals.icu übertragen.",
+  "Send now": "Jetzt übertragen",
+  "Disconnected.": "Getrennt.",
+  "Disconnect": "Trennen",
+  "Athlete id": "Athleten-ID",
+  "Find the key in Intervals.icu under Settings → Developer Settings. Athlete id 0 means your own account.": "Den Schlüssel findest du in Intervals.icu unter Settings → Developer Settings. Athleten-ID 0 steht für dein eigenes Konto.",
+  "Connected and sent.": "Verbunden und übertragen.",
+  "Connect": "Verbinden",
 };

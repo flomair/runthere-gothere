@@ -60,6 +60,16 @@ export interface UserDoc {
     syncedFrom?: number;
   } | null;
   ai?: { masked: string; workspaceId?: string; updatedAt: string } | null;
+  /** Intervals.icu connection (the key itself is in secrets). */
+  intervals?: {
+    athleteId: string;
+    name?: string;
+    connectedAt: string;
+    lastSyncAt?: string;
+    lastCount?: number;
+    lastError?: string | null;
+    lastErrorAt?: string;
+  } | null;
   stats?: { stories?: number; postcards?: number; coachPlans?: number };
   /** FCM registration tokens of the devices that turned on notifications. */
   pushTokens?: string[];
@@ -72,6 +82,8 @@ export interface Secrets {
   strava?: string | null;
   /** sealed('ai-key', { key, workspaceId }) */
   ai?: string | null;
+  /** sealed('intervals-key', { key }) */
+  intervals?: string | null;
 }
 
 export interface Repo {
