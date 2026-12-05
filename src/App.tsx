@@ -16,6 +16,7 @@ const QuestsPage = lazy(() => import('./components/QuestsPage'));
 const CollectionPage = lazy(() => import('./components/CollectionPage'));
 const PublicView = lazy(() => import('./components/PublicView'));
 const TrainingPage = lazy(() => import('./components/TrainingPage'));
+const ConnectPage = lazy(() => import('./components/ConnectPage'));
 
 /** Tiny hash router: #/ (list), #/training, #/j/<id>, #/j/<id>/diary, #/j/<id>/trip, #/g/<id> (shared journey), #/s/<token> (public), #/collection, #/play (challenges & gifts; #/quests too), #/admin. */
 function useHashRoute() {
@@ -37,6 +38,7 @@ function useHashRoute() {
     collection: hash.startsWith('#/collection'),
     quests: hash.startsWith('#/quests') || hash.startsWith('#/play'),
     training: hash.startsWith('#/training'),
+    connect: hash.startsWith('#/connect'),
   };
 }
 
@@ -55,7 +57,7 @@ function useStravaFlash() {
 }
 
 function Main() {
-  const { journeyId, sub, groupId, admin, collection, quests, training } = useHashRoute();
+  const { journeyId, sub, groupId, admin, collection, quests, training, connect } = useHashRoute();
   const { journeys, status, error } = useJourneyState();
   const journey = journeyId ? journeys.find((j) => j.id === journeyId) : undefined;
   const [flash, clearFlash] = useStravaFlash();
@@ -69,9 +71,13 @@ function Main() {
             {error}
           </Alert>
         )}
-        <PageTransition routeKey={admin ? 'admin' : training ? 'training' : collection ? 'collection' : quests ? 'quests' : groupId ? `g/${groupId}` : journey ? `${journey.id}${sub ? `/${sub}` : ''}` : status === 'ready' || status === 'error' ? 'list' : 'loading'}>
+        <PageTransition routeKey={admin ? 'admin' : connect ? 'connect' : training ? 'training' : collection ? 'collection' : quests ? 'quests' : groupId ? `g/${groupId}` : journey ? `${journey.id}${sub ? `/${sub}` : ''}` : status === 'ready' || status === 'error' ? 'list' : 'loading'}>
         {admin ? (
             <AdminPage />
+          ) : connect ? (
+            <Suspense fallback={<CircularProgress sx={{ display: 'block', mx: 'auto', mt: 8 }} />}>
+              <ConnectPage />
+            </Suspense>
           ) : training ? (
             <Suspense fallback={<CircularProgress sx={{ display: 'block', mx: 'auto', mt: 8 }} />}>
               <TrainingPage />

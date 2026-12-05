@@ -16,6 +16,10 @@
   ],
   "rewrites": [
     {
+      "source": "/.well-known/:path*",
+      "destination": "/api/router?__path=well-known/:path*"
+    },
+    {
       "source": "/api/:path*",
       "destination": "/api/router?__path=:path*"
     }

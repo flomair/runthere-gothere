@@ -9,7 +9,7 @@ import { HttpError } from './http.js';
  * Changing SESSION_SECRET makes stored secrets unreadable: users would have to reconnect Strava
  * and re-enter their AI key.
  */
-export type Purpose = 'strava-tokens' | 'ai-key' | 'oauth-state';
+export type Purpose = 'strava-tokens' | 'ai-key' | 'oauth-state' | 'oauth-client' | 'oauth-request' | 'oauth-code';
 
 function key(purpose: Purpose): Buffer {
   const secret = process.env.SESSION_SECRET;
