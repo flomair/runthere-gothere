@@ -1,8 +1,9 @@
-import { Alert, Box, Button, Checkbox, Dialog, IconButton, InputAdornment, ListItemText, Menu, MenuItem, Stack, TextField, Typography, useMediaQuery, useTheme } from '@mui/material';
+import { Alert, Box, Button, Checkbox, Collapse, Dialog, IconButton, InputAdornment, Link, ListItemText, Menu, MenuItem, Stack, TextField, Typography, useMediaQuery, useTheme } from '@mui/material';
+import { GUIDES, videoSearchUrl } from '../../../shared/exercise-guides';
 import { useEffect, useState } from 'react';
-import { Check as CheckIcon, Close as CloseIcon, Replay as UndoIcon, SkipNext as SkipIcon, SwapHoriz as MoveIcon } from '../../icons';
+import { Check as CheckIcon, Close as CloseIcon, ExpandMore, OpenInNew, Replay as UndoIcon, SkipNext as SkipIcon, SwapHoriz as MoveIcon } from '../../icons';
 import { formatDate, formatDuration, formatPace } from '../../lib/format';
-import { t } from '../../lib/i18n';
+import { t, useLang } from '../../lib/i18n';
 import type { Exercise, SessionPatch, TrainingSession } from '../../lib/training';
 import { ROUNDED } from '../../theme';
 import RouteSection from './RouteSection';
@@ -212,8 +213,14 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 function ExerciseRow({ e, done, kg, onToggle, onKg }: { e: Exercise; done: boolean; kg?: number; onToggle: (v: boolean) => void; onKg: (v: number) => void }) {
   const [val, setVal] = useState(kg ? String(kg) : '');
+  const [open, setOpen] = useState(false);
+  const lang = useLang();
   useEffect(() => setVal(kg ? String(kg) : ''), [kg]);
   const reps = tx(e.reps);
+  const g = GUIDES[e.id]?.[lang];
+  const steps = e.steps ?? g?.steps;
+  const mistakes = e.mistakes ?? g?.mistakes;
+  const video = e.video ?? (g ? videoSearchUrl(g.video) : e.steps ? null : videoSearchUrl(t(e.name)));
   return (
     <Stack direction="row" sx={{ alignItems: 'flex-start', gap: 0.5, py: 1, borderBottom: 1, borderColor: 'divider' }}>
       <Checkbox checked={done} onChange={(_, v) => onToggle(v)} sx={{ mt: -0.5 }} slotProps={{ input: { 'aria-label': t(e.name) } }} />
@@ -222,9 +229,44 @@ function ExerciseRow({ e, done, kg, onToggle, onKg }: { e: Exercise; done: boole
         <Typography variant="body2" sx={{ fontWeight: 600 }}>
           {e.sets > 1 ? `${e.sets} × ${reps}` : reps}
         </Typography>
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
           {t(e.cue)}
         </Typography>
+        {(steps || video) && (
+          <Button size="small" onClick={() => setOpen((v) => !v)} endIcon={<ExpandMore sx={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} />} sx={{ px: 0, minWidth: 0, mt: 0.25 }}>
+            {open ? t('Hide guide') : t('How to do it')}
+          </Button>
+        )}
+        <Collapse in={open} unmountOnExit>
+          <Box sx={{ bgcolor: 'action.hover', borderRadius: 2, p: 1.5, mt: 0.5 }}>
+            {steps && (
+              <Box component="ol" sx={{ m: 0, pl: 2.5, '& li': { mb: 0.75 } }}>
+                {steps.map((x, i) => (
+                  <Typography key={i} component="li" variant="body2">
+                    {x}
+                  </Typography>
+                ))}
+              </Box>
+            )}
+            {mistakes && mistakes.length > 0 && (
+              <>
+                <Typography variant="caption" sx={{ display: 'block', fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.5, mt: 1 }}>
+                  {t('Watch out for')}
+                </Typography>
+                {mistakes.map((x, i) => (
+                  <Typography key={i} variant="body2" color="text.secondary">
+                    – {x}
+                  </Typography>
+                ))}
+              </>
+            )}
+            {video && (
+              <Link href={video} target="_blank" rel="noopener" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, mt: 1, fontWeight: 700 }}>
+                {e.video ? t('Watch the video') : t('Find videos on YouTube')} <OpenInNew sx={{ fontSize: 14 }} />
+              </Link>
+            )}
+          </Box>
+        </Collapse>
       </Box>
       {e.weighted && (
         <TextField

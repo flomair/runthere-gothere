@@ -12,6 +12,7 @@ import {
   faBookmark,
   faCalendarDays,
   faCheck,
+  faChevronDown,
   faDumbbell,
   faGaugeHigh,
   faSpa,
@@ -190,6 +191,7 @@ export const DarkModeOutlined = make(faMoon, 'wiggle');
 export const ContentCopy = make(faCopy, 'pop');
 export const CollectionsBookmarkOutlined = make(faBookBookmark, 'pop');
 export const ChevronRight = make(faChevronRight, 'nudge');
+export const ExpandMore = make(faChevronDown, 'pop');
 export const ChevronLeft = make(faChevronLeft, 'nudge');
 export const ChatBubbleOutlined = make(faComment, 'wiggle');
 export const BookmarkAdded = make(faBookmark, 'pop');

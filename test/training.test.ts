@@ -386,3 +386,23 @@ describe('next sessions and Strava routes', () => {
     }
   });
 });
+
+describe('exercise guides', () => {
+  it('has steps, mistakes and a video search for every built-in exercise, in English and German', async () => {
+    const { GUIDES } = await import('../shared/exercise-guides');
+    const season = buildSeason(berlin);
+    const ids = new Set<string>();
+    season.forEach((w, i) => planWeek(w, i).forEach((s) => s.exercises?.forEach((e) => ids.add(e.id))));
+    expect(ids.size).toBeGreaterThanOrEqual(17);
+    for (const id of ids) {
+      for (const lang of ['en', 'de'] as const) {
+        const g = GUIDES[id]?.[lang];
+        expect(g, `${id} ${lang}`).toBeDefined();
+        expect(g!.steps.length).toBeGreaterThanOrEqual(3);
+        expect(g!.mistakes.length).toBeGreaterThanOrEqual(1);
+        expect(g!.video.length).toBeGreaterThan(5);
+      }
+      expect(GUIDES[id].en.steps.length).toBe(GUIDES[id].de.steps.length);
+    }
+  });
+});

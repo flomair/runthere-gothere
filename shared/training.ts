@@ -70,6 +70,11 @@ export interface Exercise {
   /** Done with dumbbells: the runner can log the weight. */
   weighted?: boolean;
   cue: string;
+  /** A how-to written by the coach (built-in exercises use GUIDES). */
+  steps?: string[];
+  mistakes?: string[];
+  /** https link to a video. */
+  video?: string;
 }
 
 export interface PlannedSession {
@@ -781,7 +786,23 @@ function parseExercise(x: unknown, i: number): Exercise | string {
   const reps = parseTxt(x.reps, 80);
   if (!name || !reps || !num(x.sets, 1, 10)) return 'exercise needs name, sets (1–10) and reps';
   const id = typeof x.id === 'string' && /^[a-z0-9-]{1,40}$/.test(x.id) ? x.id : `ex-${i + 1}`;
-  return { id, name, sets: Math.round(x.sets as number), reps, cue: typeof x.cue === 'string' ? x.cue.slice(0, 300) : '', ...(x.weighted === true ? { weighted: true } : {}) };
+  const texts = (v: unknown, n: number, len: number) => (Array.isArray(v) && v.length <= n && v.every((y) => typeof y === 'string' && y.trim() && y.length <= len) ? (v as string[]).map((y) => y.trim()) : null);
+  const out: Exercise = { id, name, sets: Math.round(x.sets as number), reps, cue: typeof x.cue === 'string' ? x.cue.slice(0, 300) : '', ...(x.weighted === true ? { weighted: true } : {}) };
+  if (x.steps !== undefined) {
+    const s = texts(x.steps, 8, 400);
+    if (!s) return 'exercise steps: at most 8 texts of 400 characters';
+    out.steps = s;
+  }
+  if (x.mistakes !== undefined) {
+    const m = texts(x.mistakes, 5, 200);
+    if (!m) return 'exercise mistakes: at most 5 texts of 200 characters';
+    out.mistakes = m;
+  }
+  if (x.video !== undefined) {
+    if (typeof x.video !== 'string' || !/^https:\/\/[^\s]{4,300}$/.test(x.video)) return 'exercise video: an https link';
+    out.video = x.video;
+  }
+  return out;
 }
 
 /** Check a session written by the coach. Distance follows the blocks when there are any. */
