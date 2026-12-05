@@ -10,6 +10,10 @@ import {
   faBookBookmark,
   faBookOpen,
   faBookmark,
+  faCalendarDays,
+  faCheck,
+  faDumbbell,
+  faForwardStep,
   faCamera,
   faChevronLeft,
   faChevronRight,
@@ -191,3 +195,7 @@ export const AdminPanelSettingsOutlined = make(faUserShield, 'pop');
 export const AddBoxOutlined = make(faSquarePlus, 'pop');
 export const AddAPhotoOutlined = make(faCamera, 'pop');
 export const PlayArrowRounded = make(faPlay, 'pop');
+export const FitnessCenter = make(faDumbbell, 'bounce');
+export const CalendarMonthOutlined = make(faCalendarDays, 'pop');
+export const Check = make(faCheck, 'pop');
+export const SkipNext = make(faForwardStep, 'nudge');

@@ -1,0 +1,231 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { setRepo } from '../server/repo';
+import { memoryRepo } from '../server/repo-memory';
+import { type TrainingPlan, addDays, buildSeason, buildWeek, mondayOf, planWeek, validatePlan } from '../shared/training';
+import { bearer, fakeVerify, req } from './helpers';
+
+vi.mock('../server/firebase', () => ({
+  verifyIdToken: async (t: string) => fakeVerify(t),
+  db: () => {
+    throw new Error('no Firestore in tests');
+  },
+}));
+
+const OWNER = bearer('owner', 'owner@example.com');
+
+const berlin: TrainingPlan = {
+  races: [
+    { name: 'Berliner Halbmarathon', date: '2027-04-04', distance: 'half' },
+    { name: 'Berlin-Marathon', date: '2027-09-26', distance: 'marathon' },
+  ],
+  blackouts: [{ from: '2027-07-26', to: '2027-08-15', label: 'Sommerurlaub' }],
+  startDate: '2026-12-07',
+  startKm: 15,
+  startLongKm: 8,
+  createdAt: '2026-12-05T00:00:00Z',
+  updatedAt: '2026-12-05T00:00:00Z',
+};
+
+describe('dates', () => {
+  it('finds the Monday of any day', () => {
+    expect(mondayOf('2026-12-05')).toBe('2026-11-30');
+    expect(mondayOf('2026-12-07')).toBe('2026-12-07');
+    expect(mondayOf('2027-01-03')).toBe('2026-12-28');
+    expect(addDays('2027-03-28', 7)).toBe('2027-04-04');
+  });
+});
+
+describe('season skeleton', () => {
+  const season = buildSeason(berlin);
+  const at = (d: string) => season.find((w) => w.weekOf === mondayOf(d))!;
+
+  it('runs from the start through recovery after the last race', () => {
+    expect(season[0].weekOf).toBe('2026-12-07');
+    expect(season.at(-1)!.phase).toBe('recovery');
+    expect(at('2027-04-04').phase).toBe('race');
+    expect(at('2027-09-26').phase).toBe('race');
+  });
+
+  it('starts gently and never grows a build week by much more than 10 % or 2 km', () => {
+    expect(season.slice(0, 4).every((w) => w.phase === 'return')).toBe(true);
+    expect(season[0].km).toBeLessThanOrEqual(20);
+    for (let i = 1; i < season.length; i++) {
+      const [a, b] = [season[i - 1], season[i]];
+      if (b.phase === 'return' || b.phase === 'base' || b.phase === 'specific') {
+        if (a.phase === b.phase && !a.deload && !b.deload) expect(b.km).toBeLessThanOrEqual(Math.max(a.km * 1.12, a.km + 2.5));
+      }
+    }
+  });
+
+  it('peaks below the distance limits and tapers into each race', () => {
+    const beforeHalf = season.filter((w) => w.weekOf < '2027-03-22');
+    expect(Math.max(...beforeHalf.map((w) => w.km))).toBe(40);
+    expect(Math.max(...beforeHalf.map((w) => w.longKm))).toBeLessThanOrEqual(21);
+    expect(at('2027-03-28').phase).toBe('taper');
+    expect(Math.max(...season.map((w) => w.longKm).filter((k) => k < 40))).toBeLessThanOrEqual(34);
+    expect(at('2027-09-12').phase).toBe('taper');
+    expect(at('2027-09-19').phase).toBe('taper');
+    expect(at('2027-09-12').km).toBeGreaterThan(at('2027-09-19').km);
+  });
+
+  it('turns holiday weeks into short maintenance and restarts the build below the old level', () => {
+    const before = at('2027-07-19');
+    const holidays = season.filter((w) => w.phase === 'holiday');
+    expect(holidays.map((w) => w.weekOf)).toEqual(['2027-07-26', '2027-08-02', '2027-08-09']);
+    expect(holidays.every((w) => w.km <= 20 && w.longKm === 0)).toBe(true);
+    const after = at('2027-08-16');
+    expect(after.longKm).toBeLessThan(before.longKm);
+    expect(after.km).toBeLessThan(before.km);
+  });
+
+  it('recovers after the half marathon before building again', () => {
+    expect(at('2027-04-05').phase).toBe('recovery');
+    expect(at('2027-04-12').phase).toBe('recovery');
+    expect(at('2027-04-19').phase).toBe('base');
+    expect(at('2027-04-05').km).toBeLessThan(20);
+  });
+});
+
+describe('week sessions', () => {
+  const season = buildSeason(berlin);
+  const idx = (d: string) => season.findIndex((w) => w.weekOf === mondayOf(d));
+
+  it('plans four runs, two strength sessions and mobility in a normal week', () => {
+    const i = idx('2027-01-18');
+    const s = planWeek(season[i], i);
+    expect(s.filter((x) => x.kind === 'run')).toHaveLength(4);
+    expect(s.filter((x) => x.kind === 'strength').map((x) => x.date)).toEqual(['2027-01-19', '2027-01-22']);
+    expect(s.find((x) => x.kind === 'mobility')?.date).toBe('2027-01-21');
+    expect(s.find((x) => x.type === 'long')?.date).toBe('2027-01-24');
+    // the runs add up to the week's target (rounding to half km)
+    expect(Math.abs(s.reduce((n, x) => n + (x.km ?? 0), 0) - season[i].km)).toBeLessThanOrEqual(1.5);
+  });
+
+  it('has no quality run in the first weeks and no leg strength in race week', () => {
+    const first = planWeek(season[0], 0);
+    expect(first.filter((x) => x.kind === 'run').every((x) => x.type === 'easy' || x.type === 'long')).toBe(true);
+    const i = idx('2027-04-04');
+    const race = planWeek(season[i], i);
+    expect(race.find((x) => x.kind === 'race')?.date).toBe('2027-04-04');
+    expect(race.some((x) => x.kind === 'strength' && x.title.en.includes('legs'))).toBe(false);
+  });
+
+  it('keeps holiday weeks to three short runs and upper-body strength', () => {
+    const i = idx('2027-08-02');
+    const s = planWeek(season[i], i);
+    expect(s.filter((x) => x.kind === 'run')).toHaveLength(3);
+    expect(s.filter((x) => x.kind === 'strength').every((x) => x.title.en.includes('upper'))).toBe(true);
+  });
+
+  it('matches Strava runs, applies moves and ticks, and lists extra runs', () => {
+    const w = '2027-01-18';
+    const acts = [
+      { id: 1, name: 'Morning Run', sportType: 'Run', distanceM: 4600, movingTimeS: 1750, startDateLocal: '2027-01-20T07:30:00Z' },
+      { id: 2, name: 'Bike', sportType: 'Ride', distanceM: 20000, movingTimeS: 3600, startDateLocal: '2027-01-21T07:30:00Z' },
+      { id: 3, name: 'Saturday jog', sportType: 'Run', distanceM: 5000, movingTimeS: 1900, startDateLocal: '2027-01-23T09:00:00Z' },
+    ];
+    const week = buildWeek(berlin, w, [
+      { id: `${w}-tue-run`, weekOf: w, status: 'skipped', updatedAt: '' },
+      { id: `${w}-fri-run`, weekOf: w, date: '2027-01-23', updatedAt: '' },
+      { id: `${w}-tue-strength`, weekOf: w, done: ['goblet-squat', 'split-squat'], weights: { 'goblet-squat': 12 }, updatedAt: '' },
+    ], acts);
+    const by = (id: string) => week.sessions.find((s) => s.id === `${w}-${id}`)!;
+    expect(by('tue-run').status).toBe('skipped');
+    expect(by('wed-run').status).toBe('done');
+    expect(by('wed-run').actual?.km).toBe(4.6);
+    expect(by('fri-run').date).toBe('2027-01-23');
+    expect(by('fri-run').movedFrom).toBe('2027-01-22');
+    expect(by('fri-run').actual?.activityIds).toEqual([3]);
+    expect(by('tue-strength').status).toBe('planned');
+    expect(by('tue-strength').weights['goblet-squat']).toBe(12);
+    expect(week.extras).toEqual([]);
+    expect(week.actualKm).toBe(9.6);
+  });
+});
+
+describe('validating a plan', () => {
+  const today = '2026-12-05';
+  it('accepts a clean plan and starts it this week', () => {
+    const p = validatePlan({ races: berlin.races, blackouts: berlin.blackouts, startKm: 14.6, startLongKm: 8 }, today, null);
+    expect(typeof p).toBe('object');
+    if (typeof p === 'object') {
+      expect(p.startDate).toBe('2026-11-30');
+      expect(p.startKm).toBe(15);
+    }
+  });
+  it('rejects past races, races too close together and silly numbers', () => {
+    expect(validatePlan({ races: [{ name: 'x', date: '2026-11-01', distance: 'half' }], startKm: 10, startLongKm: 5 }, today, null)).toMatch(/two years/);
+    expect(validatePlan({ races: [{ name: 'a', date: '2027-04-04', distance: 'half' }, { name: 'b', date: '2027-04-11', distance: '10k' }], startKm: 10, startLongKm: 5 }, today, null)).toMatch(/three weeks/);
+    expect(validatePlan({ races: berlin.races, startKm: 500, startLongKm: 5 }, today, null)).toMatch(/Weekly km/);
+    expect(validatePlan({ races: [], startKm: 10, startLongKm: 5 }, today, null)).toMatch(/races/);
+  });
+});
+
+describe('training routes', () => {
+  let store: ReturnType<typeof memoryRepo>;
+  beforeEach(() => {
+    process.env.SESSION_SECRET = 'test-secret-that-is-long-enough';
+    process.env.ADMIN_EMAILS = 'owner@example.com';
+    store = memoryRepo();
+    setRepo(store);
+  });
+
+  it('suggests a start from Strava and journey events, saves the plan and edits sessions', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-05T08:00:00Z'));
+    try {
+      await store.putActivities('owner', [
+        { id: 11, name: 'r', sportType: 'Run', distanceM: 7600, movingTimeS: 2880, elevationGainM: 0, startDate: '2026-11-19T07:12:00Z', startDateLocal: '2026-11-19T08:12:00Z' },
+        { id: 12, name: 'r', sportType: 'Run', distanceM: 8500, movingTimeS: 3500, elevationGainM: 0, startDate: '2026-11-18T07:12:00Z', startDateLocal: '2026-11-18T08:12:00Z' },
+      ]);
+      await store.putJourney('owner', {
+        id: 'j1', name: 'To Berlin', createdAt: '2026-11-01T00:00:00Z', startDate: '2026-11-01', sportTypes: ['Run'], useStrava: true, manualEntries: [], excludedActivityIds: [],
+        waypoints: [{ name: 'A', lat: 52.5, lon: 13.4 }, { name: 'B', lat: 52.6, lon: 13.5 }], mode: 'foot',
+        route: { points: [[52.5, 13.4], [52.6, 13.5]], totalM: 15_000, provider: 'test' },
+        event: { name: 'Berlin-Marathon', date: '2027-09-26' },
+      });
+      const training = await import('../routes/training');
+      const session = await import('../routes/training/session');
+
+      const empty = (await (await training.GET(req('/api/training?today=2026-12-05', { headers: OWNER }))).json()) as { plan: null; suggestion: { startKm: number; startLongKm: number; races: { distance: string }[] } };
+      expect(empty.plan).toBeNull();
+      expect(empty.suggestion.startKm).toBe(4);
+      expect(empty.suggestion.startLongKm).toBe(9);
+      expect(empty.suggestion.races).toEqual([{ name: 'Berlin-Marathon', date: '2027-09-26', distance: 'marathon' }]);
+
+      expect((await training.PUT(req('/api/training', { method: 'PUT', headers: OWNER, json: { races: [{ name: '', date: '2027-04-04', distance: 'half' }], startKm: 10, startLongKm: 8 } }))).status).toBe(400);
+      const put = await training.PUT(req('/api/training', { method: 'PUT', headers: OWNER, json: { races: berlin.races, blackouts: berlin.blackouts, startKm: 15, startLongKm: 8, today: '2026-12-05' } }));
+      expect(put.status).toBe(200);
+      const saved = (await put.json()) as { plan: TrainingPlan; week: { weekOf: string; sessions: { id: string }[] } };
+      expect(saved.plan.startDate).toBe('2026-11-30');
+      expect(saved.week.weekOf).toBe('2026-11-30');
+
+      const r = await training.GET(req('/api/training?today=2026-12-05&week=2026-12-09', { headers: OWNER }));
+      const got = (await r.json()) as { week: { weekOf: string; sessions: { id: string; kind: string }[] } };
+      expect(got.week.weekOf).toBe('2026-12-07');
+      const strength = got.week.sessions.find((s) => s.kind === 'strength')!;
+      const run = got.week.sessions.find((s) => s.kind === 'run')!;
+
+      const patch = (json: unknown) => session.PATCH(req('/api/training/session', { method: 'PATCH', headers: OWNER, json }));
+      expect((await patch({ id: run.id, date: '2026-12-20' })).status).toBe(400);
+      expect((await patch({ id: strength.id, done: ['nope'] })).status).toBe(400);
+      expect((await patch({ id: '2026-12-07-sat-run', status: 'done' })).status).toBe(404);
+      const moved = (await (await patch({ id: run.id, date: '2026-12-10' })).json()) as { week: { sessions: { id: string; date: string; movedFrom?: string }[] } };
+      expect(moved.week.sessions.find((s) => s.id === run.id)).toMatchObject({ date: '2026-12-10' });
+      const ticked = (await (await patch({ id: strength.id, done: ['goblet-squat'], weights: { 'goblet-squat': 10 } })).json()) as { week: { sessions: { id: string; doneExercises: string[]; weights: Record<string, number> }[] } };
+      expect(ticked.week.sessions.find((s) => s.id === strength.id)).toMatchObject({ doneExercises: ['goblet-squat'], weights: { 'goblet-squat': 10 } });
+      const back = (await (await patch({ id: run.id, date: null, status: 'skipped' })).json()) as { week: { sessions: { id: string; status: string; movedFrom?: string }[] } };
+      expect(back.week.sessions.find((s) => s.id === run.id)).toMatchObject({ status: 'skipped' });
+      expect(back.week.sessions.find((s) => s.id === run.id)?.movedFrom).toBeUndefined();
+
+      // other users can't see or change it
+      const other = bearer('other', 'other@example.com');
+      await store.allow({ email: 'other@example.com', addedBy: 'owner@example.com', addedAt: '2026-12-01T00:00:00Z' });
+      const theirs = (await (await training.GET(req('/api/training', { headers: other }))).json()) as { plan: null };
+      expect(theirs.plan).toBeNull();
+      expect((await session.PATCH(req('/api/training/session', { method: 'PATCH', headers: other, json: { id: run.id, status: 'done' } }))).status).toBe(404);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

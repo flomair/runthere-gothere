@@ -1,4 +1,5 @@
 import type { Activity, Bookmark, CoachPlan, Draw, FeedItem, Group, Journey, Milestone, Prize, Quest, Reward, Stage } from '../shared/types.js';
+import type { SessionOverride, TrainingPlan } from '../shared/training.js';
 import { type AllowEntry, type Repo, type Secrets, type UserDoc, fromStored, fromStoredGroup, toStored, toStoredGroup } from './repo.js';
 import { migrateJourney } from '../shared/legs.js';
 
@@ -27,6 +28,8 @@ export function memoryRepo(): Repo & { dump: () => unknown } {
   const bookmarks = new Map<string, Map<string, Bookmark>>();
   const rewards = new Map<string, Map<string, Reward>>();
   const coach = new Map<string, Map<string, CoachPlan>>();
+  const trainingPlans = new Map<string, TrainingPlan>();
+  const overrides = new Map<string, Map<string, SessionOverride>>();
   const quests = new Map<string, Quest>();
   const stages = new Map<string, Map<string, Stage>>();
   const prizes = new Map<string, Map<string, Prize>>();
@@ -114,6 +117,11 @@ export function memoryRepo(): Repo & { dump: () => unknown } {
     uidForEmail: async (email) => [...users.entries()].find(([, u]) => u.email === email)?.[0] ?? null,
     getCoachPlan: async (uid, journeyId) => sub(coach, uid).get(journeyId) ?? null,
     putCoachPlan: async (uid, journeyId, plan) => void sub(coach, uid).set(journeyId, plan),
+    getTrainingPlan: async (uid) => structuredClone(trainingPlans.get(uid) ?? null),
+    putTrainingPlan: async (uid, plan) => void trainingPlans.set(uid, structuredClone(plan)),
+    deleteTrainingPlan: async (uid) => void trainingPlans.delete(uid),
+    listSessionOverrides: async (uid, fromWeek, toWeek) => [...sub(overrides, uid).values()].filter((o) => o.weekOf >= fromWeek && o.weekOf <= toWeek).map((o) => structuredClone(o)),
+    putSessionOverride: async (uid, o) => void sub(overrides, uid).set(o.id, structuredClone(o)),
     incrementStat: async (uid, key) => {
       const u = users.get(uid) ?? {};
       users.set(uid, { ...u, stats: { ...(u.stats ?? {}), [key]: (u.stats?.[key] ?? 0) + 1 } });
