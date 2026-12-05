@@ -14,7 +14,7 @@ export const GET = handle(async (req) => {
   if (!(url.searchParams.get('scope') ?? '').includes('activity:read')) return back('strava_error=missing_activity_scope');
 
   try {
-    await connectStrava(state.uid, code);
+    await connectStrava(state.uid, code, url.searchParams.get('scope') ?? '');
   } catch (e) {
     console.error('strava connect failed', e);
     return back(`strava_error=${encodeURIComponent(e instanceof Error ? e.message.slice(0, 120) : 'connect_failed')}`);

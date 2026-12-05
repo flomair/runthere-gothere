@@ -127,6 +127,7 @@ export default function JourneyList() {
   return (
     <Stack spacing={4}>
       <InstallBanner />
+      {me && <TrainingTodayCard />}
       {journeys.length > 0 ? (
         <Stack
           component={motion.section}
@@ -244,8 +245,6 @@ export default function JourneyList() {
           {importError}
         </Alert>
       )}
-
-      {me && <TrainingTodayCard />}
 
       {me && journeys.length > 0 && <PlayStrip />}
 

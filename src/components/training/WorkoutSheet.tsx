@@ -5,6 +5,7 @@ import { formatDate, formatDuration, formatPace } from '../../lib/format';
 import { t } from '../../lib/i18n';
 import type { Exercise, SessionPatch, TrainingSession } from '../../lib/training';
 import { ROUNDED } from '../../theme';
+import RouteSection from './RouteSection';
 import WorkoutChart from './WorkoutChart';
 import { KIND_ICON, LOOK, ZONE, blockTitle, kmText, mainIntensity, paceText, restText, sessionMeta, tx } from './look';
 
@@ -78,6 +79,7 @@ function Sheet({ s, days, ref10kS, onClose, onChange }: { s: TrainingSession; da
             <Box sx={{ bgcolor: 'action.hover', borderRadius: 3, p: 1.5, mb: 2.5 }}>
               <WorkoutChart blocks={s.blocks} ref10kS={ref10kS} />
             </Box>
+            {(s.kind === 'run' || s.kind === 'race') && <RouteSection s={s} onPick={(route) => onChange({ route })} />}
             <Typography variant="overline" color="text.secondary">
               {t('Steps')}
             </Typography>

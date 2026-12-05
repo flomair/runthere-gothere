@@ -346,3 +346,43 @@ describe('coach API with a personal key', () => {
     }
   });
 });
+
+describe('next sessions and Strava routes', () => {
+  let store: ReturnType<typeof memoryRepo>;
+  beforeEach(() => {
+    process.env.SESSION_SECRET = 'test-secret-that-is-long-enough';
+    process.env.ADMIN_EMAILS = 'owner@example.com';
+    store = memoryRepo();
+    setRepo(store);
+  });
+
+  it('lists the next open sessions and links a Strava route to a run', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-05T08:00:00Z'));
+    const sync = await import('../server/sync');
+    const strava = await import('../server/strava');
+    const tokens = vi.spyOn(sync, 'tokensFor').mockResolvedValue({ accessToken: 'a', refreshToken: 'r', expiresAt: 9e9 });
+    const route = vi.spyOn(strava, 'getRoute').mockResolvedValue({ id: '3141592653589793', name: 'Landwehrkanal-Runde', km: 8.1, elevationM: 12, type: 2, private: true, starred: false, polyline: '_p~iF~ps|U_ulLnnqC' });
+    try {
+      const training = await import('../routes/training');
+      const session = await import('../routes/training/session');
+      await training.PUT(req('/api/training', { method: 'PUT', headers: OWNER, json: { races: berlin.races, startKm: 12, startLongKm: 8, today: '2026-12-05' } }));
+      const r = (await (await training.GET(req('/api/training?today=2026-12-05', { headers: OWNER }))).json()) as { upcoming: { id: string; date: string; kind: string }[] };
+      expect(r.upcoming.length).toBeGreaterThan(0);
+      expect(r.upcoming[0].date).toBe('2026-12-06');
+      expect(r.upcoming.every((s) => s.kind !== 'mobility' && s.date >= '2026-12-05')).toBe(true);
+
+      const patch = (json: unknown) => session.PATCH(req('/api/training/session', { method: 'PATCH', headers: OWNER, json }));
+      expect((await patch({ id: '2026-12-07-tue-strength', route: { id: '3141592653589793' } })).status).toBe(400);
+      expect((await patch({ id: '2026-12-07-sun-run', route: { id: 'abc' } })).status).toBe(400);
+      const linked = (await (await patch({ id: '2026-12-07-sun-run', route: { id: '3141592653589793' } })).json()) as { week: { sessions: { id: string; route?: { name: string; km: number } }[] } };
+      expect(linked.week.sessions.find((s) => s.id === '2026-12-07-sun-run')?.route).toMatchObject({ name: 'Landwehrkanal-Runde', km: 8.1 });
+      const unlinked = (await (await patch({ id: '2026-12-07-sun-run', route: null })).json()) as { week: { sessions: { id: string; route?: unknown }[] } };
+      expect(unlinked.week.sessions.find((s) => s.id === '2026-12-07-sun-run')?.route).toBeUndefined();
+    } finally {
+      tokens.mockRestore();
+      route.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+});

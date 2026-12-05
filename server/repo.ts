@@ -53,6 +53,8 @@ export interface UserDoc {
     lastname?: string;
     profile?: string;
     connectedAt: string;
+    /** Scopes granted on connect (e.g. read,read_all,activity:read_all). */
+    scope?: string;
     lastSyncAt?: string;
     /** Earliest date (epoch s) activities have been fetched from. */
     syncedFrom?: number;
