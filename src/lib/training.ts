@@ -4,7 +4,7 @@ import { api } from './api';
 import { todayIso } from './format';
 
 export type * from '../../shared/training';
-export { RACE_DISTANCES, addDays, mondayOf } from '../../shared/training';
+export { RACE_DISTANCES, addDays, blocksMinutes, mondayOf, paceRange, segmentSeconds } from '../../shared/training';
 
 /** The plan, the season and one week (default: this week, in the runner's local time). */
 export function useTraining(week?: string) {

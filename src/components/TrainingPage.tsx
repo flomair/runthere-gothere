@@ -1,84 +1,17 @@
-import {
-  Alert,
-  Box,
-  Button,
-  ButtonBase,
-  Card,
-  CardContent,
-  Checkbox,
-  Chip,
-  CircularProgress,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  InputAdornment,
-  ListItemText,
-  Menu,
-  MenuItem,
-  Snackbar,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
-import { Add as AddIcon, ArrowBack as ArrowBackIcon, CalendarMonthOutlined as CalendarIcon, Check as CheckIcon, ChevronLeft, ChevronRight, DeleteOutlined as DeleteIcon, FitnessCenter as StrengthIcon, Replay as UndoIcon, SettingsOutlined as SettingsIcon, SkipNext as SkipIcon, SwapHoriz as MoveIcon } from '../icons';
-import { formatDate, formatDuration, formatKm, formatPace, todayIso } from '../lib/format';
+import { Alert, Box, ButtonBase, Card, CardContent, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, Snackbar, Stack, Typography } from '@mui/material';
+import { useMemo, useState } from 'react';
+import { ArrowBack as ArrowBackIcon, Check as CheckIcon, ChevronLeft, ChevronRight, FitnessCenter as StrengthIcon, SettingsOutlined as SettingsIcon, SkipNext as SkipIcon } from '../icons';
+import { formatDate, todayIso } from '../lib/format';
 import { t } from '../lib/i18n';
 import { navigate } from '../lib/nav';
-import {
-  type Exercise,
-  type Phase,
-  type PlanSuggestion,
-  type RaceDistance,
-  type SeasonWeek,
-  type SessionType,
-  type TrainingPlan,
-  type TrainingResponse,
-  type TrainingSession,
-  type TrainingWeek,
-  type Txt,
-  RACE_DISTANCES,
-  addDays,
-  mondayOf,
-  savePlan,
-  useSessionActions,
-  useTraining,
-} from '../lib/training';
-import { ROUNDED } from '../theme';
+import { type SeasonWeek, type SessionPatch, type TrainingPlan, type TrainingSession, type TrainingWeek, addDays, mondayOf, useSessionActions, useTraining } from '../lib/training';
+import { ROUNDED, WIDGET_GRADIENT } from '../theme';
 import { AnimatedBar } from './motion';
+import PlanForm from './training/PlanForm';
+import WorkoutSheet from './training/WorkoutSheet';
+import { KIND_ICON, LOOK, PHASE, kmText, sessionMeta, tx } from './training/look';
 
-export const tx = (x: Txt) => t(x.en, x.vars);
-const km = (n: number) => formatKm(n * 1000, n % 1 ? 1 : 0);
-
-export const LOOK: Record<SessionType, { color: string; label: string }> = {
-  easy: { color: '#149A80', label: 'Easy' },
-  long: { color: '#5B5BF0', label: 'Long run' },
-  tempo: { color: '#C2477A', label: 'Tempo' },
-  intervals: { color: '#C98F12', label: 'Intervals' },
-  recovery: { color: '#5C7A29', label: 'Recovery' },
-  rest: { color: '#8A94A3', label: 'Rest' },
-  cross: { color: '#3D6FA8', label: 'Cross' },
-  race: { color: '#D9534F', label: 'Race' },
-  strength: { color: '#7B5CF0', label: 'Strength' },
-  mobility: { color: '#3D8FA8', label: 'Mobility' },
-};
-
-export const PHASE: Record<Phase, string> = {
-  return: 'Getting back into it',
-  base: 'Base & threshold',
-  specific: 'Race-specific',
-  taper: 'Taper',
-  race: 'Race week',
-  recovery: 'Recovery',
-  holiday: 'Holiday',
-  maintain: 'Maintenance',
-};
-
-const DISTANCE: Record<RaceDistance, string> = { '5k': '5 km', '10k': '10 km', half: 'Half marathon', marathon: 'Marathon' };
-
-/** Training: today's sessions first, then the week, the plan in the background. */
+/** Training: the plan week by week, today first; tap a session for its steps and paces. */
 export default function TrainingPage() {
   const [weekOf, setWeekOf] = useState<string | undefined>(undefined);
   const { data, isLoading, error } = useTraining(weekOf);
@@ -86,7 +19,7 @@ export default function TrainingPage() {
   const today = todayIso();
 
   return (
-    <Stack spacing={2.5}>
+    <Stack spacing={2}>
       <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
         <IconButton onClick={() => navigate('/')} aria-label="back">
           <ArrowBackIcon />
@@ -102,14 +35,30 @@ export default function TrainingPage() {
       </Stack>
       {isLoading && <CircularProgress sx={{ display: 'block', mx: 'auto', mt: 6 }} />}
       {error && <Alert severity="error">{error.message}</Alert>}
-      {data && !data.plan && <PlanCard suggestion={data.suggestion} />}
+      {data && !data.plan && (
+        <Card>
+          <CardContent>
+            <Stack direction="row" sx={{ gap: 1.5, alignItems: 'center', mb: 1.5 }}>
+              <StrengthIcon color="primary" fontSize="large" />
+              <Box>
+                <Typography variant="h6" sx={{ lineHeight: 1.2 }}>
+                  {t('Plan your training')}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {t('Add your races. You get a plan week by week: four runs, two home strength sessions and mobility, matched with your Strava runs.')}
+                </Typography>
+              </Box>
+            </Stack>
+            <PlanForm suggestion={data.suggestion} />
+          </CardContent>
+        </Card>
+      )}
       {data?.plan && data.week && (
         <>
-          <SeasonHeader season={data.week.season} plan={data.plan} />
-          <WeekView key={data.week.weekOf} week={data.week} today={today} onWeek={(w) => setWeekOf(w === mondayOf(today) ? undefined : w)} />
+          <PlanHero season={data.season} week={data.week.season} plan={data.plan} />
+          <WeekPanel key={data.week.weekOf} week={data.week} plan={data.plan} today={today} onWeek={(w) => setWeekOf(w === mondayOf(today) ? undefined : w)} />
         </>
       )}
-      {data?.plan && !data.week?.season && <Alert severity="info">{t('This week is outside your plan. Add your next race to keep going.')}</Alert>}
       <Dialog open={editing} onClose={() => setEditing(false)} fullWidth maxWidth="sm">
         <DialogTitle>{t('Edit plan')}</DialogTitle>
         <DialogContent>{data?.plan && <PlanForm initial={data.plan} onSaved={() => setEditing(false)} />}</DialogContent>
@@ -118,125 +67,128 @@ export default function TrainingPage() {
   );
 }
 
-function SeasonHeader({ season, plan }: { season: SeasonWeek | null; plan: TrainingPlan }) {
-  if (!season) return null;
-  const next = season.race ?? plan.races.find((r) => r.date >= season.weekOf);
+/** Race, "Week 3 of 43", the season as a strip of weeks. */
+function PlanHero({ season, week, plan }: { season: SeasonWeek[]; week: SeasonWeek | null; plan: TrainingPlan }) {
+  const idx = week ? season.findIndex((w) => w.weekOf === week.weekOf) : -1;
+  const race = week?.race ?? plan.races.find((r) => r.date >= (week?.weekOf ?? ''));
   return (
-    <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-      <Chip label={t(PHASE[season.phase])} color="primary" />
-      {season.deload && <Chip label={t('Lighter week')} variant="outlined" />}
-      {next && season.weeksToRace !== undefined && season.weeksToRace > 0 && (
-        <Typography variant="body2" color="text.secondary">
-          {t(season.weeksToRace === 1 ? '1 week to {race}' : '{n} weeks to {race}', { n: season.weeksToRace, race: next.name })}
+    <Box sx={{ background: WIDGET_GRADIENT, color: '#fff', borderRadius: '24px', p: 2.5, boxShadow: '0 12px 32px -16px rgba(63,124,246,.7)' }}>
+      {race && (
+        <Typography variant="body2" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.8, opacity: 0.85 }}>
+          {race.name} · {formatDate(race.date, { day: 'numeric', month: 'short', year: 'numeric' })}
         </Typography>
       )}
-    </Stack>
+      <Typography sx={{ fontFamily: ROUNDED, fontWeight: 800, fontSize: '2rem', lineHeight: 1.15, mt: 0.5 }}>
+        {idx >= 0 ? t('Week {n} of {total}', { n: idx + 1, total: season.length }) : t('Outside your plan')}
+      </Typography>
+      <Stack direction="row" sx={{ gap: 1, alignItems: 'center', mt: 1, flexWrap: 'wrap' }}>
+        {week && <Box sx={{ bgcolor: 'rgba(255,255,255,.22)', borderRadius: 99, px: 1.25, py: 0.25, fontWeight: 700, fontSize: '0.85rem' }}>{t(PHASE[week.phase])}</Box>}
+        {week?.deload && <Box sx={{ border: '1px solid rgba(255,255,255,.6)', borderRadius: 99, px: 1.25, py: 0.25, fontWeight: 700, fontSize: '0.85rem' }}>{t('Lighter week')}</Box>}
+        {week?.weeksToRace !== undefined && week.weeksToRace > 0 && race && (
+          <Typography variant="body2" sx={{ opacity: 0.9 }}>
+            {t(week.weeksToRace === 1 ? '1 week to {race}' : '{n} weeks to {race}', { n: week.weeksToRace, race: race.name })}
+          </Typography>
+        )}
+      </Stack>
+      <Stack direction="row" sx={{ gap: '2px', mt: 2, alignItems: 'flex-end', height: 22 }} aria-hidden>
+        {season.map((w, i) => (
+          <Box
+            key={w.weekOf}
+            title={`${formatDate(w.weekOf, { day: 'numeric', month: 'short' })} · ${t(PHASE[w.phase])}`}
+            sx={{
+              flex: 1,
+              height: w.phase === 'race' ? 22 : i === idx ? 18 : 6 + Math.min(10, (w.km / 55) * 10),
+              borderRadius: 2,
+              bgcolor: w.phase === 'race' ? '#FFD166' : i === idx ? '#fff' : i < idx ? 'rgba(255,255,255,.8)' : 'rgba(255,255,255,.32)',
+            }}
+          />
+        ))}
+      </Stack>
+    </Box>
   );
 }
 
-function WeekView({ week, today, onWeek }: { week: TrainingWeek; today: string; onWeek: (w: string) => void }) {
+function WeekPanel({ week, plan, today, onWeek }: { week: TrainingWeek; plan: TrainingPlan; today: string; onWeek: (w: string) => void }) {
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(week.weekOf, i)), [week.weekOf]);
-  const [day, setDay] = useState(() => (days.includes(today) ? today : days[0]));
+  const [openId, setOpenId] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const act = useSessionActions();
-  const run = (s: TrainingSession, p: Parameters<typeof act>[1]) => act(s, p).catch((e: Error) => setErr(e.message));
-  const onDay = week.sessions.filter((s) => s.date === day);
-  const extra = week.extras.find((e) => e.date === day);
+  const change = (s: TrainingSession, p: SessionPatch) => void act(s, p).catch((e: Error) => setErr(e.message));
   const counted = week.sessions.filter((s) => s.kind !== 'mobility');
   const done = counted.filter((s) => s.status === 'done').length;
+  const open = week.sessions.find((s) => s.id === openId) ?? null;
 
   return (
     <>
-      <Card>
-        <CardContent sx={{ pb: '12px !important' }}>
-          <Stack direction="row" sx={{ alignItems: 'center', mb: 1 }}>
-            <IconButton size="small" onClick={() => onWeek(addDays(week.weekOf, -7))} aria-label={t('Previous week')}>
-              <ChevronLeft />
-            </IconButton>
-            <Typography sx={{ flexGrow: 1, textAlign: 'center', fontWeight: 700 }}>
-              {days.includes(today) ? t('This week') : t('Week of {week}', { week: formatDate(week.weekOf, { day: 'numeric', month: 'short' }) })}
-            </Typography>
-            <IconButton size="small" onClick={() => onWeek(addDays(week.weekOf, 7))} aria-label={t('Next week')}>
-              <ChevronRight />
-            </IconButton>
-          </Stack>
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 0.5 }}>
-            {days.map((d) => {
-              const ses = week.sessions.filter((s) => s.date === d);
-              const sel = d === day;
-              return (
-                <ButtonBase
-                  key={d}
-                  onClick={() => setDay(d)}
-                  aria-pressed={sel}
-                  sx={{
-                    flexDirection: 'column',
-                    py: 0.75,
-                    borderRadius: '12px',
-                    border: 2,
-                    borderColor: sel ? 'primary.main' : d === today ? 'secondary.main' : 'transparent',
-                    bgcolor: sel ? 'action.selected' : 'action.hover',
-                    minHeight: 64,
-                  }}
-                >
-                  <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', color: d === today ? 'secondary.main' : 'text.secondary', lineHeight: 1.2 }}>
-                    {formatDate(d, { weekday: 'short' })}
-                  </Typography>
-                  <Typography sx={{ fontWeight: 700, lineHeight: 1.3 }}>{Number(d.slice(8))}</Typography>
-                  <Stack direction="row" sx={{ gap: '3px', mt: 0.25, minHeight: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
-                    {ses.map((s) => (
-                      <Box
-                        key={s.id}
-                        title={tx(s.title)}
-                        sx={{
-                          width: 9,
-                          height: 9,
-                          borderRadius: '50%',
-                          bgcolor: s.status === 'done' ? LOOK[s.type].color : 'transparent',
-                          border: 2,
-                          borderColor: LOOK[s.type].color,
-                          opacity: s.status === 'skipped' ? 0.3 : 1,
-                        }}
-                      />
-                    ))}
-                  </Stack>
-                </ButtonBase>
-              );
-            })}
-          </Box>
-        </CardContent>
-      </Card>
-
-      <Stack spacing={1.5}>
-        <Typography variant="h6" sx={{ fontFamily: ROUNDED, fontWeight: 800 }}>
-          {day === today ? t('Today') : formatDate(day, { weekday: 'long', day: 'numeric', month: 'long' })}
-        </Typography>
-        {onDay.length === 0 && !extra && <Typography color="text.secondary">{t('Rest day. Walk, stretch, sleep well.')}</Typography>}
-        {onDay.map((s) => (
-          <SessionCard key={s.id} s={s} days={days} onChange={(p) => run(s, p)} />
-        ))}
-        {extra && (
-          <Alert severity="success" icon={<CheckIcon />}>
-            {t('Extra run: {km} in {time}', { km: km(extra.km), time: formatDuration(extra.movingTimeS) })}
-          </Alert>
-        )}
+      <Stack direction="row" sx={{ alignItems: 'center' }}>
+        <IconButton onClick={() => onWeek(addDays(week.weekOf, -7))} aria-label={t('Previous week')}>
+          <ChevronLeft />
+        </IconButton>
+        <Box sx={{ flexGrow: 1, textAlign: 'center' }}>
+          <Typography sx={{ fontFamily: ROUNDED, fontWeight: 800, fontSize: '1.15rem' }}>{days.includes(today) ? t('This week') : t('Week of {week}', { week: formatDate(week.weekOf, { day: 'numeric', month: 'short' }) })}</Typography>
+          <Typography variant="caption" color="text.secondary">
+            {formatDate(days[0], { day: 'numeric', month: 'short' })} – {formatDate(days[6], { day: 'numeric', month: 'short' })}
+          </Typography>
+        </Box>
+        <IconButton onClick={() => onWeek(addDays(week.weekOf, 7))} aria-label={t('Next week')}>
+          <ChevronRight />
+        </IconButton>
       </Stack>
 
       <Card>
-        <CardContent>
-          <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 0.5 }}>
-            {t('Week so far')}
-          </Typography>
-          <Stack direction="row" sx={{ alignItems: 'baseline', gap: 1, mb: 1 }}>
-            <Typography sx={{ fontWeight: 800, fontSize: '1.5rem' }}>{km(week.actualKm)}</Typography>
-            <Typography color="text.secondary">{t('of {km} planned', { km: km(week.plannedKm) })}</Typography>
+        <CardContent sx={{ py: '14px !important' }}>
+          <Stack direction="row" sx={{ alignItems: 'baseline', gap: 0.75 }}>
+            <Typography sx={{ fontFamily: ROUNDED, fontWeight: 800, fontSize: '1.6rem' }}>{kmText(week.actualKm)}</Typography>
+            <Typography color="text.secondary" sx={{ flexGrow: 1 }}>
+              {t('of {km} planned', { km: kmText(week.plannedKm) })}
+            </Typography>
+            <Typography sx={{ fontWeight: 700 }}>{t('{done}/{total} done', { done, total: counted.length })}</Typography>
           </Stack>
           <AnimatedBar value={week.plannedKm ? Math.min(1, week.actualKm / week.plannedKm) : 0} />
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-            {t('{done} of {total} sessions done', { done, total: counted.length })}
-          </Typography>
         </CardContent>
       </Card>
+
+      <Stack spacing={1.25}>
+        {days.map((d) => {
+          const ses = week.sessions.filter((s) => s.date === d);
+          const extra = week.extras.find((e) => e.date === d);
+          const isToday = d === today;
+          return (
+            <Stack key={d} direction="row" sx={{ gap: 1.5, alignItems: 'flex-start' }}>
+              <Box sx={{ width: 44, flexShrink: 0, textAlign: 'center', pt: 0.75 }}>
+                <Typography variant="caption" sx={{ display: 'block', fontWeight: 800, textTransform: 'uppercase', color: isToday ? 'primary.main' : 'text.secondary', lineHeight: 1.2 }}>
+                  {formatDate(d, { weekday: 'short' })}
+                </Typography>
+                <Box sx={{ mx: 'auto', mt: 0.25, width: 34, height: 34, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: isToday ? 'primary.main' : 'transparent', color: isToday ? '#fff' : 'text.primary' }}>
+                  <Typography sx={{ fontFamily: ROUNDED, fontWeight: 800, fontSize: '1.1rem' }}>{Number(d.slice(8))}</Typography>
+                </Box>
+              </Box>
+              <Stack spacing={1} sx={{ flexGrow: 1, minWidth: 0 }}>
+                {ses.length === 0 && !extra && (
+                  <Box sx={{ border: 1, borderStyle: 'dashed', borderColor: 'divider', borderRadius: 3, px: 1.75, py: 1.5 }}>
+                    <Typography color="text.secondary" sx={{ fontWeight: 600 }}>
+                      {t('Rest day')}
+                    </Typography>
+                  </Box>
+                )}
+                {ses.map((s) => (
+                  <SessionTile key={s.id} s={s} refPace={plan.ref10kS} onOpen={() => setOpenId(s.id)} onToggle={() => change(s, s.status === 'planned' ? (s.exercises?.length ? { done: s.exercises.map((e) => e.id) } : { status: 'done' }) : s.exercises?.length ? { status: null, done: [] } : { status: null })} />
+                ))}
+                {extra && (
+                  <Box sx={{ bgcolor: 'action.hover', borderRadius: 3, px: 1.75, py: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <CheckIcon color="success" fontSize="small" />
+                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                      {t('Extra run: {km}', { km: kmText(extra.km) })}
+                    </Typography>
+                  </Box>
+                )}
+              </Stack>
+            </Stack>
+          );
+        })}
+      </Stack>
+
+      <WorkoutSheet s={open} days={days} ref10kS={plan.ref10kS} onClose={() => setOpenId(null)} onChange={change} />
       <Snackbar open={!!err} autoHideDuration={6000} onClose={() => setErr(null)}>
         <Alert severity="error" onClose={() => setErr(null)} variant="filled">
           {err}
@@ -246,247 +198,39 @@ function WeekView({ week, today, onWeek }: { week: TrainingWeek; today: string; 
   );
 }
 
-export function SessionCard({ s, days, onChange, compact }: { s: TrainingSession; days: string[]; onChange: (p: { status?: 'done' | 'skipped' | null; date?: string | null; done?: string[]; weights?: Record<string, number> }) => void; compact?: boolean }) {
+/** One session in the week list: colour tile, title, distance and time, a tick to complete it. */
+export function SessionTile({ s, refPace, onOpen, onToggle }: { s: TrainingSession; refPace?: number; onOpen: () => void; onToggle?: () => void }) {
   const look = LOOK[s.type];
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const manual = s.status !== 'planned' && !(s.status === 'done' && s.actual);
-  const total = s.exercises?.length ?? 0;
+  const Icon = KIND_ICON[s.kind];
+  const auto = s.status === 'done' && !!s.actual;
   return (
-    <Card variant="outlined" sx={{ position: 'relative', overflow: 'hidden', opacity: s.status === 'skipped' ? 0.6 : 1, '&::before': { content: '""', position: 'absolute', left: 0, top: 0, bottom: 0, width: 5, bgcolor: look.color } }}>
-      <CardContent sx={{ pl: 2.5 }}>
-        <Stack direction="row" sx={{ gap: 1, alignItems: 'center', flexWrap: 'wrap', mb: 0.5 }}>
-          <Chip size="small" label={t(look.label)} sx={{ bgcolor: look.color, color: '#fff', height: 22 }} />
-          {s.minutes && <Typography variant="caption" color="text.secondary">{t('{n} min', { n: s.minutes })}</Typography>}
-          {s.movedFrom && <Typography variant="caption" color="text.secondary">{t('moved from {day}', { day: formatDate(s.movedFrom, { weekday: 'short' }) })}</Typography>}
-          <Box sx={{ flexGrow: 1 }} />
-          {s.status === 'done' && <Chip size="small" color="success" icon={<CheckIcon />} label={t('Session done')} />}
-          {s.status === 'skipped' && <Chip size="small" label={t('Skipped')} />}
-        </Stack>
-        <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 700, lineHeight: 1.3 }}>
-          {tx(s.title)}
-        </Typography>
-        {!compact && (
-          <Stack spacing={0.5} sx={{ mt: 0.75 }}>
-            {s.details.map((d, i) => (
-              <Typography key={i} variant="body2" color={i ? 'text.secondary' : 'text.primary'}>
-                {tx(d)}
-              </Typography>
-            ))}
-          </Stack>
-        )}
-        {s.actual && (
-          <Alert severity="success" icon={<CheckIcon />} sx={{ mt: 1.25, py: 0 }}>
-            {t('Strava: {km} in {time} ({pace})', { km: km(s.actual.km), time: formatDuration(s.actual.movingTimeS), pace: s.actual.km ? formatPace(s.actual.movingTimeS / s.actual.km) : '–' })}
-          </Alert>
-        )}
-        {!compact && s.exercises && (
-          <Box sx={{ mt: 1.25 }}>
-            <Typography variant="caption" color="text.secondary">
-              {t('{done} of {total} exercises', { done: s.doneExercises.length, total })}
-            </Typography>
-            {s.exercises.map((e) => (
-              <ExerciseRow
-                key={e.id}
-                e={e}
-                done={s.doneExercises.includes(e.id)}
-                kg={s.weights[e.id]}
-                onToggle={(v) => onChange({ done: v ? [...s.doneExercises, e.id] : s.doneExercises.filter((x) => x !== e.id) })}
-                onKg={(v) => onChange({ weights: { ...s.weights, [e.id]: v } })}
-              />
-            ))}
+    <Card sx={{ opacity: s.status === 'skipped' ? 0.55 : 1, borderRadius: '16px' }}>
+      <Stack direction="row" sx={{ alignItems: 'center' }}>
+        <ButtonBase onClick={onOpen} sx={{ flexGrow: 1, minWidth: 0, justifyContent: 'flex-start', textAlign: 'left', p: 1.25, gap: 1.5 }}>
+          <Box sx={{ width: 44, height: 44, borderRadius: '12px', bgcolor: look.color, color: '#fff', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+            <Icon />
           </Box>
-        )}
-        {!compact && (
-          <Stack direction="row" sx={{ gap: 1, mt: 1.5, flexWrap: 'wrap' }}>
-            {s.status === 'planned' && (
-              <Button size="small" variant="contained" startIcon={<CheckIcon />} onClick={() => onChange(total ? { done: s.exercises!.map((e) => e.id) } : { status: 'done' })}>
-                {t('Mark done')}
-              </Button>
-            )}
-            {s.status === 'planned' && (
-              <Button size="small" startIcon={<SkipIcon />} onClick={() => onChange({ status: 'skipped' })}>
-                {t('Skip')}
-              </Button>
-            )}
-            {manual && (
-              <Button size="small" startIcon={<UndoIcon />} onClick={() => onChange(total ? { status: null, done: [] } : { status: null })}>
-                {t('Undo')}
-              </Button>
-            )}
-            {s.kind !== 'race' && (
-              <Button size="small" startIcon={<MoveIcon />} onClick={(e) => setAnchor(e.currentTarget)}>
-                {t('Move')}
-              </Button>
-            )}
-          </Stack>
-        )}
-        <Menu anchorEl={anchor} open={!!anchor} onClose={() => setAnchor(null)}>
-          {days
-            .filter((d) => d !== s.date)
-            .map((d) => (
-              <MenuItem
-                key={d}
-                onClick={() => {
-                  setAnchor(null);
-                  onChange({ date: d === (s.movedFrom ?? s.date) ? null : d });
-                }}
-              >
-                <ListItemText primary={formatDate(d, { weekday: 'long', day: 'numeric', month: 'short' })} secondary={d === s.movedFrom ? t('planned day') : undefined} />
-              </MenuItem>
-            ))}
-        </Menu>
-      </CardContent>
-    </Card>
-  );
-}
-
-function ExerciseRow({ e, done, kg, onToggle, onKg }: { e: Exercise; done: boolean; kg?: number; onToggle: (v: boolean) => void; onKg: (v: number) => void }) {
-  const [val, setVal] = useState(kg ? String(kg) : '');
-  useEffect(() => setVal(kg ? String(kg) : ''), [kg]);
-  const reps = tx(e.reps);
-  return (
-    <Stack direction="row" sx={{ alignItems: 'flex-start', gap: 0.5, py: 0.5, borderTop: 1, borderColor: 'divider' }}>
-      <Checkbox checked={done} onChange={(_, v) => onToggle(v)} sx={{ mt: -0.5 }} slotProps={{ input: { 'aria-label': t(e.name) } }} />
-      <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-        <Typography sx={{ fontWeight: 600, textDecoration: done ? 'line-through' : 'none' }}>{t(e.name)}</Typography>
-        <Typography variant="body2">{e.sets > 1 ? `${e.sets} × ${reps}` : reps}</Typography>
-        <Typography variant="caption" color="text.secondary">
-          {t(e.cue)}
-        </Typography>
-      </Box>
-      {e.weighted && (
-        <TextField
-          size="small"
-          type="number"
-          value={val}
-          onChange={(ev) => setVal(ev.target.value)}
-          onBlur={() => {
-            const n = Number(val.replace(',', '.'));
-            if (Number.isFinite(n) && n >= 0 && n <= 200 && n !== (kg ?? 0)) onKg(n);
-          }}
-          sx={{ width: 92, flexShrink: 0 }}
-          slotProps={{ input: { endAdornment: <InputAdornment position="end">kg</InputAdornment> }, htmlInput: { min: 0, max: 200, step: 0.5, inputMode: 'decimal', 'aria-label': t('Weight in kg') } }}
-        />
-      )}
-    </Stack>
-  );
-}
-
-function PlanCard({ suggestion }: { suggestion?: PlanSuggestion }) {
-  return (
-    <Card>
-      <CardContent>
-        <Stack direction="row" sx={{ gap: 1.5, alignItems: 'center', mb: 1.5 }}>
-          <StrengthIcon color="primary" fontSize="large" />
-          <Box>
-            <Typography variant="h6" sx={{ lineHeight: 1.2 }}>
-              {t('Plan your training')}
+          <Box sx={{ minWidth: 0 }}>
+            <Typography sx={{ fontWeight: 800, lineHeight: 1.25, textDecoration: s.status === 'skipped' ? 'line-through' : 'none', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+              {tx(s.title)}
             </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {t('Add your races. You get a plan week by week: four runs, two home strength sessions and mobility, matched with your Strava runs.')}
+            <Typography variant="body2" color="text.secondary" noWrap>
+              {s.actual ? t('{km} run', { km: kmText(s.actual.km) }) : sessionMeta(s, refPace)}
+              {s.movedFrom ? ` · ${t('moved')}` : ''}
             </Typography>
           </Box>
-        </Stack>
-        <PlanForm suggestion={suggestion} />
-      </CardContent>
-    </Card>
-  );
-}
-
-type RaceRow = { name: string; date: string; distance: RaceDistance };
-type HolidayRow = { from: string; to: string; label: string };
-
-function PlanForm({ initial, suggestion, onSaved }: { initial?: TrainingPlan; suggestion?: PlanSuggestion; onSaved?: () => void }) {
-  const qc = useQueryClient();
-  const [races, setRaces] = useState<RaceRow[]>(() => initial?.races ?? (suggestion?.races.length ? suggestion.races : [{ name: '', date: '', distance: 'half' }]));
-  const [holidays, setHolidays] = useState<HolidayRow[]>(() => (initial?.blackouts ?? []).map((b) => ({ from: b.from, to: b.to, label: b.label ?? '' })));
-  const [startKm, setStartKm] = useState(String(initial?.startKm ?? suggestion?.startKm ?? 15));
-  const [startLongKm, setStartLongKm] = useState(String(initial?.startLongKm ?? suggestion?.startLongKm ?? 8));
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const setRace = (i: number, p: Partial<RaceRow>) => setRaces((l) => l.map((r, j) => (j === i ? { ...r, ...p } : r)));
-  const setHoliday = (i: number, p: Partial<HolidayRow>) => setHolidays((l) => l.map((r, j) => (j === i ? { ...r, ...p } : r)));
-
-  const save = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      const r: TrainingResponse = await savePlan({ races, blackouts: holidays.map((h) => ({ from: h.from, to: h.to, label: h.label })), startKm: Number(startKm), startLongKm: Number(startLongKm) });
-      qc.setQueryData(['training', 'current'], r);
-      await qc.invalidateQueries({ queryKey: ['training'] });
-      onSaved?.();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <Stack spacing={2} sx={{ pt: 1 }}>
-      <Typography variant="subtitle2">{t('Races')}</Typography>
-      {races.map((r, i) => (
-        <Stack key={i} direction={{ xs: 'column', sm: 'row' }} sx={{ gap: 1, alignItems: { sm: 'center' } }}>
-          <TextField size="small" label={t('Race')} value={r.name} onChange={(e) => setRace(i, { name: e.target.value })} sx={{ flexGrow: 1 }} />
-          <Stack direction="row" sx={{ gap: 1, alignItems: 'center' }}>
-            <TextField size="small" type="date" label={t('Date')} value={r.date} onChange={(e) => setRace(i, { date: e.target.value })} slotProps={{ inputLabel: { shrink: true } }} sx={{ flexGrow: 1 }} />
-            <TextField size="small" select label={t('Distance')} value={r.distance} onChange={(e) => setRace(i, { distance: e.target.value as RaceDistance })} sx={{ minWidth: 140 }}>
-              {RACE_DISTANCES.map((d) => (
-                <MenuItem key={d} value={d}>
-                  {t(DISTANCE[d])}
-                </MenuItem>
-              ))}
-            </TextField>
-            <IconButton onClick={() => setRaces((l) => l.filter((_, j) => j !== i))} disabled={races.length === 1} aria-label={t('Remove')}>
-              <DeleteIcon />
-            </IconButton>
-          </Stack>
-        </Stack>
-      ))}
-      {races.length < 4 && (
-        <Button size="small" startIcon={<AddIcon />} onClick={() => setRaces((l) => [...l, { name: '', date: '', distance: 'marathon' }])} sx={{ alignSelf: 'flex-start' }}>
-          {t('Add race')}
-        </Button>
-      )}
-
-      <Box>
-        <Typography variant="subtitle2">{t('Holidays')}</Typography>
-        <Typography variant="caption" color="text.secondary">
-          {t("Weeks with little time to train. Not sure yet? Enter the least convenient dates and move them later; the plan adjusts.")}
-        </Typography>
-      </Box>
-      {holidays.map((h, i) => (
-        <Stack key={i} direction={{ xs: 'column', sm: 'row' }} sx={{ gap: 1, alignItems: { sm: 'center' } }}>
-          <TextField size="small" label={t('Label')} value={h.label} onChange={(e) => setHoliday(i, { label: e.target.value })} sx={{ flexGrow: 1 }} />
-          <Stack direction="row" sx={{ gap: 1, alignItems: 'center' }}>
-            <TextField size="small" type="date" label={t('From')} value={h.from} onChange={(e) => setHoliday(i, { from: e.target.value })} slotProps={{ inputLabel: { shrink: true } }} />
-            <TextField size="small" type="date" label={t('To')} value={h.to} onChange={(e) => setHoliday(i, { to: e.target.value })} slotProps={{ inputLabel: { shrink: true } }} />
-            <IconButton onClick={() => setHolidays((l) => l.filter((_, j) => j !== i))} aria-label={t('Remove')}>
-              <DeleteIcon />
-            </IconButton>
-          </Stack>
-        </Stack>
-      ))}
-      {holidays.length < 6 && (
-        <Button size="small" startIcon={<CalendarIcon />} onClick={() => setHolidays((l) => [...l, { from: '', to: '', label: '' }])} sx={{ alignSelf: 'flex-start' }}>
-          {t('Add holiday')}
-        </Button>
-      )}
-
-      <Typography variant="subtitle2">{t('Where you are now')}</Typography>
-      <Stack direction="row" sx={{ gap: 1 }}>
-        <TextField size="small" type="number" label={t('km per week')} value={startKm} onChange={(e) => setStartKm(e.target.value)} slotProps={{ htmlInput: { min: 0, max: 150 } }} sx={{ flex: 1 }} />
-        <TextField size="small" type="number" label={t('Longest run (km)')} value={startLongKm} onChange={(e) => setStartLongKm(e.target.value)} slotProps={{ htmlInput: { min: 0, max: 45 } }} sx={{ flex: 1 }} />
+        </ButtonBase>
+        {onToggle && (
+          <IconButton
+            onClick={onToggle}
+            disabled={auto}
+            aria-label={s.status === 'planned' ? t('Mark done') : t('Undo')}
+            sx={{ mr: 1, width: 40, height: 40, border: 2, borderColor: s.status === 'done' ? 'success.main' : 'divider', bgcolor: s.status === 'done' ? 'success.main' : 'transparent', color: s.status === 'done' ? '#fff' : 'text.disabled', '&.Mui-disabled': { color: '#fff' } }}
+          >
+            {s.status === 'skipped' ? <SkipIcon fontSize="small" /> : <CheckIcon fontSize="small" />}
+          </IconButton>
+        )}
       </Stack>
-      {suggestion && !initial && (
-        <Typography variant="caption" color="text.secondary">
-          {t('From Strava: average of the last 4 weeks and the longest run in that time.')}
-        </Typography>
-      )}
-      {error && <Alert severity="error">{error}</Alert>}
-      <Button variant="contained" onClick={save} loading={busy} sx={{ alignSelf: 'flex-start' }}>
-        {initial ? t('Save plan') : t('Create plan')}
-      </Button>
-    </Stack>
+    </Card>
   );
 }
