@@ -62,6 +62,9 @@ export const ROUTES: Record<string, () => Promise<RouteModule>> = {
   surroundings: () => import('../routes/surroundings.js'),
   training: () => import('../routes/training.js'),
   'training/session': () => import('../routes/training/session.js'),
+  'training/weeks': () => import('../routes/training/weeks.js'),
+  'training/note': () => import('../routes/training/note.js'),
+  tokens: () => import('../routes/tokens.js'),
   'trails/route': () => import('../routes/trails/route.js'),
   'trails/search': () => import('../routes/trails/search.js'),
 };

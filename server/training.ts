@@ -40,6 +40,16 @@ export async function suggestPlan(uid: string, today: string): Promise<PlanSugge
   return { startKm: Math.round(km), startLongKm: Math.round(longest), races: races.slice(0, 4) };
 }
 
+/** Several weeks at once (for planning and review), with one activity query. */
+export async function loadWeeks(uid: string, plan: TrainingPlan, from: string, to: string): Promise<TrainingWeek[]> {
+  const first = mondayOf(from);
+  const last = mondayOf(to);
+  const [overrides, acts] = await Promise.all([repo.listSessionOverrides(uid, first, last), repo.listActivities(uid, `${addDays(first, -1)}T00:00:00Z`)]);
+  const out: TrainingWeek[] = [];
+  for (let w = first; w <= last; w = addDays(w, 7)) out.push(buildWeek(plan, w, overrides.filter((o) => o.weekOf === w), acts));
+  return out;
+}
+
 export async function trainingResponse(uid: string, today: string, week: string | null): Promise<TrainingResponse> {
   const plan = await repo.getTrainingPlan(uid);
   if (!plan) return { plan: null, season: [], week: null, today, suggestion: await suggestPlan(uid, today) };

@@ -49,7 +49,9 @@ routes/         the /api handlers (all require sign-in except Strava's callbacks
   cron/sync.ts  daily safety-net sync for everyone connected
   admin/        allowlist, Strava webhook registration (admins only)
   training.ts   training plan: season skeleton and one week (GET), create / change the plan (PUT)
-  training/     session.ts: mark done / skipped, move within the week, tick exercises, log weights
+  training/     session.ts: done / skipped, move, tick exercises, weights; replace, add (POST), remove, feedback
+                weeks.ts: up to 16 weeks at once; note.ts: the coach's note per week
+  tokens.ts     personal API keys (rtgt_…) for the training routes; stored as SHA-256 hashes
   ai-key.ts     save / test / delete your own Anthropic key (encrypted)
   narrate.ts    AI narrator (streams text, saves the story)
   narrations.ts saved stories

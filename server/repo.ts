@@ -3,6 +3,19 @@ import { decodePolyline, encodePolyline } from '../shared/geo.js';
 import type { Activity, Bookmark, CoachPlan, Draw, FeedItem, Group, Journey, Milestone, Prize, Quest, Reward, Stage } from '../shared/types.js';
 import type { SessionOverride, TrainingPlan } from '../shared/training.js';
 import { db } from './firebase.js';
+
+/** A personal API key. Only its SHA-256 hash is stored; the key itself is shown once. */
+export interface ApiToken {
+  hash: string;
+  uid: string;
+  email: string;
+  label: string;
+  /** First characters, to tell keys apart. */
+  prefix: string;
+  scope: 'training';
+  createdAt: string;
+  lastUsedAt?: string;
+}
 import { migrateJourney } from '../shared/legs.js';
 
 /**
@@ -20,6 +33,7 @@ import { migrateJourney } from '../shared/legs.js';
  *   quests/{id}                        friend challenges (fromUid / toUid / toEmail for queries)
  *   users/{uid}/training/plan          training planner: races, holidays, starting point
  *   users/{uid}/trainingSessions/{id}  the runner's changes to generated sessions (done, skipped, moved, ticked exercises)
+ *   apiTokens/{sha256 of the key}      personal API keys for the training routes (only the hash is stored)
  */
 
 export interface AllowEntry {
@@ -139,6 +153,12 @@ export interface Repo {
   /** Session changes for weeks starting fromWeek..toWeek (inclusive). */
   listSessionOverrides(uid: string, fromWeek: string, toWeek: string): Promise<SessionOverride[]>;
   putSessionOverride(uid: string, o: SessionOverride): Promise<void>;
+
+  putApiToken(t: ApiToken): Promise<void>;
+  getApiToken(hash: string): Promise<ApiToken | null>;
+  listApiTokens(uid: string): Promise<ApiToken[]>;
+  deleteApiToken(hash: string): Promise<void>;
+  touchApiToken(hash: string, at: string): Promise<void>;
 
   incrementStat(uid: string, key: 'stories' | 'postcards' | 'coachPlans'): Promise<void>;
   addPushToken(uid: string, token: string): Promise<void>;
@@ -405,6 +425,23 @@ export const firestoreRepo: Repo = {
   },
   async putSessionOverride(uid, o) {
     await db().collection('users').doc(uid).collection('trainingSessions').doc(docId(o.id)).set(o);
+  },
+  async putApiToken(t) {
+    await db().collection('apiTokens').doc(t.hash).set(t);
+  },
+  async getApiToken(hash) {
+    const d = await db().collection('apiTokens').doc(hash).get();
+    return d.exists ? (d.data() as ApiToken) : null;
+  },
+  async listApiTokens(uid) {
+    const snap = await db().collection('apiTokens').where('uid', '==', uid).get();
+    return snap.docs.map((d) => d.data() as ApiToken);
+  },
+  async deleteApiToken(hash) {
+    await db().collection('apiTokens').doc(hash).delete();
+  },
+  async touchApiToken(hash, at) {
+    await db().collection('apiTokens').doc(hash).update({ lastUsedAt: at });
   },
   async incrementStat(uid, key) {
     await db().collection('users').doc(uid).set({ stats: { [key]: FieldValue.increment(1) } }, { merge: true });

@@ -11,7 +11,7 @@ export const GET = authed(async (req, user) => {
   const url = new URL(req.url);
   const today = localToday(url.searchParams.get('today'));
   return json(await trainingResponse(user.uid, today, url.searchParams.get('week')), noStore);
-});
+}, { apiToken: true });
 
 /** PUT { races, blackouts, startKm, startLongKm, today } – create or change the plan. */
 export const PUT = authed(async (req, user) => {
@@ -21,7 +21,7 @@ export const PUT = authed(async (req, user) => {
   if (typeof plan === 'string') throw new HttpError(400, plan);
   await repo.putTrainingPlan(user.uid, plan);
   return json(await trainingResponse(user.uid, today, null), noStore);
-});
+}, { apiToken: true });
 
 /** DELETE – remove the plan (session changes stay, they are keyed by date). */
 export const DELETE = authed(async (_req, user) => {

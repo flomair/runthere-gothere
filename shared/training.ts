@@ -99,7 +99,28 @@ export interface SessionOverride {
   done?: string[];
   /** kg per exercise id. */
   weights?: Record<string, number>;
+  /** The coach's own version of this session (replaces the generated one), or a session the coach added. */
+  replace?: SessionContent;
+  added?: boolean;
+  removed?: boolean;
+  /** The coach's feedback on how it went. */
+  feedback?: string;
+  feedbackAt?: string;
+  /** Only on the week note (id `${weekOf}-note`). */
+  note?: string;
   updatedAt: string;
+}
+
+/** What a coach can write for a session. Texts may be plain strings in the runner's language. */
+export interface SessionContent {
+  kind: SessionKind;
+  type: SessionType;
+  title: Txt;
+  details: Txt[];
+  km?: number;
+  minutes?: number;
+  blocks?: Block[];
+  exercises?: Exercise[];
 }
 
 export interface ActualRun {
@@ -117,6 +138,10 @@ export interface TrainingSession extends PlannedSession {
   actual?: ActualRun;
   doneExercises: string[];
   weights: Record<string, number>;
+  /** Changed or added by the coach. */
+  custom?: boolean;
+  feedback?: string;
+  feedbackAt?: string;
 }
 
 export interface TrainingWeek {
@@ -127,6 +152,8 @@ export interface TrainingWeek {
   extras: (ActualRun & { date: string })[];
   plannedKm: number;
   actualKm: number;
+  /** The coach's note for the week. */
+  note?: string;
 }
 
 /** Starting values for a new plan, from Strava and journey events. */
@@ -609,11 +636,23 @@ export function buildWeek(plan: TrainingPlan, weekOf: string, overrides: Session
   const runs = activities.filter((a) => RUN_SPORTS.includes(a.sportType) && a.startDateLocal.slice(0, 10) >= weekOf && a.startDateLocal.slice(0, 10) <= addDays(weekOf, 6));
   const runsOn = (d: string) => runs.filter((r) => r.startDateLocal.slice(0, 10) === d);
 
-  const sessions: TrainingSession[] = (s ? planWeek(s, idx) : []).map((p) => {
-    const o = byId.get(p.id);
-    const date = o?.date && o.date >= weekOf && o.date <= addDays(weekOf, 6) ? o.date : p.date;
+  const planned = s ? planWeek(s, idx) : [];
+  const plannedIds = new Set(planned.map((p) => p.id));
+  const added: PlannedSession[] = overrides
+    .filter((o) => o.added && o.replace && o.date && !plannedIds.has(o.id))
+    .map((o) => ({ id: o.id, weekOf, date: o.date!, ...o.replace! }));
+  const sessions: TrainingSession[] = [...planned, ...added].flatMap((generated) => {
+    const o = byId.get(generated.id);
+    if (o?.removed) return [];
+    const p: PlannedSession = o?.replace && !o.added ? { ...generated, blocks: undefined, exercises: undefined, km: undefined, minutes: undefined, ...o.replace } : generated;
+    const date = !o?.added && o?.date && o.date >= weekOf && o.date <= addDays(weekOf, 6) ? o.date : p.date;
     const ses: TrainingSession = { ...p, date, status: 'planned', doneExercises: o?.done ?? [], weights: o?.weights ?? {} };
     if (date !== p.date) ses.movedFrom = p.date;
+    if (o?.replace) ses.custom = true;
+    if (o?.feedback) {
+      ses.feedback = o.feedback;
+      ses.feedbackAt = o.feedbackAt;
+    }
     if (p.kind === 'run' || p.kind === 'race') {
       const r = runsOn(date);
       if (r.length) ses.actual = sumRuns(r);
@@ -621,7 +660,7 @@ export function buildWeek(plan: TrainingPlan, weekOf: string, overrides: Session
     if (o?.status) ses.status = o.status;
     else if (ses.actual) ses.status = 'done';
     else if (ses.exercises?.length && ses.doneExercises.length >= ses.exercises.length) ses.status = 'done';
-    return ses;
+    return [ses];
   });
   sessions.sort((a, b) => a.date.localeCompare(b.date) || KIND_ORDER[a.kind] - KIND_ORDER[b.kind]);
 
@@ -630,7 +669,8 @@ export function buildWeek(plan: TrainingPlan, weekOf: string, overrides: Session
   const extras = extraDays.map((date) => ({ date, ...sumRuns(runsOn(date)) }));
   const plannedKm = half(sessions.reduce((n, x) => n + (x.km ?? 0), 0));
   const actualKm = Math.round(runs.reduce((n, r) => n + r.distanceM, 0) / 100) / 10;
-  return { weekOf, season: s, sessions, extras, plannedKm, actualKm };
+  const note = byId.get(`${weekOf}-note`)?.note;
+  return { weekOf, season: s, sessions, extras, plannedKm, actualKm, ...(note ? { note } : {}) };
 }
 
 // ---- validating what the runner sends ----
@@ -686,4 +726,107 @@ export function validatePlan(b: PlanInput, today: string, prev: TrainingPlan | n
     createdAt: prev?.createdAt ?? now,
     updatedAt: now,
   };
+}
+
+// ---- validating what the coach writes through the API ----
+
+const INTENSITIES: Intensity[] = ['easy', 'long', 'jog', 'walk', 'steady', 'mp', 'hmp', 'threshold', '10k', '5k', 'stride'];
+const SESSION_TYPES: SessionType[] = ['easy', 'long', 'tempo', 'intervals', 'recovery', 'rest', 'cross', 'race', 'strength', 'mobility'];
+const KINDS: SessionKind[] = ['run', 'race', 'strength', 'mobility'];
+const BLOCK_KINDS: Block['kind'][] = ['warmup', 'main', 'cooldown', 'strides'];
+
+type Obj = Record<string, unknown>;
+const isObj = (x: unknown): x is Obj => !!x && typeof x === 'object' && !Array.isArray(x);
+const num = (x: unknown, lo: number, hi: number) => typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi;
+
+/** A text as a plain string (used as is, in any language) or a template { en, vars }. */
+export function parseTxt(x: unknown, max: number): Txt | null {
+  if (typeof x === 'string') return x.trim() && x.length <= max ? { en: x.trim() } : null;
+  if (isObj(x) && typeof x.en === 'string' && x.en.trim() && x.en.length <= max) {
+    if (x.vars === undefined) return { en: x.en };
+    if (isObj(x.vars) && Object.values(x.vars).every((v) => typeof v === 'string' || typeof v === 'number')) return { en: x.en, vars: x.vars as Txt['vars'] };
+  }
+  return null;
+}
+
+function parseSegment(x: unknown): Segment | string {
+  if (!isObj(x) || !INTENSITIES.includes(x.intensity as Intensity)) return `intensity must be one of ${INTENSITIES.join(', ')}`;
+  const hasKm = x.km !== undefined;
+  const hasS = x.seconds !== undefined;
+  if (hasKm === hasS) return 'a segment needs either km or seconds';
+  if (hasKm && !num(x.km, 0.05, 60)) return 'km must be 0.05–60';
+  if (hasS && !num(x.seconds, 5, 14_400)) return 'seconds must be 5–14400';
+  return { intensity: x.intensity as Intensity, ...(hasKm ? { km: Math.round((x.km as number) * 100) / 100 } : { seconds: Math.round(x.seconds as number) }) };
+}
+
+function parseExercise(x: unknown, i: number): Exercise | string {
+  if (!isObj(x)) return 'exercise must be an object';
+  const name = typeof x.name === 'string' ? x.name.trim().slice(0, 80) : '';
+  const reps = parseTxt(x.reps, 80);
+  if (!name || !reps || !num(x.sets, 1, 10)) return 'exercise needs name, sets (1–10) and reps';
+  const id = typeof x.id === 'string' && /^[a-z0-9-]{1,40}$/.test(x.id) ? x.id : `ex-${i + 1}`;
+  return { id, name, sets: Math.round(x.sets as number), reps, cue: typeof x.cue === 'string' ? x.cue.slice(0, 300) : '', ...(x.weighted === true ? { weighted: true } : {}) };
+}
+
+/** Check a session written by the coach. Distance follows the blocks when there are any. */
+export function parseSessionContent(x: unknown): SessionContent | string {
+  if (!isObj(x)) return 'session must be an object';
+  const kind = (x.kind ?? 'run') as SessionKind;
+  if (!KINDS.includes(kind)) return `kind must be one of ${KINDS.join(', ')}`;
+  const type = (x.type ?? (kind === 'run' ? 'easy' : kind)) as SessionType;
+  if (!SESSION_TYPES.includes(type)) return `type must be one of ${SESSION_TYPES.join(', ')}`;
+  const title = parseTxt(x.title, 120);
+  if (!title) return 'title is required (max 120 characters)';
+  const details: Txt[] = [];
+  if (x.details !== undefined) {
+    if (!Array.isArray(x.details) || x.details.length > 8) return 'details: at most 8 texts';
+    for (const d of x.details) {
+      const t = parseTxt(d, 600);
+      if (!t) return 'details: texts of at most 600 characters';
+      details.push(t);
+    }
+  }
+  const out: SessionContent = { kind, type, title, details };
+  if (x.blocks !== undefined) {
+    if (!Array.isArray(x.blocks) || !x.blocks.length || x.blocks.length > 20) return 'blocks: 1–20 blocks';
+    const blocks: Block[] = [];
+    for (const b of x.blocks) {
+      if (!isObj(b)) return 'block must be an object';
+      const bk = (b.kind ?? 'main') as Block['kind'];
+      if (!BLOCK_KINDS.includes(bk)) return `block kind must be one of ${BLOCK_KINDS.join(', ')}`;
+      const reps = b.reps === undefined ? 1 : b.reps;
+      if (!num(reps, 1, 50)) return 'reps must be 1–50';
+      const work = parseSegment(b.work);
+      if (typeof work === 'string') return work;
+      const block: Block = { kind: bk, reps: Math.round(reps as number), work };
+      if (b.rest !== undefined && b.rest !== null) {
+        const rest = parseSegment(b.rest);
+        if (typeof rest === 'string') return rest;
+        block.rest = rest;
+      }
+      blocks.push(block);
+    }
+    out.blocks = blocks;
+    out.km = half(blocksKm(blocks));
+  } else if (x.km !== undefined) {
+    if (!num(x.km, 0, 100)) return 'km must be 0–100';
+    out.km = Math.round((x.km as number) * 10) / 10;
+  }
+  if (x.minutes !== undefined) {
+    if (!num(x.minutes, 1, 600)) return 'minutes must be 1–600';
+    out.minutes = Math.round(x.minutes as number);
+  }
+  if (x.exercises !== undefined) {
+    if (!Array.isArray(x.exercises) || x.exercises.length > 20) return 'exercises: at most 20';
+    const ex: Exercise[] = [];
+    for (const [i, e] of x.exercises.entries()) {
+      const r = parseExercise(e, i);
+      if (typeof r === 'string') return r;
+      if (ex.some((y) => y.id === r.id)) return `duplicate exercise id ${r.id}`;
+      ex.push(r);
+    }
+    out.exercises = ex;
+  }
+  if ((kind === 'run' || kind === 'race') && !out.blocks && out.km === undefined) return 'a run needs blocks or km';
+  return out;
 }

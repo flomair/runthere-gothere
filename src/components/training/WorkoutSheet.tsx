@@ -36,6 +36,7 @@ function Sheet({ s, days, ref10kS, onClose, onChange }: { s: TrainingSession; da
             <Icon fontSize="small" />
             <Typography variant="body2" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.6 }}>
               {t(look.label)} · {formatDate(s.date, { weekday: 'long', day: 'numeric', month: 'short' })}
+              {s.custom ? ` · ${t('adjusted')}` : ''}
             </Typography>
           </Stack>
           <IconButton onClick={onClose} sx={{ color: '#fff' }} aria-label={t('Close')}>
@@ -57,6 +58,16 @@ function Sheet({ s, days, ref10kS, onClose, onChange }: { s: TrainingSession; da
       </Box>
 
       <Box sx={{ flexGrow: 1, overflowY: 'auto', px: 2.5, py: 2.5 }}>
+        {s.feedback && (
+          <Box sx={{ border: 2, borderColor: 'primary.main', borderRadius: 3, p: 1.5, mb: 2.5 }}>
+            <Typography variant="overline" color="primary" sx={{ fontWeight: 800 }}>
+              {t('Feedback from your coach')}
+            </Typography>
+            <Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>
+              {s.feedback}
+            </Typography>
+          </Box>
+        )}
         {s.blocks && (
           <>
             <Stack direction="row" sx={{ gap: 1, mb: 2 }}>

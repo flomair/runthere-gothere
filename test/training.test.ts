@@ -267,3 +267,82 @@ describe('training routes', () => {
     }
   });
 });
+
+describe('coach API with a personal key', () => {
+  let store: ReturnType<typeof memoryRepo>;
+  beforeEach(() => {
+    process.env.SESSION_SECRET = 'test-secret-that-is-long-enough';
+    process.env.ADMIN_EMAILS = 'owner@example.com';
+    store = memoryRepo();
+    setRepo(store);
+  });
+
+  it('creates a training-only key and lets a coach plan, adjust and comment', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-05T08:00:00Z'));
+    try {
+      const tokens = await import('../routes/tokens');
+      const training = await import('../routes/training');
+      const session = await import('../routes/training/session');
+      const weeks = await import('../routes/training/weeks');
+      const note = await import('../routes/training/note');
+      const journeys = await import('../routes/journeys');
+
+      const created = (await (await tokens.POST(req('/api/tokens', { method: 'POST', headers: OWNER, json: { label: 'Claude' } }))).json()) as { token: string; key: { id: string } };
+      expect(created.token).toMatch(/^rtgt_/);
+      const KEY = { authorization: `Bearer ${created.token}` };
+      // stored only as a hash
+      expect((await store.listApiTokens('owner'))[0].hash).not.toContain(created.token.slice(5));
+
+      // a key cannot manage keys or reach other routes
+      expect((await tokens.GET(req('/api/tokens', { headers: KEY }))).status).toBe(403);
+      expect((await journeys.GET(req('/api/journeys', { headers: KEY }))).status).toBe(403);
+
+      expect((await training.PUT(req('/api/training', { method: 'PUT', headers: KEY, json: { races: berlin.races, blackouts: berlin.blackouts, startKm: 15, startLongKm: 8, ref10kS: 3500, today: '2026-12-05' } }))).status).toBe(200);
+
+      const ws = (await (await weeks.GET(req('/api/training/weeks?from=2026-12-07&to=2026-12-20', { headers: KEY }))).json()) as { weeks: { weekOf: string; sessions: { id: string; kind: string; type: string }[] }[] };
+      expect(ws.weeks.map((w) => w.weekOf)).toEqual(['2026-12-07', '2026-12-14']);
+      const tue = ws.weeks[0].sessions.find((s) => s.kind === 'run')!;
+
+      const patch = (json: unknown) => session.PATCH(req('/api/training/session', { method: 'PATCH', headers: KEY, json }));
+      expect((await patch({ id: tue.id, replace: { title: 'Fahrtspiel', blocks: [{ work: { intensity: 'warp', km: 1 } }] } })).status).toBe(400);
+      const replaced = (await (
+        await patch({
+          id: tue.id,
+          replace: {
+            type: 'tempo',
+            title: 'Fahrtspiel im Park',
+            details: ['Nach Gefühl, kurze Tempowechsel.'],
+            blocks: [
+              { kind: 'warmup', work: { intensity: 'easy', km: 1.5 } },
+              { kind: 'main', reps: 6, work: { intensity: '10k', seconds: 60 }, rest: { intensity: 'jog', seconds: 60 } },
+              { kind: 'cooldown', work: { intensity: 'easy', km: 1 } },
+            ],
+          },
+          feedback: 'Sauber gelaufen, Puls blieb im Rahmen.',
+        })
+      ).json()) as { week: { sessions: { id: string; title: { en: string }; km: number; custom?: boolean; feedback?: string; type: string }[] } };
+      const s1 = replaced.week.sessions.find((s) => s.id === tue.id)!;
+      expect(s1).toMatchObject({ title: { en: 'Fahrtspiel im Park' }, custom: true, type: 'tempo', feedback: 'Sauber gelaufen, Puls blieb im Rahmen.' });
+      expect(s1.km).toBeGreaterThan(3);
+
+      const add = (await (await session.POST(req('/api/training/session', { method: 'POST', headers: KEY, json: { date: '2026-12-12', kind: 'mobility', type: 'mobility', title: 'Yoga 20 min', minutes: 20 } }))).json()) as { id: string; week: { sessions: { id: string; date: string }[] } };
+      expect(add.week.sessions.find((s) => s.id === add.id)?.date).toBe('2026-12-12');
+      const removed = (await (await patch({ id: add.id, removed: true })).json()) as { week: { sessions: { id: string }[] } };
+      expect(removed.week.sessions.some((s) => s.id === add.id)).toBe(false);
+
+      const noted = (await (await note.PUT(req('/api/training/note', { method: 'PUT', headers: KEY, json: { weekOf: '2026-12-09', note: 'Ruhige Woche, Fokus Kraft.' } }))).json()) as { week: { weekOf: string; note: string } };
+      expect(noted.week).toMatchObject({ weekOf: '2026-12-07', note: 'Ruhige Woche, Fokus Kraft.' });
+
+      // back to the generated session
+      const reset = (await (await patch({ id: tue.id, replace: null, feedback: null })).json()) as { week: { sessions: { id: string; custom?: boolean; feedback?: string }[] } };
+      expect(reset.week.sessions.find((s) => s.id === tue.id)).not.toHaveProperty('custom');
+
+      // revoked keys stop working
+      expect((await tokens.DELETE(req(`/api/tokens?id=${created.key.id}`, { method: 'DELETE', headers: OWNER }))).status).toBe(200);
+      expect((await training.GET(req('/api/training', { headers: KEY }))).status).toBe(401);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
