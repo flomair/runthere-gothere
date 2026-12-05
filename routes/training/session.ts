@@ -2,6 +2,8 @@ import { randomBytes } from 'node:crypto';
 import { authed } from '../../server/access.js';
 import { HttpError, json, readJson } from '../../server/http.js';
 import { repo } from '../../server/repo.js';
+import { getRoute } from '../../server/strava.js';
+import { tokensFor } from '../../server/sync.js';
 import { loadWeek } from '../../server/training.js';
 import { type PlannedSession, type SessionOverride, addDays, buildSeason, isIsoDate, mondayOf, parseSessionContent, planWeek } from '../../shared/training.js';
 
@@ -21,6 +23,8 @@ interface Body {
   removed?: unknown;
   /** The coach's feedback text, or null to remove it. */
   feedback?: unknown;
+  /** { id } of a saved Strava route to run it on, or null to unlink. */
+  route?: unknown;
 }
 
 const noStore = { headers: { 'Cache-Control': 'no-store' } };
@@ -99,6 +103,24 @@ export const PATCH = authed(async (req, user) => {
       o.feedback = b.feedback.trim();
       o.feedbackAt = o.updatedAt;
     } else throw new HttpError(400, 'feedback: text of at most 4000 characters');
+  }
+
+  if (b.route !== undefined) {
+    if (b.route === null) delete o.route;
+    else {
+      const rid = b.route && typeof b.route === 'object' ? (b.route as { id?: unknown }).id : undefined;
+      if ((typeof rid !== 'string' && typeof rid !== 'number') || !/^\d{1,25}$/.test(String(rid))) throw new HttpError(400, 'route: { id } of a Strava route');
+      if (current.kind !== 'run' && current.kind !== 'race') throw new HttpError(400, 'routes are for runs');
+      const tokens = await tokensFor(user.uid);
+      if (!tokens) throw new HttpError(409, 'Connect Strava first');
+      let r;
+      try {
+        r = await getRoute(tokens, String(rid));
+      } catch {
+        throw new HttpError(404, 'route not found on Strava (private routes need the read_all permission)');
+      }
+      o.route = { id: r.id, name: r.name.slice(0, 120), km: r.km, elevationM: r.elevationM, polyline: r.polyline.slice(0, 20_000) };
+    }
   }
 
   await repo.putSessionOverride(user.uid, o);

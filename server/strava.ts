@@ -26,7 +26,8 @@ export function authorizeUrl(redirectUri: string, state: string): string {
   u.searchParams.set('redirect_uri', redirectUri);
   u.searchParams.set('response_type', 'code');
   u.searchParams.set('approval_prompt', 'auto');
-  u.searchParams.set('scope', 'read,activity:read_all');
+  // read_all: private routes too, for linking them to training sessions
+  u.searchParams.set('scope', 'read,read_all,activity:read_all');
   u.searchParams.set('state', state);
   return u.toString();
 }
@@ -118,6 +119,65 @@ export async function getActivity(t: StravaTokens, id: number): Promise<Activity
   return mapActivity(
     await fetchJson<RawActivity>(`${STRAVA}/api/v3/activities/${id}`, { headers: { Authorization: `Bearer ${t.accessToken}` } }),
   );
+}
+
+// ---------- routes (saved on Strava) ----------
+
+interface RawRoute {
+  id: number;
+  id_str?: string;
+  name: string;
+  distance: number;
+  elevation_gain: number;
+  type: number;
+  private: boolean;
+  starred?: boolean;
+  updated_at?: string;
+  map?: { summary_polyline?: string; polyline?: string };
+}
+
+export interface StravaRoute {
+  id: string;
+  name: string;
+  km: number;
+  elevationM: number;
+  /** 1 ride, 2 run */
+  type: number;
+  private: boolean;
+  starred: boolean;
+  /** Google encoded polyline (summary). */
+  polyline: string;
+  updatedAt?: string;
+}
+
+const mapRoute = (r: RawRoute): StravaRoute => ({
+  id: r.id_str ?? String(r.id),
+  name: r.name,
+  km: Math.round(r.distance / 100) / 10,
+  elevationM: Math.round(r.elevation_gain),
+  type: r.type,
+  private: r.private,
+  starred: !!r.starred,
+  polyline: r.map?.summary_polyline ?? r.map?.polyline ?? '',
+  ...(r.updated_at ? { updatedAt: r.updated_at } : {}),
+});
+
+/** The athlete's saved routes (private ones only with the read_all scope). */
+export async function listRoutes(t: StravaTokens, athleteId: number): Promise<StravaRoute[]> {
+  const out: StravaRoute[] = [];
+  for (let page = 1; page <= 5; page++) {
+    const u = new URL(`${STRAVA}/api/v3/athletes/${athleteId}/routes`);
+    u.searchParams.set('per_page', '100');
+    u.searchParams.set('page', String(page));
+    const batch = await fetchJson<RawRoute[]>(u.toString(), { headers: { Authorization: `Bearer ${t.accessToken}` } });
+    out.push(...batch.map(mapRoute));
+    if (batch.length < 100) break;
+  }
+  return out;
+}
+
+export async function getRoute(t: StravaTokens, id: string): Promise<StravaRoute> {
+  return mapRoute(await fetchJson<RawRoute>(`${STRAVA}/api/v3/routes/${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${t.accessToken}` } }));
 }
 
 // ---------- push subscriptions (webhooks) ----------

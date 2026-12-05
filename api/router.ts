@@ -64,6 +64,7 @@ export const ROUTES: Record<string, () => Promise<RouteModule>> = {
   'training/session': () => import('../routes/training/session.js'),
   'training/weeks': () => import('../routes/training/weeks.js'),
   'training/note': () => import('../routes/training/note.js'),
+  'strava/routes': () => import('../routes/strava/routes.js'),
   tokens: () => import('../routes/tokens.js'),
   'trails/route': () => import('../routes/trails/route.js'),
   'trails/search': () => import('../routes/trails/search.js'),

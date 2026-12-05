@@ -20,6 +20,7 @@ export interface SessionPatch {
   date?: string | null;
   done?: string[];
   weights?: Record<string, number>;
+  route?: { id: string } | null;
 }
 
 /** Show a change at once, then replace it with the server's version of the week. */
@@ -55,4 +56,25 @@ export function useSessionActions() {
 
 export async function savePlan(input: unknown) {
   return api<TrainingResponse>('/api/training', { method: 'PUT', json: { ...(input as object), today: todayIso() } });
+}
+
+export interface StravaRoute {
+  id: string;
+  name: string;
+  km: number;
+  elevationM: number;
+  type: number;
+  private: boolean;
+  starred: boolean;
+  polyline: string;
+}
+
+/** Saved Strava routes, loaded when the picker opens. */
+export function useStravaRoutes(enabled: boolean) {
+  return useQuery({
+    queryKey: ['strava-routes'],
+    queryFn: () => api<{ routes: StravaRoute[]; privateAccess: boolean | null }>('/api/strava/routes'),
+    enabled,
+    staleTime: 5 * 60_000,
+  });
 }

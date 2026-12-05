@@ -13,8 +13,15 @@ import WorkoutSheet from './training/WorkoutSheet';
 import { KIND_ICON, LOOK, PHASE, kmText, sessionMeta, tx } from './training/look';
 
 /** Training: the plan week by week, today first; tap a session for its steps and paces. */
+/** #/training?w=<monday>&s=<session id> opens a week and a session (links from the home screen). */
+function linkParams() {
+  const q = new URLSearchParams(window.location.hash.split('?')[1] ?? '');
+  return { week: q.get('w') ?? undefined, session: q.get('s') ?? undefined };
+}
+
 export default function TrainingPage() {
-  const [weekOf, setWeekOf] = useState<string | undefined>(undefined);
+  const [link] = useState(linkParams);
+  const [weekOf, setWeekOf] = useState<string | undefined>(() => (link.week && link.week !== mondayOf(todayIso()) ? link.week : undefined));
   const { data, isLoading, error } = useTraining(weekOf);
   const [editing, setEditing] = useState(false);
   const today = todayIso();
@@ -60,7 +67,7 @@ export default function TrainingPage() {
       {data?.plan && data.week && (
         <>
           <PlanHero season={data.season} week={data.week.season} plan={data.plan} />
-          <WeekPanel key={data.week.weekOf} week={data.week} plan={data.plan} today={today} onWeek={(w) => setWeekOf(w === mondayOf(today) ? undefined : w)} />
+          <WeekPanel key={data.week.weekOf} week={data.week} plan={data.plan} today={today} initialOpen={link.session} onWeek={(w) => setWeekOf(w === mondayOf(today) ? undefined : w)} />
         </>
       )}
       <Dialog open={editing} onClose={() => setEditing(false)} fullWidth maxWidth="sm">
@@ -117,9 +124,9 @@ function PlanHero({ season, week, plan }: { season: SeasonWeek[]; week: SeasonWe
   );
 }
 
-function WeekPanel({ week, plan, today, onWeek }: { week: TrainingWeek; plan: TrainingPlan; today: string; onWeek: (w: string) => void }) {
+function WeekPanel({ week, plan, today, initialOpen, onWeek }: { week: TrainingWeek; plan: TrainingPlan; today: string; initialOpen?: string; onWeek: (w: string) => void }) {
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(week.weekOf, i)), [week.weekOf]);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(() => (initialOpen && week.sessions.some((s) => s.id === initialOpen) ? initialOpen : null));
   const [err, setErr] = useState<string | null>(null);
   const act = useSessionActions();
   const change = (s: TrainingSession, p: SessionPatch) => void act(s, p).catch((e: Error) => setErr(e.message));
@@ -236,6 +243,7 @@ export function SessionTile({ s, refPace, onOpen, onToggle }: { s: TrainingSessi
             </Typography>
             <Typography variant="body2" color="text.secondary" noWrap>
               {s.actual ? t('{km} run', { km: kmText(s.actual.km) }) : sessionMeta(s, refPace)}
+              {s.route ? ` · ${s.route.name}` : ''}
               {s.movedFrom ? ` · ${t('moved')}` : ''}
               {s.feedback ? ` · ${t('Feedback')}` : ''}
             </Typography>

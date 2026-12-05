@@ -26,7 +26,7 @@ async function earliestJourneyStart(uid: string): Promise<number | undefined> {
 }
 
 /** Link a Strava account to this user after OAuth, then backfill activities. */
-export async function connectStrava(uid: string, code: string): Promise<void> {
+export async function connectStrava(uid: string, code: string, scope = ''): Promise<void> {
   const { tokens, athlete } = await exchangeCode(code);
   const previous = await repo.uidForAthlete(athlete.id);
   if (previous && previous !== uid) {
@@ -46,6 +46,7 @@ export async function connectStrava(uid: string, code: string): Promise<void> {
       lastname: athlete.lastname,
       profile: athlete.profile,
       connectedAt: new Date().toISOString(),
+      ...(scope ? { scope } : {}),
     },
   });
   await syncUser(uid);

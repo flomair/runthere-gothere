@@ -106,9 +106,21 @@ export interface SessionOverride {
   /** The coach's feedback on how it went. */
   feedback?: string;
   feedbackAt?: string;
+  /** A saved Strava route to run this session on. */
+  route?: SessionRoute;
   /** Only on the week note (id `${weekOf}-note`). */
   note?: string;
   updatedAt: string;
+}
+
+/** A saved Strava route linked to a session (a snapshot: name, distance, shape). */
+export interface SessionRoute {
+  id: string;
+  name: string;
+  km: number;
+  elevationM: number;
+  /** Google encoded polyline (summary). */
+  polyline: string;
 }
 
 /** What a coach can write for a session. Texts may be plain strings in the runner's language. */
@@ -140,6 +152,7 @@ export interface TrainingSession extends PlannedSession {
   weights: Record<string, number>;
   /** Changed or added by the coach. */
   custom?: boolean;
+  route?: SessionRoute;
   feedback?: string;
   feedbackAt?: string;
 }
@@ -169,6 +182,8 @@ export interface TrainingResponse {
   season: SeasonWeek[];
   week: TrainingWeek | null;
   today: string;
+  /** The next open sessions from today on (no mobility), up to four within two weeks. */
+  upcoming?: TrainingSession[];
   suggestion?: PlanSuggestion;
 }
 
@@ -649,6 +664,7 @@ export function buildWeek(plan: TrainingPlan, weekOf: string, overrides: Session
     const ses: TrainingSession = { ...p, date, status: 'planned', doneExercises: o?.done ?? [], weights: o?.weights ?? {} };
     if (date !== p.date) ses.movedFrom = p.date;
     if (o?.replace) ses.custom = true;
+    if (o?.route && (p.kind === 'run' || p.kind === 'race')) ses.route = o.route;
     if (o?.feedback) {
       ses.feedback = o.feedback;
       ses.feedbackAt = o.feedbackAt;

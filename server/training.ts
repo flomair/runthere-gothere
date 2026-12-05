@@ -54,6 +54,12 @@ export async function trainingResponse(uid: string, today: string, week: string 
   const plan = await repo.getTrainingPlan(uid);
   if (!plan) return { plan: null, season: [], week: null, today, suggestion: await suggestPlan(uid, today) };
   const weekOf = mondayOf(isIsoDate(week) ? week : today);
-  return { plan, season: buildSeason(plan), week: await loadWeek(uid, plan, weekOf), today };
+  const [weekData, ahead] = await Promise.all([loadWeek(uid, plan, weekOf), loadWeeks(uid, plan, today, addDays(today, 13))]);
+  const upcoming = ahead
+    .flatMap((w) => w.sessions)
+    .filter((s) => s.date >= today && s.date <= addDays(today, 13) && s.status === 'planned' && s.kind !== 'mobility')
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 4);
+  return { plan, season: buildSeason(plan), week: weekData, today, upcoming };
 }
 
