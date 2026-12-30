@@ -43,7 +43,7 @@ export default function CollectionPage() {
   return (
     <Stack spacing={3}>
       <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
-        <IconButton onClick={() => navigate('/')} aria-label="back">
+        <IconButton onClick={() => navigate('/goals')} aria-label="back">
           <ArrowBackIcon />
         </IconButton>
         <Typography variant="h5" component="h1" sx={{ flexGrow: 1, fontFamily: ROUNDED, fontWeight: 800 }}>

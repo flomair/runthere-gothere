@@ -8,6 +8,7 @@ import { ROUNDED, WIDGET_GRADIENT } from '../theme';
 import { AnimatedBar } from './motion';
 import ClaudeAccess from './training/ClaudeAccess';
 import IntervalsSection from './training/IntervalsSection';
+import NextCard from './training/NextCard';
 import PlanForm from './training/PlanForm';
 import WorkoutSheet from './training/WorkoutSheet';
 import { KIND_ICON, LOOK, PHASE, kmText, sessionMeta, tx } from './training/look';
@@ -64,7 +65,7 @@ export default function TrainingPage() {
       {data?.plan && data.week && (
         <>
           <PlanHero season={data.season} week={data.week.season} plan={data.plan} />
-          <WeekPanel key={data.week.weekOf} week={data.week} plan={data.plan} today={today} initialOpen={link.session} onWeek={(w) => setWeekOf(w === mondayOf(today) ? undefined : w)} />
+          <WeekPanel key={data.week.weekOf} next={weekOf ? undefined : data.upcoming?.[0]} week={data.week} plan={data.plan} today={today} initialOpen={link.session} onWeek={(w) => setWeekOf(w === mondayOf(today) ? undefined : w)} />
         </>
       )}
       <Dialog open={editing} onClose={() => setEditing(false)} fullWidth maxWidth="sm">
@@ -124,7 +125,7 @@ function PlanHero({ season, week, plan }: { season: SeasonWeek[]; week: SeasonWe
   );
 }
 
-function WeekPanel({ week, plan, today, initialOpen, onWeek }: { week: TrainingWeek; plan: TrainingPlan; today: string; initialOpen?: string; onWeek: (w: string) => void }) {
+function WeekPanel({ next, week, plan, today, initialOpen, onWeek }: { next?: TrainingSession; week: TrainingWeek; plan: TrainingPlan; today: string; initialOpen?: string; onWeek: (w: string) => void }) {
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(week.weekOf, i)), [week.weekOf]);
   const [openId, setOpenId] = useState<string | null>(() => (initialOpen && week.sessions.some((s) => s.id === initialOpen) ? initialOpen : null));
   const [err, setErr] = useState<string | null>(null);
@@ -133,9 +134,12 @@ function WeekPanel({ week, plan, today, initialOpen, onWeek }: { week: TrainingW
   const counted = week.sessions.filter((s) => s.kind !== 'mobility');
   const done = counted.filter((s) => s.status === 'done').length;
   const open = week.sessions.find((s) => s.id === openId) ?? null;
+  // the server's copy may be older than a tick just made
+  const nextUp = next && week.sessions.find((s) => s.id === next.id && s.status === 'planned');
 
   return (
     <>
+      {nextUp && <NextCard s={nextUp} today={today} refPace={plan.ref10kS} onOpen={() => setOpenId(nextUp.id)} onDone={nextUp.date <= today ? () => change(nextUp, nextUp.exercises?.length ? { done: nextUp.exercises.map((e) => e.id) } : { status: 'done' }) : undefined} />}
       <Stack direction="row" sx={{ alignItems: 'center' }}>
         <IconButton onClick={() => onWeek(addDays(week.weekOf, -7))} aria-label={t('Previous week')}>
           <ChevronLeft />

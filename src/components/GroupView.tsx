@@ -200,7 +200,7 @@ export default function GroupView({ id }: { id: string }) {
     <Stack spacing={2.5} sx={{ pb: 4 }}>
       <HeroSurface sx={{ p: { xs: 2, sm: 3.5 } }} seed={3}>
         <Stack direction="row" sx={{ alignItems: 'center', gap: 0.5, ml: -1, mb: 1 }}>
-          <IconButton onClick={() => navigate('/')} sx={{ color: 'inherit' }} aria-label="back">
+          <IconButton onClick={() => navigate('/goals')} sx={{ color: 'inherit' }} aria-label="back">
             <ArrowBackIcon />
           </IconButton>
           <Typography variant="overline" sx={{ flexGrow: 1, opacity: 0.9 }}>
@@ -388,7 +388,7 @@ export default function GroupView({ id }: { id: string }) {
         onClick={async () => {
           if (!confirm(t('Leave "{name}"?', { name: g.name }))) return;
           await actions.leave(id);
-          navigate('/');
+          navigate('/goals');
         }}
       >
         {t('Leave this shared journey')}

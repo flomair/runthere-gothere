@@ -2,6 +2,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { decodePolyline, encodePolyline } from '../shared/geo.js';
 import type { Activity, Bookmark, CoachPlan, Draw, FeedItem, Group, Journey, Milestone, Prize, Quest, Reward, Stage } from '../shared/types.js';
 import type { SessionOverride, TrainingPlan } from '../shared/training.js';
+import type { Goals, WeightEntry } from '../shared/goals.js';
 import type { Food, Meal, NutritionSettings, Recipe } from '../shared/nutrition.js';
 import { db } from './firebase.js';
 
@@ -14,6 +15,10 @@ export interface NutritionDocs {
   shopping: { id: string; bought: string[] };
   /** One document, id "me". */
   settings: NutritionSettings & { id: string };
+  /** One document, id "me". */
+  goals: Goals & { id: string };
+  /** One per day, id = date. */
+  weights: WeightEntry;
 }
 export type NutritionKind = keyof NutritionDocs;
 
@@ -26,7 +31,7 @@ export interface ApiToken {
   /** First characters, to tell keys apart. */
   prefix: string;
   /** Keys from before the nutrition area only open training. */
-  scope: 'training' | 'training nutrition';
+  scope: 'training' | 'training nutrition' | 'training nutrition goals';
   createdAt: string;
   lastUsedAt?: string;
 }
@@ -47,7 +52,7 @@ import { migrateJourney } from '../shared/legs.js';
  *   quests/{id}                        friend challenges (fromUid / toUid / toEmail for queries)
  *   users/{uid}/training/plan          training planner: races, holidays, starting point
  *   users/{uid}/trainingSessions/{id}  the runner's changes to generated sessions (done, skipped, moved, ticked exercises)
- *   users/{uid}/nutrition_{foods|recipes|meals|shopping|settings}/{id}  nutrition: own foods and recipes, planned meals, ticks, settings
+ *   users/{uid}/nutrition_{foods|recipes|meals|shopping|settings|goals|weights}/{id}  nutrition: own foods and recipes, planned meals, ticks, settings
  *   apiTokens/{sha256 of the key}      personal API keys for the training routes (only the hash is stored)
  */
 
@@ -183,7 +188,7 @@ export interface Repo {
   listSessionOverrides(uid: string, fromWeek: string, toWeek: string): Promise<SessionOverride[]>;
   putSessionOverride(uid: string, o: SessionOverride): Promise<void>;
 
-  listNutrition<K extends 'foods' | 'recipes'>(uid: string, kind: K): Promise<NutritionDocs[K][]>;
+  listNutrition<K extends 'foods' | 'recipes' | 'weights'>(uid: string, kind: K): Promise<NutritionDocs[K][]>;
   getNutrition<K extends NutritionKind>(uid: string, kind: K, id: string): Promise<NutritionDocs[K] | null>;
   putNutrition<K extends NutritionKind>(uid: string, kind: K, item: NutritionDocs[K]): Promise<void>;
   deleteNutrition(uid: string, kind: NutritionKind, id: string): Promise<void>;

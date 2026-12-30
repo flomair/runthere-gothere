@@ -22,5 +22,5 @@ export const POST = handle(async (req) => {
   if (p.redirect_uri && p.redirect_uri !== code.r) return fail('invalid_grant', 'redirect_uri mismatch');
   if (!p.code_verifier || !pkceMatches(p.code_verifier, code.cc)) return fail('invalid_grant', 'PKCE check failed');
   const token = await issueConnectorKey(code.uid, code.email);
-  return json({ access_token: token, token_type: 'Bearer', scope: 'training nutrition' }, { headers: { 'Cache-Control': 'no-store' } });
+  return json({ access_token: token, token_type: 'Bearer', scope: 'training nutrition goals' }, { headers: { 'Cache-Control': 'no-store' } });
 });

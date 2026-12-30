@@ -48,7 +48,7 @@ export default function ClaudeAccess() {
       <Box>
         <Typography variant="subtitle2">{t('Access for your coach')}</Typography>
         <Typography variant="caption" color="text.secondary">
-          {t('A key lets Claude read your plan and write sessions, feedback, notes, meals and recipes. It only works for training and nutrition, not for anything else in the app. Revoke it here at any time.')}
+          {t('A key lets Claude read your plan and write sessions, feedback, notes, meals, recipes, goals and weight readings. It only works for training, nutrition and goals, not for anything else in the app. Revoke it here at any time.')}
         </Typography>
       </Box>
       {fresh && (

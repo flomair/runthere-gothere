@@ -22,9 +22,9 @@ export function adminEmails(): string[] {
 export const API_TOKEN_PREFIX = 'rtgt_';
 export const hashToken = (t: string) => createHash('sha256').update(t).digest('hex');
 
-/** true: any key; 'nutrition': only keys that include the nutrition area. */
-export type ApiAccess = boolean | 'nutrition';
-export const hasNutrition = (scope: string) => scope.split(' ').includes('nutrition');
+/** true: any key; otherwise only keys that include this area. */
+export type ApiAccess = boolean | 'nutrition' | 'goals';
+export const hasArea = (scope: string | undefined, area: 'nutrition' | 'goals') => (scope ?? 'training nutrition goals').split(' ').includes(area);
 
 /**
  * Verifies the Firebase ID token (Authorization: Bearer …) and checks the allowlist.
@@ -36,11 +36,11 @@ export async function requireUser(req: Request, allowApiToken: ApiAccess = false
   const token = /^Bearer\s+(.+)$/i.exec(header)?.[1];
   if (!token) throw new HttpError(401, 'Please sign in');
   if (token.startsWith(API_TOKEN_PREFIX)) {
-    if (!allowApiToken) throw new HttpError(403, 'API keys only work for the training and nutrition routes');
+    if (!allowApiToken) throw new HttpError(403, 'API keys only work for the training, nutrition and goals routes');
     const hash = hashToken(token);
     const k = await repo.getApiToken(hash);
     if (!k) throw new HttpError(401, 'Unknown or revoked API key');
-    if (allowApiToken === 'nutrition' && !hasNutrition(k.scope)) throw new HttpError(403, 'This key was created for training only. Create a new one (or reconnect Claude) to include nutrition.');
+    if (allowApiToken !== true && !hasArea(k.scope, allowApiToken)) throw new HttpError(403, `This key does not include ${allowApiToken}. Create a new one (or reconnect Claude) to add it.`);
     const isAdmin = adminEmails().includes(k.email);
     if (!isAdmin && !(await repo.isAllowed(k.email))) throw new HttpError(403, `not_allowed: ${k.email}`);
     await repo.touchApiToken(hash, new Date().toISOString());
