@@ -25,18 +25,12 @@ import MiniMap from './MiniMap';
 import { AnimatedBar, Stagger, StaggerItem } from './motion';
 import SharedJourneys from './SharedJourneys';
 import PlayStrip from './PlayStrip';
-import TrainingTodayCard from './TrainingTodayCard';
 import StravaButton from './StravaButton';
 import { InstallBanner } from './InstallPrompt';
 import { t } from '../lib/i18n';
 import HeroSurface from './HeroSurface';
 import { INDIGO, ROUNDED } from '../theme';
 import { Emoji } from './Emoji';
-
-const greeting = () => {
-  const h = new Date().getHours();
-  return h < 5 ? t('Good night') : h < 12 ? t('Good morning') : h < 18 ? t('Good afternoon') : t('Good evening');
-};
 
 const PRESETS: JourneyPreset[] = [
   { name: 'Berlin → Vienna', from: 'Berlin', to: 'Vienna' },
@@ -92,6 +86,7 @@ function JourneyCard({ journey, connected, newPostcards }: { journey: Journey; c
   );
 }
 
+/** Journeys, shared journeys and challenges; part of the goals page. */
 export default function JourneyList() {
   const journeys = useJourneys();
   const { data: me } = useMe();
@@ -127,7 +122,6 @@ export default function JourneyList() {
   return (
     <Stack spacing={4}>
       <InstallBanner />
-      {me && <TrainingTodayCard />}
       {journeys.length > 0 ? (
         <Stack
           component={motion.section}
@@ -137,15 +131,9 @@ export default function JourneyList() {
           direction="row"
           sx={{ alignItems: 'flex-end', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', pt: { xs: 1, sm: 2 } }}
         >
-          <Box>
-            <Typography variant="overline" color="text.secondary">
-              {greeting()}
-              {me?.user.name ? `, ${me.user.name.split(' ')[0]}` : ''}
-            </Typography>
-            <Typography variant="h3" component="h1" sx={{ fontSize: { xs: '2rem', sm: '2.6rem' }, lineHeight: 1.05 }}>
-              {t('Where to next?')}
-            </Typography>
-          </Box>
+          <Typography variant="h5" component="h2">
+            {t('Journeys & challenges')}
+          </Typography>
           <Stack direction="row" spacing={1}>
             {me?.features.strava && !connected && <StravaButton />}
             <Button variant="outlined" startIcon={<Emoji name="handshake" color="inherit" draw={false} />} onClick={() => setDialog({ open: true, together: true })}>

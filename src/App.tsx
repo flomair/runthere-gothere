@@ -5,8 +5,8 @@ import AppHeader from './components/AppHeader';
 import BottomNav, { BOTTOM_NAV_SPACE, type TopTab } from './components/BottomNav';
 import AuthGate from './components/AuthGate';
 import { PageTransition } from './components/motion';
-import JourneyList from './components/JourneyList';
 import { t, useLang } from './lib/i18n';
+import { useTraining } from './lib/training';
 import { journeyStore, useJourneyState } from './lib/storage';
 
 const JourneyView = lazy(() => import('./components/JourneyView'));
@@ -18,9 +18,10 @@ const CollectionPage = lazy(() => import('./components/CollectionPage'));
 const PublicView = lazy(() => import('./components/PublicView'));
 const TrainingPage = lazy(() => import('./components/TrainingPage'));
 const NutritionPage = lazy(() => import('./components/NutritionPage'));
+const GoalsPage = lazy(() => import('./components/GoalsPage'));
 const ConnectPage = lazy(() => import('./components/ConnectPage'));
 
-/** Tiny hash router: #/ (list), #/training, #/nutrition, #/j/<id>, #/j/<id>/diary, #/j/<id>/trip, #/g/<id> (shared journey), #/s/<token> (public), #/collection, #/play (challenges & gifts; #/quests too), #/admin. */
+/** Tiny hash router: #/ (training; goals without a plan), #/goals (races, weight, week, journeys), #/training, #/nutrition, #/j/<id>, #/j/<id>/diary, #/j/<id>/trip, #/g/<id> (shared journey), #/s/<token> (public), #/collection, #/play (challenges & gifts; #/quests too), #/admin. */
 function useHashRoute() {
   const [hash, setHash] = useState(() => window.location.hash);
   useEffect(() => {
@@ -41,6 +42,8 @@ function useHashRoute() {
     quests: hash.startsWith('#/quests') || hash.startsWith('#/play'),
     training: hash.startsWith('#/training'),
     nutrition: hash.startsWith('#/nutrition'),
+    goals: hash.startsWith('#/goals'),
+    home: hash === '' || hash === '#' || hash === '#/' || hash.startsWith('#/?'),
     connect: hash.startsWith('#/connect'),
   };
 }
@@ -60,11 +63,15 @@ function useStravaFlash() {
 }
 
 function Main() {
-  const { journeyId, sub, groupId, admin, collection, quests, training, nutrition, connect } = useHashRoute();
+  const { journeyId, sub, groupId, admin, collection, quests, training: trainingRoute, nutrition, goals, home, connect } = useHashRoute();
+  // the app opens on training; without a plan (e.g. friends who only share journeys) on goals
+  const plan = useTraining();
+  const training = trainingRoute || (home && !!plan.data?.plan);
+  const loadingHome = home && plan.isLoading;
   const { journeys, status, error } = useJourneyState();
   const journey = journeyId ? journeys.find((j) => j.id === journeyId) : undefined;
   const [flash, clearFlash] = useStravaFlash();
-  const tab: TopTab | null = admin ? null : training ? 'training' : nutrition ? 'nutrition' : quests || collection ? 'gifts' : 'journeys';
+  const tab: TopTab | null = admin ? null : training ? 'training' : nutrition ? 'nutrition' : loadingHome ? null : 'goals';
 
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', pb: BOTTOM_NAV_SPACE, '@media print': { pb: 0 } }}>
@@ -75,7 +82,7 @@ function Main() {
             {error}
           </Alert>
         )}
-        <PageTransition routeKey={admin ? 'admin' : connect ? 'connect' : training ? 'training' : nutrition ? 'nutrition' : collection ? 'collection' : quests ? 'quests' : groupId ? `g/${groupId}` : journey ? `${journey.id}${sub ? `/${sub}` : ''}` : status === 'ready' || status === 'error' ? 'list' : 'loading'}>
+        <PageTransition routeKey={admin ? 'admin' : connect ? 'connect' : training ? 'training' : nutrition ? 'nutrition' : collection ? 'collection' : quests ? 'quests' : groupId ? `g/${groupId}` : journeyId ? `${journeyId}${sub ? `/${sub}` : ''}` : loadingHome ? 'loading' : 'goals'}>
         {admin ? (
             <AdminPage />
           ) : connect ? (
@@ -102,7 +109,7 @@ function Main() {
             <Suspense fallback={<CircularProgress sx={{ display: 'block', mx: 'auto', mt: 8 }} />}>
               <GroupView key={groupId} id={groupId} />
             </Suspense>
-          ) : status !== 'ready' && status !== 'error' ? (
+          ) : loadingHome || (journeyId && !goals && status !== 'ready' && status !== 'error') ? (
             <CircularProgress sx={{ display: 'block', mx: 'auto', mt: 8 }} />
           ) : journey ? (
             <Suspense fallback={<CircularProgress sx={{ display: 'block', mx: 'auto', mt: 8 }} />}>
@@ -115,7 +122,9 @@ function Main() {
               )}
             </Suspense>
           ) : (
-            <JourneyList />
+            <Suspense fallback={<CircularProgress sx={{ display: 'block', mx: 'auto', mt: 8 }} />}>
+              <GoalsPage />
+            </Suspense>
           )}
         </PageTransition>
       </Container>

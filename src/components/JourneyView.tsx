@@ -247,7 +247,7 @@ export default function JourneyView({ journey }: { journey: Journey }) {
           setMenu(null);
           if (confirm(t('Delete "{name}"? This can\'t be undone.', { name: journey.name }))) {
             journeyStore.remove(journey.id);
-            navigate('/');
+            navigate('/goals');
           }
         }}
       >

@@ -18,7 +18,7 @@ export const POST = authed(async (req, user) => {
   const label = typeof b.label === 'string' && b.label.trim() ? b.label.trim().slice(0, 60) : 'API key';
   if ((await repo.listApiTokens(user.uid)).length >= MAX) throw new HttpError(400, `At most ${MAX} keys. Revoke one first.`);
   const token = `${API_TOKEN_PREFIX}${randomBytes(32).toString('base64url')}`;
-  const rec = { hash: hashToken(token), uid: user.uid, email: user.email, label, prefix: token.slice(0, 10), scope: 'training nutrition' as const, createdAt: new Date().toISOString() };
+  const rec = { hash: hashToken(token), uid: user.uid, email: user.email, label, prefix: token.slice(0, 10), scope: 'training nutrition goals' as const, createdAt: new Date().toISOString() };
   await repo.putApiToken(rec);
   return json({ token, key: view(rec) }, { headers: { 'Cache-Control': 'no-store' } });
 });

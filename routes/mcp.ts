@@ -1,6 +1,8 @@
-import { type User, hasNutrition, requireUser } from '../server/access.js';
+import { type User, hasArea, requireUser } from '../server/access.js';
 import { HttpError, json, originOf } from '../server/http.js';
+import { goalsResponse, logWeight, saveGoals } from '../server/goals.js';
 import { repo } from '../server/repo.js';
+import { weeklyMeans } from '../shared/goals.js';
 import { syncIntervals } from '../server/intervals.js';
 import { deleteItem, lookupBarcode, nutritionResponse, saveFood, saveMeals, saveRecipe, saveSettings } from '../server/nutrition.js';
 import { listRoutes } from '../server/strava.js';
@@ -184,8 +186,35 @@ const NUTRITION_TOOLS = [
   },
 ] as const;
 
-/** Keys from before the nutrition area keep what they were approved for. */
-const toolsFor = (user: User) => (hasNutrition(user.scope ?? 'training nutrition') ? [...TOOLS, ...NUTRITION_TOOLS] : [...TOOLS]);
+/** Only for keys that include goals and weight. */
+const GOAL_TOOLS = [
+  {
+    name: 'get_goals',
+    description: 'Goals across areas: target times for the races of the training plan, weight goals, and weight readings with weekly means. Judge weight by weekly means only.',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'save_goals',
+    description: 'Replace the goals. races: target time (targetS, seconds) and optional dream time (dreamS) per race date of the plan, with a short German note. weight: milestones { by, kg }; floorKg: do not go below. Plan at most about 0.5–0.7 kg per week.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        races: { type: 'array', items: { type: 'object', properties: { date: { type: 'string' }, targetS: { type: 'number' }, dreamS: { type: 'number' }, note: { type: 'string' } }, required: ['date', 'targetS'] } },
+        weight: { type: 'array', items: { type: 'object', properties: { by: { type: 'string', description: 'YYYY-MM-DD' }, kg: { type: 'number' } }, required: ['by', 'kg'] } },
+        floorKg: { type: 'number' },
+      },
+      required: ['races', 'weight'],
+    },
+  },
+  {
+    name: 'log_weight',
+    description: 'Save a weight reading for a day (morning, before breakfast). One per day; a second one replaces it.',
+    inputSchema: { type: 'object', properties: { date: { type: 'string' }, kg: { type: 'number' } }, required: ['date', 'kg'] },
+  },
+] as const;
+
+/** Older keys keep what they were approved for. */
+const toolsFor = (user: User) => [...TOOLS, ...(hasArea(user.scope, 'nutrition') ? NUTRITION_TOOLS : []), ...(hasArea(user.scope, 'goals') ? GOAL_TOOLS : [])];
 
 type Args = Record<string, unknown>;
 
@@ -253,6 +282,14 @@ async function callTool(user: User, name: string, a: Args): Promise<unknown> {
     case 'delete_nutrition_item':
       await deleteItem(user.uid, a.kind, a.id);
       return { ok: true };
+    case 'get_goals': {
+      const r = await goalsResponse(user.uid);
+      return { ...r, weeklyMeans: weeklyMeans(r.weights) };
+    }
+    case 'save_goals':
+      return { goals: await saveGoals(user.uid, a) };
+    case 'log_weight':
+      return { weight: await logWeight(user.uid, a) };
     default:
       throw new RpcError(-32602, `unknown tool ${name}`);
   }
@@ -289,7 +326,7 @@ async function handleMessage(user: User, m: RpcMessage): Promise<object | null> 
           serverInfo: { name: 'run-there-go-there-training', title: 'Run There · Go There – Training', version: '1.0.0' },
           instructions:
             "Florian's training plan in his app. Read with get_training / get_weeks, change with update_session, add_session, set_week_note, save_plan. Runs carry a structure (blocks) with paces from the plan's 10k time. Write texts in German. Don't touch sessions he already completed or ticked. Run details (heart rate, splits) come from the Strava connector, not from here." +
-            (hasNutrition(user.scope ?? 'training nutrition') ? ' Nutrition: get_nutrition first, then save_food, save_recipe, plan_meals. The household is vegetarian. Plan with the family portions; targets are only for the account owner, never for other people or children.' : ''),
+            (hasArea(user.scope, 'nutrition') ? ' Nutrition: get_nutrition first, then save_food, save_recipe, plan_meals. The household is vegetarian. Plan with the family portions; targets are only for the account owner, never for other people or children.' : ''),
         });
       }
       case 'ping':
@@ -320,7 +357,7 @@ async function handleMessage(user: User, m: RpcMessage): Promise<object | null> 
 }
 
 const unauthorized = (req: Request, message: string) =>
-  json({ error: message }, { status: 401, headers: { 'WWW-Authenticate': `Bearer resource_metadata="${originOf(req)}/.well-known/oauth-protected-resource", scope="training nutrition"` } });
+  json({ error: message }, { status: 401, headers: { 'WWW-Authenticate': `Bearer resource_metadata="${originOf(req)}/.well-known/oauth-protected-resource", scope="training nutrition goals"` } });
 
 /** POST – one JSON-RPC message or a batch. */
 export async function POST(req: Request): Promise<Response> {

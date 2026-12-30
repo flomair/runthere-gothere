@@ -149,7 +149,7 @@ export default function JourneyHero({ journey, progress, countries, reachedCount
   return (
     <HeroSurface sx={{ p: { xs: 2, sm: 3.5 } }}>
       <Stack direction="row" sx={{ alignItems: 'center', gap: 0.5, position: 'relative', mb: { xs: 1, sm: 2 }, ml: -1 }}>
-        <IconButton onClick={() => navigate('/')} aria-label="back to journeys" sx={{ color: 'inherit' }}>
+        <IconButton onClick={() => navigate('/goals')} aria-label="back to journeys" sx={{ color: 'inherit' }}>
           <ArrowBackIcon />
         </IconButton>
         <Typography variant="overline" sx={{ opacity: 0.9, flexGrow: 1, lineHeight: 1.2 }} noWrap>
