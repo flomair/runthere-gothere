@@ -96,7 +96,7 @@ export function AnimatedBar({ value, height = 14, color }: { value: number; heig
         transition={{ type: 'spring', stiffness: 60, damping: 18, mass: 1 }}
         style={{
           height: '100%',
-          background: color ?? '#FF7A5C',
+          background: color ?? 'var(--rtgt-accent)',
         }}
       />
     </Box>

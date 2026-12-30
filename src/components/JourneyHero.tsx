@@ -13,7 +13,7 @@ import type { Journey } from '../lib/types';
 import { toUnit } from '../lib/units';
 import { CountUp } from './motion';
 import HeroSurface from './HeroSurface';
-import { CORAL, DISPLAY } from '../theme';
+import { C, DISPLAY } from '../theme';
 import { locale, t } from '../lib/i18n';
 import { currentLeg, legWaypoints, legsOf } from '../../shared/legs';
 import { Emoji } from './Emoji';
@@ -31,7 +31,7 @@ function Ring({ fraction, size = 132 }: { fraction: number; size?: number }) {
           cy={size / 2}
           r={r}
           fill="none"
-          stroke={CORAL}
+          stroke={C.accent}
           strokeWidth={8}
           strokeLinecap="round"
           strokeDasharray={c}

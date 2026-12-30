@@ -92,7 +92,7 @@ function FeedCard({ item, groupId, myUid, nameOf }: { item: FeedItem; groupId: s
                 onClick={() => kudos(groupId, item.id)}
                 component={motion.button}
                 whileTap={{ scale: 0.85 }}
-                sx={{ minWidth: 0, px: 1.25, bgcolor: mine ? 'rgba(27, 111, 194,0.12)' : 'transparent', color: mine ? 'secondary.main' : 'text.secondary' }}
+                sx={{ minWidth: 0, px: 1.25, bgcolor: mine ? 'action.selected' : 'transparent', color: mine ? 'secondary.main' : 'text.secondary' }}
               >
                 <motion.span key={String(mine)} initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 15 }} style={{ marginRight: 6 }}>
                   <Emoji name="clap" color="inherit" draw={false} />
@@ -255,7 +255,7 @@ export default function GroupView({ id }: { id: string }) {
             {openStages.map((s) => {
               const seg = sliceRoute(pts, cum, s.fromM * k, s.toM * k);
               return seg.length >= 2 ? (
-                <Polyline key={s.id} positions={seg} pathOptions={{ color: '#FF7A5C', weight: s.status === 'running' ? 7 : 5, opacity: s.status === 'running' ? 0.85 : 0.45, lineCap: 'round' }}>
+                <Polyline key={s.id} positions={seg} pathOptions={{ color: 'var(--rtgt-you)', weight: s.status === 'running' ? 7 : 5, opacity: s.status === 'running' ? 0.85 : 0.45, lineCap: 'round' }}>
                   <Tooltip sticky>🚩 {s.name}</Tooltip>
                 </Polyline>
               ) : null;

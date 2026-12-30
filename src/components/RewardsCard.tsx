@@ -261,7 +261,7 @@ export default function RewardsCard({ journey, progress, cities }: { journey: Jo
                         borderRadius: '6px',
                         border: 1,
                         borderColor: state === 'unlocked' ? 'secondary.main' : 'divider',
-                        bgcolor: state === 'unlocked' ? 'rgb(27 111 194 / 8%)' : 'transparent',
+                        bgcolor: state === 'unlocked' ? 'action.selected' : 'transparent',
                       }}
                     >
                       <Box sx={{ width: 44, height: 44, borderRadius: '6px', overflow: 'hidden', flexShrink: 0, display: 'grid', placeItems: 'center', bgcolor: 'action.hover', fontSize: 22 }}>

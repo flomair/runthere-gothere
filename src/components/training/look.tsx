@@ -8,18 +8,18 @@ import { type Block, type Intensity, type Phase, type SessionKind, type SessionT
 export const tx = (x: Txt) => t(x.en, x.vars);
 export const kmText = (n: number) => formatKm(n * 1000, n % 1 ? 1 : 0);
 
-/** Colour (and text on it) and name per session type: blue easy, coral fast, navy strength, yellow race. */
+/** Colour (and text on it) and name per session type: easy runs, fast sessions and strength follow the colour scheme, races are yellow. */
 export const LOOK: Record<SessionType, { color: string; on: string; label: string }> = {
-  easy: { color: '#1B6FC2', on: '#fff', label: 'Easy' },
-  long: { color: '#14528F', on: '#fff', label: 'Long run' },
-  tempo: { color: '#FF7A5C', on: '#10244A', label: 'Tempo' },
-  intervals: { color: '#FF7A5C', on: '#10244A', label: 'Intervals' },
-  recovery: { color: '#A9DCF7', on: '#10244A', label: 'Recovery' },
-  rest: { color: '#D5DDE8', on: '#10244A', label: 'Rest' },
+  easy: { color: 'var(--rtgt-run)', on: 'var(--rtgt-on-run)', label: 'Easy' },
+  long: { color: 'var(--rtgt-run)', on: 'var(--rtgt-on-run)', label: 'Long run' },
+  tempo: { color: 'var(--rtgt-accent)', on: 'var(--rtgt-on-accent)', label: 'Tempo' },
+  intervals: { color: 'var(--rtgt-accent)', on: 'var(--rtgt-on-accent)', label: 'Intervals' },
+  recovery: { color: 'color-mix(in srgb, var(--rtgt-run) 40%, var(--mui-palette-background-paper))', on: 'var(--rtgt-ink)', label: 'Recovery' },
+  rest: { color: 'color-mix(in srgb, var(--rtgt-ink) 18%, var(--mui-palette-background-paper))', on: 'var(--rtgt-ink)', label: 'Rest' },
   cross: { color: '#5C7A99', on: '#fff', label: 'Cross' },
   race: { color: '#FFC933', on: '#10244A', label: 'Race' },
-  strength: { color: 'var(--rtgt-strength)', on: 'var(--rtgt-on-strength)', label: 'Strength' },
-  mobility: { color: '#A9DCF7', on: '#10244A', label: 'Mobility' },
+  strength: { color: 'var(--rtgt-ink)', on: 'var(--mui-palette-background-paper)', label: 'Strength' },
+  mobility: { color: 'color-mix(in srgb, var(--rtgt-run) 40%, var(--mui-palette-background-paper))', on: 'var(--rtgt-ink)', label: 'Mobility' },
 };
 
 export const KIND_ICON: Record<SessionKind, ComponentType<SvgIconProps>> = {
@@ -42,16 +42,16 @@ export const PHASE: Record<Phase, string> = {
 
 /** Effort zones: name, colour and bar height (0–1) in the workout chart. */
 export const ZONE: Record<Intensity, { label: string; color: string; h: number }> = {
-  walk: { label: 'Walk', color: '#C5D3E0', h: 0.18 },
-  jog: { label: 'Easy jog', color: '#A9DCF7', h: 0.28 },
-  easy: { label: 'Easy', color: '#4BA3E3', h: 0.42 },
-  long: { label: 'Long-run pace', color: '#1B6FC2', h: 0.48 },
-  steady: { label: 'Steady', color: '#2F8FB0', h: 0.58 },
-  mp: { label: 'Marathon pace', color: '#FFB49F', h: 0.66 },
-  hmp: { label: 'Half-marathon pace', color: '#FF967C', h: 0.76 },
-  threshold: { label: 'Threshold', color: '#FF7A5C', h: 0.84 },
-  '10k': { label: '10k pace', color: '#E8502F', h: 0.92 },
-  '5k': { label: '5k pace', color: '#C23A1C', h: 1 },
+  walk: { label: 'Walk', color: 'color-mix(in srgb, var(--rtgt-ink) 20%, var(--mui-palette-background-paper))', h: 0.18 },
+  jog: { label: 'Easy jog', color: 'color-mix(in srgb, var(--rtgt-run) 35%, var(--mui-palette-background-paper))', h: 0.28 },
+  easy: { label: 'Easy', color: 'color-mix(in srgb, var(--rtgt-run) 75%, var(--mui-palette-background-paper))', h: 0.42 },
+  long: { label: 'Long-run pace', color: 'var(--rtgt-run)', h: 0.48 },
+  steady: { label: 'Steady', color: 'color-mix(in srgb, var(--rtgt-run) 80%, var(--rtgt-ink))', h: 0.58 },
+  mp: { label: 'Marathon pace', color: 'color-mix(in srgb, var(--rtgt-accent) 50%, var(--mui-palette-background-paper))', h: 0.66 },
+  hmp: { label: 'Half-marathon pace', color: 'color-mix(in srgb, var(--rtgt-accent) 75%, var(--mui-palette-background-paper))', h: 0.76 },
+  threshold: { label: 'Threshold', color: 'var(--rtgt-accent)', h: 0.84 },
+  '10k': { label: '10k pace', color: 'color-mix(in srgb, var(--rtgt-accent) 75%, var(--rtgt-ink))', h: 0.92 },
+  '5k': { label: '5k pace', color: 'color-mix(in srgb, var(--rtgt-accent) 55%, var(--rtgt-ink))', h: 1 },
   stride: { label: 'Strides', color: '#FFC933', h: 1 },
 };
 

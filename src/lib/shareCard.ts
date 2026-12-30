@@ -2,7 +2,7 @@ import type { LatLon } from '../../shared/geo';
 import { cumulativeDistances, simplifyToMax, splitRoute } from '../../shared/geo';
 import { formatKm } from './format';
 import { t } from './i18n';
-import { CORAL, NAVY } from '../theme';
+import { schemeColors } from './scheme';
 
 export interface CardInput {
   name: string;
@@ -24,6 +24,8 @@ const loadImage = (src: string) =>
 
 /** Renders a 1080×1350 share image (Instagram portrait) and returns it as a PNG blob. */
 export async function renderShareCard(c: CardInput): Promise<Blob> {
+  const colors = schemeColors();
+  const accent = colors.dark.accent;
   const W = 1080;
   const H = 1350;
   const canvas = document.createElement('canvas');
@@ -32,7 +34,7 @@ export async function renderShareCard(c: CardInput): Promise<Blob> {
   const ctx = canvas.getContext('2d')!;
   await Promise.all(['700 84px "Barlow Condensed"', '600 34px Barlow'].map((f) => document.fonts?.load(f)));
 
-  ctx.fillStyle = NAVY;
+  ctx.fillStyle = colors.light.ink;
   ctx.fillRect(0, 0, W, H);
 
   // route
@@ -63,7 +65,7 @@ export async function renderShareCard(c: CardInput): Promise<Blob> {
     ctx.setLineDash([]);
   };
   stroke(ahead, 'rgba(255,255,255,0.4)', 8, [2, 20]);
-  stroke(done, CORAL, 14);
+  stroke(done, accent, 14);
   const me = P(done[done.length - 1]);
   ctx.beginPath();
   ctx.arc(me[0], me[1], 26, 0, Math.PI * 2);
@@ -71,7 +73,7 @@ export async function renderShareCard(c: CardInput): Promise<Blob> {
   ctx.fill();
   ctx.beginPath();
   ctx.arc(me[0], me[1], 16, 0, Math.PI * 2);
-  ctx.fillStyle = CORAL;
+  ctx.fillStyle = accent;
   ctx.fill();
 
   // text

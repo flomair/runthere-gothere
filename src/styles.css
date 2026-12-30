@@ -3,55 +3,20 @@ body,
 #root {
   min-height: 100%;
 }
-/* colour tokens (see theme.ts): navy = ink, coral = you and everything that counts now, mint = destination */
-:root {
-  --rtgt-brand: #10244A;
-  --rtgt-you: #D9482A;
-  --rtgt-you-strong: #B83A1E;
-  --rtgt-you-text: #145C9E;
-  --rtgt-dest: #0F7F69;
-  --rtgt-track: rgb(16 36 74 / 30%);
-  /* the page header and the race bib on it */
-  --rtgt-band: #A9DCF7;
-  --rtgt-band-ink: #10244A;
-  --rtgt-band-track: #10244A;
-  --rtgt-bib: #FFFFFF;
-  --rtgt-bib-shade: #74B4DB;
-  --rtgt-hero-bg: #10244A;
-  --rtgt-ink: #10244A;
-  --rtgt-strength: #10244A;
-  --rtgt-on-strength: #FFFFFF;
-}
-.dark {
-  --rtgt-brand: #DCEBF8;
-  --rtgt-you: #E8593A;
-  --rtgt-you-strong: #D9482A;
-  --rtgt-you-text: #A9DCF7;
-  --rtgt-dest: #4fd1b5;
-  --rtgt-track: rgb(220 235 248 / 32%);
-  --rtgt-band: #17325C;
-  --rtgt-band-ink: #EAF4FC;
-  --rtgt-band-track: #0B1730;
-  --rtgt-bib: #A9DCF7;
-  --rtgt-bib-shade: #4C7FA3;
-  --rtgt-hero-bg: #17325C;
-  --rtgt-ink: #EAF4FC;
-  --rtgt-strength: #C6D6EA;
-  --rtgt-on-strength: #10244A;
-}
-/* OpenStreetMap tiles recoloured to the app's blue: pale in light mode, inverted navy in dark mode */
+/* colour tokens (--rtgt-*) come from the chosen colour scheme: schemes.ts → theme.ts */
+/* OpenStreetMap tiles tinted in the scheme's colour: pale in light mode, inverted in dark mode */
 .rtgt-tiles {
-  filter: grayscale(1) brightness(0.96) contrast(1.08) sepia(0.2) hue-rotate(170deg) saturate(1.5);
+  filter: grayscale(1) brightness(0.96) contrast(1.08) sepia(calc(0.2 * var(--rtgt-tile-tint))) hue-rotate(var(--rtgt-tile-hue)) saturate(1.5);
 }
 .dark .rtgt-tiles {
-  filter: grayscale(1) invert(1) brightness(1.18) contrast(0.92) sepia(0.4) hue-rotate(180deg) saturate(2);
+  filter: grayscale(1) invert(1) brightness(1.18) contrast(0.92) sepia(calc(0.4 * var(--rtgt-tile-tint))) hue-rotate(var(--rtgt-tile-hue)) saturate(2);
 }
 .leaflet-container {
   font: inherit;
-  background: #eaf4fb;
+  background: color-mix(in srgb, var(--rtgt-ink) 7%, #fff);
 }
 .dark .leaflet-container {
-  background: #16243d;
+  background: var(--mui-palette-background-paper);
 }
 .rtgt-marker {
   display: grid;
@@ -65,17 +30,17 @@ body,
   font-size: 16px;
 }
 .rtgt-marker.me {
-  background: #D9482A;
+  background: var(--rtgt-you);
   animation: rtgt-pulse 2s infinite;
 }
 .rtgt-marker.start {
-  background: #10244A;
+  background: #1d2433;
   width: 22px;
   height: 22px;
   font-size: 11px;
 }
 .rtgt-marker.reached {
-  background: #D9482A;
+  background: var(--rtgt-you);
   width: 22px;
   height: 22px;
   font-size: 12px;
@@ -97,12 +62,12 @@ body,
   opacity: 0.85;
 }
 .rtgt-marker.reward.unlocked {
-  background: #D9482A;
+  background: var(--rtgt-you);
   width: 30px;
   height: 30px;
   font-size: 15px;
   opacity: 1;
-  box-shadow: 0 0 0 4px rgb(217 72 42 / 30%), 0 2px 10px rgb(16 36 74 / 30%);
+  box-shadow: 0 0 0 4px rgb(from var(--rtgt-you) r g b / 30%), 0 2px 10px rgb(16 36 74 / 30%);
 }
 .rtgt-marker.reward.claimed {
   background: #149A80;
@@ -126,7 +91,7 @@ body,
 }
 .rtgt-marker.mystery {
   background: #fff;
-  border-color: #D9482A;
+  border-color: var(--rtgt-you);
   width: 24px;
   height: 24px;
   font-size: 13px;
@@ -144,13 +109,13 @@ body,
 }
 @keyframes rtgt-pulse {
   0% {
-    box-shadow: 0 0 0 0 rgb(217 72 42 / 50%);
+    box-shadow: 0 0 0 0 rgb(from var(--rtgt-you) r g b / 50%);
   }
   70% {
-    box-shadow: 0 0 0 16px rgb(217 72 42 / 0%);
+    box-shadow: 0 0 0 16px rgb(from var(--rtgt-you) r g b / 0%);
   }
   100% {
-    box-shadow: 0 0 0 0 rgb(217 72 42 / 0%);
+    box-shadow: 0 0 0 0 rgb(from var(--rtgt-you) r g b / 0%);
   }
 }
 
@@ -208,20 +173,20 @@ body,
 .dark .leaflet-bar a,
 .dark .leaflet-control-layers,
 .dark .leaflet-control-layers-toggle {
-  background-color: #13233F !important;
-  color: #dcebf8 !important;
+  background-color: var(--mui-palette-background-paper) !important;
+  color: var(--rtgt-ink) !important;
   border-color: rgb(255 255 255 / 8%) !important;
 }
 .dark .leaflet-control-layers-toggle {
   filter: invert(1) hue-rotate(180deg);
 }
 .dark .leaflet-tooltip {
-  background: #13233F;
-  color: #dcebf8;
+  background: var(--mui-palette-background-paper);
+  color: var(--rtgt-ink);
   border-color: rgb(255 255 255 / 12%);
 }
 .dark .leaflet-tooltip-top::before {
-  border-top-color: #13233F;
+  border-top-color: var(--mui-palette-background-paper);
 }
 
 /* ---------- animated icons (src/components/AnimIcon.tsx) ---------- */

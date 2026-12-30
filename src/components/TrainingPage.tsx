@@ -5,7 +5,7 @@ import { formatDate, formatPace, todayIso } from '../lib/format';
 import { t } from '../lib/i18n';
 import { type SeasonWeek, type SessionPatch, type TrainingPlan, type TrainingSession, type TrainingWeek, addDays, mondayOf, useSessionActions, useTraining } from '../lib/training';
 import { OFFICIAL_KM, useGoals } from '../lib/goals';
-import { C, CORAL, DISPLAY, NAVY, SUN } from '../theme';
+import { C, DISPLAY } from '../theme';
 import { Bib, PageBand } from './Bib';
 import { shortClock } from './GoalsForm';
 import { AnimatedBar } from './motion';
@@ -124,9 +124,9 @@ function PlanHero({ season, week, plan }: { season: SeasonWeek[]; week: SeasonWe
             sx={{
               flex: 1,
               height: w.phase === 'race' ? 22 : i === idx ? 20 : 6 + Math.min(10, (w.km / 55) * 10),
-              bgcolor: w.phase === 'race' ? SUN : i === idx ? CORAL : C.bandInk,
+              bgcolor: w.phase === 'race' ? C.bandThird : i === idx ? C.bandAccent : C.bandInk,
               opacity: w.phase === 'race' || i <= idx ? 1 : 0.35,
-              outline: w.phase === 'race' ? `1px solid ${NAVY}` : 'none',
+              outline: w.phase === 'race' || i === idx ? `1px solid ${C.bandTrack}` : 'none',
             }}
           />
         ))}
@@ -195,7 +195,7 @@ function WeekPanel({ next, week, plan, today, initialOpen, onWeek }: { next?: Tr
           return (
             <Stack key={d} direction="row" sx={{ gap: 1.5, alignItems: 'center', minHeight: 64, py: 0.75, borderTop: 1, borderColor: 'divider' }}>
               <Typography sx={{ width: 58, flexShrink: 0, alignSelf: ses.length > 1 ? 'flex-start' : 'center', pt: ses.length > 1 ? 1.25 : 0, fontFamily: DISPLAY, fontWeight: 700, fontSize: '1.5rem', lineHeight: 1.1, whiteSpace: 'nowrap' }}>
-                <Box component="span" sx={isToday ? { bgcolor: CORAL, color: NAVY, borderRadius: '3px', px: 0.5, ml: -0.5 } : undefined}>
+                <Box component="span" sx={isToday ? { bgcolor: C.accent, color: C.onAccent, borderRadius: '3px', px: 0.5, ml: -0.5 } : undefined}>
                   {formatDate(d, { weekday: 'short' }).replace('.', '')} {Number(d.slice(8))}.
                 </Box>
               </Typography>
@@ -258,7 +258,7 @@ export function SessionTile({ s, refPace, onOpen, onToggle }: { s: TrainingSessi
           onClick={onToggle}
           disabled={auto}
           aria-label={s.status === 'planned' ? t('Mark done') : t('Undo')}
-          sx={{ ml: 1, width: 40, height: 40, border: 2, borderColor: done ? CORAL : C.ink, bgcolor: done ? CORAL : 'transparent', color: done ? NAVY : s.status === 'skipped' ? 'text.primary' : 'transparent', '&:hover': { bgcolor: done ? CORAL : 'action.hover' }, '&.Mui-disabled': { color: NAVY, bgcolor: CORAL } }}
+          sx={{ ml: 1, width: 40, height: 40, border: 2, borderColor: done ? C.accent : C.ink, bgcolor: done ? C.accent : 'transparent', color: done ? C.onAccent : s.status === 'skipped' ? 'text.primary' : 'transparent', '&:hover': { bgcolor: done ? C.accent : 'action.hover' }, '&.Mui-disabled': { color: C.onAccent, bgcolor: C.accent } }}
         >
           {s.status === 'skipped' ? <SkipIcon fontSize="small" /> : <CheckIcon fontSize="small" />}
         </IconButton>
