@@ -41,9 +41,9 @@ export default function ConnectPage() {
           {error && <Alert severity="error">{error.message}</Alert>}
           {data && (
             <>
-              <Typography sx={{ mb: 1.5 }}>{t('{client} asks for access to your training in this app. It will be able to:', { client: data.client })}</Typography>
+              <Typography sx={{ mb: 1.5 }}>{t('{client} asks for access to your training and nutrition in this app. It will be able to:', { client: data.client })}</Typography>
               <Stack spacing={0.75} sx={{ mb: 2 }}>
-                {[t('read your plan, weeks and Strava runs'), t('change, add and remove sessions'), t('write feedback and week notes'), t('read your saved Strava routes')].map((x) => (
+                {[t('read your plan, weeks and Strava runs'), t('change, add and remove sessions'), t('write feedback and week notes'), t('read your saved Strava routes'), t('read and change your meals, recipes, foods and nutrition targets')].map((x) => (
                   <Stack key={x} direction="row" sx={{ gap: 1, alignItems: 'flex-start' }}>
                     <CheckIcon color="success" fontSize="small" sx={{ mt: 0.3 }} />
                     <Typography variant="body2">{x}</Typography>
@@ -51,7 +51,7 @@ export default function ConnectPage() {
                 ))}
               </Stack>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
-                {t('Nothing outside training: no journeys, friends or settings. You can revoke the access any time under Training → settings → Access for your coach.')}
+                {t('Nothing outside training and nutrition: no journeys, friends or settings. You can revoke the access any time under Training → settings → Access for your coach.')}
               </Typography>
               <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>
                 {t('You will be sent back to {host}.', { host: data.redirectHost })}
