@@ -1,6 +1,6 @@
 import { Alert, Box, Button, ButtonBase, Card, CardContent, Checkbox, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, Snackbar, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
-import { Add as AddIcon, Check as CheckIcon, ChevronLeft, ChevronRight, Restaurant as NutritionIcon, SettingsOutlined as SettingsIcon } from '../icons';
+import { Add as AddIcon, ChevronLeft, ChevronRight, Restaurant as NutritionIcon, SettingsOutlined as SettingsIcon } from '../icons';
 import { formatDate, todayIso } from '../lib/format';
 import { t } from '../lib/i18n';
 import { CATEGORIES, type Food, type FoodMap, type Macros, type Meal, type MealDraft, type NutritionResponse, type NutritionSettings, type Recipe, SLOTS, ZERO, mealMacros, perPortion, shoppingList, useNutrition, useNutritionActions } from '../lib/nutrition';
@@ -9,6 +9,7 @@ import { C, DISPLAY } from '../theme';
 import { PageBand } from './Bib';
 import FoodDialog from './nutrition/FoodDialog';
 import MealDialog from './nutrition/MealDialog';
+import MealRow from './nutrition/MealRow';
 import RecipeDialog from './nutrition/RecipeDialog';
 import SettingsForm from './nutrition/SettingsForm';
 import { CATEGORY, DAY_KIND, SLOT, amountText, macroLine, n0 } from './nutrition/look';
@@ -232,31 +233,9 @@ function WeekView({ data, settings, today, day, onDay, foods, recipes }: Ctx & {
             </IconButton>
           </Stack>
           <Stack spacing={1}>
-            {meals.filter((m) => m.slot === slot).map((m) => {
-              const r = m.recipeId ? recipes.get(m.recipeId) : undefined;
-              const x = macros(m);
-              const name = m.recipeId ? (r?.name ?? t('Deleted recipe')) : (m.items ?? []).map((i) => foods.get(i.foodId)?.name ?? t('Deleted food')).join(', ');
-              return (
-                <Box key={m.id} sx={{ borderTop: 1, borderColor: 'divider' }}>
-                  <Stack direction="row" sx={{ alignItems: 'center' }}>
-                    <ButtonBase onClick={() => setEdit(m)} sx={{ flexGrow: 1, minWidth: 0, display: 'block', textAlign: 'left', py: 1.25 }}>
-                      <Typography sx={{ fontWeight: 700, lineHeight: 1.3 }}>{name}</Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {n0(x.kcal)} kcal · {t('{n} g protein', { n: n0(x.protein) })}
-                        {m.leftover ? ` · ${t('Leftovers')}` : ''}
-                      </Typography>
-                    </ButtonBase>
-                    <IconButton
-                      onClick={() => void act.saveMeal(data.weekOf, { ...m, eaten: !m.eaten }).catch((e: Error) => setErr(e.message))}
-                      aria-label={m.eaten ? t('Undo') : t('Mark eaten')}
-                      sx={{ ml: 1, width: 40, height: 40, border: 2, borderColor: m.eaten ? C.accent : C.ink, bgcolor: m.eaten ? C.accent : 'transparent', color: m.eaten ? C.onAccent : 'transparent', '&:hover': { bgcolor: m.eaten ? C.accent : 'action.hover' } }}
-                    >
-                      <CheckIcon fontSize="small" />
-                    </IconButton>
-                  </Stack>
-                </Box>
-              );
-            })}
+            {meals.filter((m) => m.slot === slot).map((m) => (
+              <MealRow key={m.id} m={m} macros={macros(m)} foods={foods} recipes={recipes} onOpen={() => setEdit(m)} onToggle={() => void act.saveMeal(data.weekOf, { ...m, eaten: !m.eaten }).catch((e: Error) => setErr(e.message))} />
+            ))}
           </Stack>
         </Box>
       ))}

@@ -105,6 +105,8 @@ export interface MeResponse {
   strava: { athlete: Athlete; lastSyncAt?: string; syncedFrom?: number } | null;
   /** The user's own stored Anthropic key (masked), if any. */
   ai: { masked: string; workspaceId?: string } | null;
+  /** false when the morning notification is switched off. */
+  morningPush?: boolean;
   features: { strava: boolean; mapillary: boolean; googlePlaces: boolean };
 }
 

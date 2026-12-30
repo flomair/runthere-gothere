@@ -1,14 +1,15 @@
 import { Badge, Box, ButtonBase, Typography } from '@mui/material';
 import type { ReactElement } from 'react';
-import { FitnessCenter as TrainingIcon, FlagOutlined as GoalsIcon, Restaurant as NutritionIcon } from '../icons';
+import { CalendarMonthOutlined as TodayIcon, FitnessCenter as TrainingIcon, FlagOutlined as GoalsIcon, Restaurant as NutritionIcon } from '../icons';
 import { t } from '../lib/i18n';
 import { navigate } from '../lib/nav';
 import { C } from '../theme';
 import { usePlayCount } from './PlayStrip';
 
-export type TopTab = 'training' | 'nutrition' | 'goals';
+export type TopTab = 'today' | 'training' | 'nutrition' | 'goals';
 
 const TABS: { value: TopTab; path: string; label: string; icon: ReactElement }[] = [
+  { value: 'today', path: '/today', label: 'Today', icon: <TodayIcon /> },
   { value: 'training', path: '/training', label: 'Training', icon: <TrainingIcon /> },
   { value: 'nutrition', path: '/nutrition', label: 'Nutrition', icon: <NutritionIcon /> },
   { value: 'goals', path: '/goals', label: 'Goals', icon: <GoalsIcon /> },
@@ -49,7 +50,7 @@ export default function BottomNav({ value }: { value: TopTab | null }) {
             onClick={() => (on && ['', '#/', `#${x.path}`].includes(window.location.hash) ? window.scrollTo({ top: 0, behavior: 'smooth' }) : navigate(x.path))}
             sx={{
               flex: 1,
-              maxWidth: 240,
+              maxWidth: 200,
               minWidth: 0,
               height: 66,
               flexDirection: 'column',

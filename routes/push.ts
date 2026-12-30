@@ -13,6 +13,14 @@ export const POST = authed(async (req, user) => {
   return json({ ok: true });
 });
 
+/** PATCH /api/push { morning } – the morning notification with the day's plan, for all of your devices. */
+export const PATCH = authed(async (req, user) => {
+  const { morning } = await readJson<{ morning?: unknown }>(req);
+  if (typeof morning !== 'boolean') throw new HttpError(400, 'send morning: true or false');
+  await repo.updateUser(user.uid, { morningPush: morning });
+  return json({ ok: true });
+});
+
 /** DELETE /api/push { token } – stop notifications on this device. */
 export const DELETE = authed(async (req, user) => {
   const { token } = await readJson<{ token?: unknown }>(req);

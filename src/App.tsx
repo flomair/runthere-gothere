@@ -16,12 +16,13 @@ const GroupView = lazy(() => import('./components/GroupView'));
 const QuestsPage = lazy(() => import('./components/QuestsPage'));
 const CollectionPage = lazy(() => import('./components/CollectionPage'));
 const PublicView = lazy(() => import('./components/PublicView'));
+const TodayPage = lazy(() => import('./components/TodayPage'));
 const TrainingPage = lazy(() => import('./components/TrainingPage'));
 const NutritionPage = lazy(() => import('./components/NutritionPage'));
 const GoalsPage = lazy(() => import('./components/GoalsPage'));
 const ConnectPage = lazy(() => import('./components/ConnectPage'));
 
-/** Tiny hash router: #/ (training; goals without a plan), #/goals (races, weight, week, journeys), #/training, #/nutrition, #/j/<id>, #/j/<id>/diary, #/j/<id>/trip, #/g/<id> (shared journey), #/s/<token> (public), #/collection, #/play (challenges & gifts; #/quests too), #/admin. */
+/** Tiny hash router: #/ (today; goals without a plan), #/today, #/goals (races, weight, week, journeys), #/training, #/nutrition, #/j/<id>, #/j/<id>/diary, #/j/<id>/trip, #/g/<id> (shared journey), #/s/<token> (public), #/collection, #/play (challenges & gifts; #/quests too), #/admin. */
 function useHashRoute() {
   const [hash, setHash] = useState(() => window.location.hash);
   useEffect(() => {
@@ -40,6 +41,7 @@ function useHashRoute() {
     admin: hash.startsWith('#/admin'),
     collection: hash.startsWith('#/collection'),
     quests: hash.startsWith('#/quests') || hash.startsWith('#/play'),
+    today: hash.startsWith('#/today'),
     training: hash.startsWith('#/training'),
     nutrition: hash.startsWith('#/nutrition'),
     goals: hash.startsWith('#/goals'),
@@ -63,15 +65,15 @@ function useStravaFlash() {
 }
 
 function Main() {
-  const { journeyId, sub, groupId, admin, collection, quests, training: trainingRoute, nutrition, goals, home, connect } = useHashRoute();
-  // the app opens on training; without a plan (e.g. friends who only share journeys) on goals
+  const { journeyId, sub, groupId, admin, collection, quests, today: todayRoute, training, nutrition, goals, home, connect } = useHashRoute();
+  // the app opens on today; without a plan (e.g. friends who only share journeys) on goals
   const plan = useTraining();
-  const training = trainingRoute || (home && !!plan.data?.plan);
+  const today = todayRoute || (home && !!plan.data?.plan);
   const loadingHome = home && plan.isLoading;
   const { journeys, status, error } = useJourneyState();
   const journey = journeyId ? journeys.find((j) => j.id === journeyId) : undefined;
   const [flash, clearFlash] = useStravaFlash();
-  const tab: TopTab | null = admin ? null : training ? 'training' : nutrition ? 'nutrition' : loadingHome ? null : 'goals';
+  const tab: TopTab | null = admin ? null : today ? 'today' : today ? 'today' : training ? 'training' : nutrition ? 'nutrition' : loadingHome ? null : 'goals';
 
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', pb: BOTTOM_NAV_SPACE, '@media print': { pb: 0 } }}>
@@ -88,6 +90,10 @@ function Main() {
           ) : connect ? (
             <Suspense fallback={<CircularProgress sx={{ display: 'block', mx: 'auto', mt: 8 }} />}>
               <ConnectPage />
+            </Suspense>
+          ) : today ? (
+            <Suspense fallback={<CircularProgress sx={{ display: 'block', mx: 'auto', mt: 8 }} />}>
+              <TodayPage />
             </Suspense>
           ) : training ? (
             <Suspense fallback={<CircularProgress sx={{ display: 'block', mx: 'auto', mt: 8 }} />}>

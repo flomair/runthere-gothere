@@ -16,6 +16,7 @@ export const ROUTES: Record<string, () => Promise<RouteModule>> = {
   'ai-key': () => import('../routes/ai-key.js'),
   bookmarks: () => import('../routes/bookmarks.js'),
   coach: () => import('../routes/coach.js'),
+  'cron/morning': () => import('../routes/cron/morning.js'),
   'cron/sync': () => import('../routes/cron/sync.js'),
   elevation: () => import('../routes/elevation.js'),
   geocode: () => import('../routes/geocode.js'),
