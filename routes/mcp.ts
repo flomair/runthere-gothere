@@ -1,8 +1,10 @@
-import { type User, requireUser } from '../server/access.js';
+import { type User, hasNutrition, requireUser } from '../server/access.js';
 import { HttpError, json, originOf } from '../server/http.js';
 import { repo } from '../server/repo.js';
 import { syncIntervals } from '../server/intervals.js';
+import { deleteItem, lookupBarcode, nutritionResponse, saveFood, saveMeals, saveRecipe, saveSettings } from '../server/nutrition.js';
 import { listRoutes } from '../server/strava.js';
+import { mealMacros, foodMap, roundMacros, shoppingList } from '../shared/nutrition.js';
 import { tokensFor } from '../server/sync.js';
 import { addSession, patchSession, savePlan, setWeekNote } from '../server/training-actions.js';
 import { loadWeeks, localToday, trainingResponse } from '../server/training.js';
@@ -10,7 +12,7 @@ import { daysBetween, isIsoDate } from '../shared/training.js';
 
 /**
  * MCP server (Streamable HTTP, JSON responses) so Claude can read and change the training plan as a
- * connector. Auth: OAuth access token (a training-only API key) or a personal key, never other routes.
+ * connector. Auth: OAuth access token (a training and nutrition API key) or a personal key, never other routes.
  */
 
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -85,6 +87,106 @@ const TOOLS = [
   },
 ] as const;
 
+/** Only for keys that include the nutrition area. */
+const NUTRITION_TOOLS = [
+  {
+    name: 'get_nutrition',
+    description: 'One week of nutrition: people with portion sizes (the first is the account owner), daily targets (they follow the training plan), planned meals, what the owner gets per day, recipes, foods (per 100 g/ml) and the shopping list.',
+    inputSchema: { type: 'object', properties: { week: { type: 'string', description: 'Any day of the week, YYYY-MM-DD, default this week' } } },
+  },
+  {
+    name: 'save_nutrition_settings',
+    description: "The household and the owner's daily targets. Replaces the settings. people: [{ id, name, factor }] (factor 1 = standard adult portion, the owner first; keep existing ids). kcal per kind of day, protein and fat in g; carbs fill the rest. No targets for the other people.",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        people: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, name: { type: 'string' }, factor: { type: 'number' } }, required: ['id', 'name', 'factor'] } },
+        kcal: { type: 'object', properties: { rest: { type: 'number' }, run: { type: 'number' }, long: { type: 'number' } }, required: ['rest', 'run', 'long'] },
+        protein: { type: 'number' },
+        fat: { type: 'number' },
+      },
+      required: ['people', 'kcal', 'protein', 'fat'],
+    },
+  },
+  {
+    name: 'save_food',
+    description: 'Create or change a food, e.g. from a photo of a nutrition label in the chat. Copy the printed values per 100 g or ml, do not estimate. vegetarian: true, false, or null if the label does not tell (gelatine, rennet). With an existing id it replaces that food.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        name: { type: 'string', description: 'German' },
+        brand: { type: 'string' },
+        barcode: { type: 'string' },
+        unit: { type: 'string', enum: ['g', 'ml'] },
+        per100: { type: 'object', properties: { kcal: { type: 'number' }, protein: { type: 'number' }, carbs: { type: 'number' }, fat: { type: 'number' } }, required: ['kcal', 'protein', 'carbs', 'fat'] },
+        pieceG: { type: 'number', description: 'Weight of one piece or slice' },
+        category: { type: 'string', enum: ['produce', 'dairy', 'chilled', 'bread', 'dry', 'canned', 'frozen', 'other'] },
+        vegetarian: { type: ['boolean', 'null'] },
+      },
+      required: ['name', 'per100'],
+    },
+  },
+  {
+    name: 'lookup_barcode',
+    description: 'Look up a product by barcode (own foods, then Open Food Facts). Saves nothing; check the values, then use save_food.',
+    inputSchema: { type: 'object', properties: { code: { type: 'string' } }, required: ['code'] },
+  },
+  {
+    name: 'save_recipe',
+    description: 'Create or change a recipe (vegetarian). Amounts are raw weights in g/ml for the whole recipe; portions = standard adult portions. Use food ids from get_nutrition; create missing foods first with save_food. With an existing id it replaces that recipe. Texts in German.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        name: { type: 'string' },
+        portions: { type: 'number' },
+        minutes: { type: 'number' },
+        ingredients: { type: 'array', items: { type: 'object', properties: { foodId: { type: 'string' }, amount: { type: 'number' } }, required: ['foodId', 'amount'] } },
+        steps: { type: 'array', items: { type: 'string' } },
+        note: { type: 'string', description: 'E.g. how to adapt it for children' },
+      },
+      required: ['name', 'portions', 'ingredients'],
+    },
+  },
+  {
+    name: 'plan_meals',
+    description: 'Create or replace meals (all or none are saved). A meal has recipeId, or items [{ foodId, amount }] eaten by the owner alone. portions: portion size per person id for this meal, 0 = not eating along, left out = usual size. extra: more standard portions to cook for later. leftover: true for food cooked earlier (not on the shopping list). Leave meals marked eaten alone.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        meals: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'string' },
+              date: { type: 'string' },
+              slot: { type: 'string', enum: ['breakfast', 'lunch', 'snack', 'dinner'] },
+              recipeId: { type: 'string' },
+              items: { type: 'array', items: { type: 'object', properties: { foodId: { type: 'string' }, amount: { type: 'number' } }, required: ['foodId', 'amount'] } },
+              portions: { type: 'object' },
+              extra: { type: 'number' },
+              leftover: { type: 'boolean' },
+              eaten: { type: 'boolean' },
+            },
+            required: ['date', 'slot'],
+          },
+        },
+      },
+      required: ['meals'],
+    },
+  },
+  {
+    name: 'delete_nutrition_item',
+    description: 'Delete a meal, recipe or food by id. Foods that a recipe uses stay.',
+    inputSchema: { type: 'object', properties: { kind: { type: 'string', enum: ['meal', 'recipe', 'food'] }, id: { type: 'string' } }, required: ['kind', 'id'] },
+  },
+] as const;
+
+/** Keys from before the nutrition area keep what they were approved for. */
+const toolsFor = (user: User) => (hasNutrition(user.scope ?? 'training nutrition') ? [...TOOLS, ...NUTRITION_TOOLS] : [...TOOLS]);
+
 type Args = Record<string, unknown>;
 
 async function callTool(user: User, name: string, a: Args): Promise<unknown> {
@@ -123,6 +225,34 @@ async function callTool(user: User, name: string, a: Args): Promise<unknown> {
       const routes = await listRoutes(tokens, doc.strava.athleteId);
       return { routes: routes.map(({ polyline: _p, ...r }) => r) };
     }
+    case 'get_nutrition': {
+      const r = await nutritionResponse(user.uid, isIsoDate(a.week) ? a.week : localToday(null));
+      const people = r.settings?.people ?? [];
+      const foods = foodMap(r.foods);
+      const recipes = new Map(r.recipes.map((x) => [x.id, x]));
+      const days = r.targets.map((x) => {
+        const planned = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+        for (const m of r.meals.filter((y) => y.date === x.date)) {
+          const v = mealMacros(m, people[0], people, recipes, foods);
+          for (const k of ['kcal', 'protein', 'carbs', 'fat'] as const) planned[k] += v[k];
+        }
+        return { ...x, planned: roundMacros(planned) };
+      });
+      return { weekOf: r.weekOf, settings: r.settings, days, meals: r.meals, recipes: r.recipes, foods: r.foods.map(({ updatedAt: _u, source: _s, ...f }) => f), shopping: shoppingList(r.meals, people, recipes, foods) };
+    }
+    case 'save_nutrition_settings':
+      return { settings: await saveSettings(user.uid, a) };
+    case 'save_food':
+      return { food: await saveFood(user.uid, { ...a, source: 'coach' }) };
+    case 'lookup_barcode':
+      return lookupBarcode(user.uid, String(a.code ?? ''));
+    case 'save_recipe':
+      return { recipe: await saveRecipe(user.uid, a) };
+    case 'plan_meals':
+      return { meals: await saveMeals(user.uid, Array.isArray(a.meals) ? a.meals : []) };
+    case 'delete_nutrition_item':
+      await deleteItem(user.uid, a.kind, a.id);
+      return { ok: true };
     default:
       throw new RpcError(-32602, `unknown tool ${name}`);
   }
@@ -158,16 +288,17 @@ async function handleMessage(user: User, m: RpcMessage): Promise<object | null> 
           capabilities: { tools: { listChanged: false } },
           serverInfo: { name: 'run-there-go-there-training', title: 'Run There · Go There – Training', version: '1.0.0' },
           instructions:
-            "Florian's training plan in his app. Read with get_training / get_weeks, change with update_session, add_session, set_week_note, save_plan. Runs carry a structure (blocks) with paces from the plan's 10k time. Write texts in German. Don't touch sessions he already completed or ticked. Run details (heart rate, splits) come from the Strava connector, not from here.",
+            "Florian's training plan in his app. Read with get_training / get_weeks, change with update_session, add_session, set_week_note, save_plan. Runs carry a structure (blocks) with paces from the plan's 10k time. Write texts in German. Don't touch sessions he already completed or ticked. Run details (heart rate, splits) come from the Strava connector, not from here." +
+            (hasNutrition(user.scope ?? 'training nutrition') ? ' Nutrition: get_nutrition first, then save_food, save_recipe, plan_meals. The household is vegetarian. Plan with the family portions; targets are only for the account owner, never for other people or children.' : ''),
         });
       }
       case 'ping':
         return ok({});
       case 'tools/list':
-        return ok({ tools: TOOLS });
+        return ok({ tools: toolsFor(user) });
       case 'tools/call': {
         const name = String(m.params?.name ?? '');
-        if (!TOOLS.some((t) => t.name === name)) throw new RpcError(-32602, `unknown tool ${name}`);
+        if (!toolsFor(user).some((t) => t.name === name)) throw new RpcError(-32602, `unknown tool ${name}`);
         try {
           const out = await callTool(user, name, (m.params?.arguments as Args) ?? {});
           return ok({ content: [{ type: 'text', text: JSON.stringify(out) }] });
@@ -189,7 +320,7 @@ async function handleMessage(user: User, m: RpcMessage): Promise<object | null> 
 }
 
 const unauthorized = (req: Request, message: string) =>
-  json({ error: message }, { status: 401, headers: { 'WWW-Authenticate': `Bearer resource_metadata="${originOf(req)}/.well-known/oauth-protected-resource", scope="training"` } });
+  json({ error: message }, { status: 401, headers: { 'WWW-Authenticate': `Bearer resource_metadata="${originOf(req)}/.well-known/oauth-protected-resource", scope="training nutrition"` } });
 
 /** POST – one JSON-RPC message or a batch. */
 export async function POST(req: Request): Promise<Response> {

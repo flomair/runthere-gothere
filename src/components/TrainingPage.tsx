@@ -1,6 +1,6 @@
 import { Alert, Box, ButtonBase, Card, CardContent, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, Snackbar, Stack, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
-import { ArrowBack as ArrowBackIcon, Check as CheckIcon, ChevronLeft, ChevronRight, FitnessCenter as StrengthIcon, SettingsOutlined as SettingsIcon, SkipNext as SkipIcon } from '../icons';
+import { ArrowBack as ArrowBackIcon, Check as CheckIcon, ChevronLeft, ChevronRight, FitnessCenter as StrengthIcon, Restaurant as NutritionIcon, SettingsOutlined as SettingsIcon, SkipNext as SkipIcon } from '../icons';
 import { formatDate, todayIso } from '../lib/format';
 import { t } from '../lib/i18n';
 import { navigate } from '../lib/nav';
@@ -36,6 +36,9 @@ export default function TrainingPage() {
         <Typography variant="h5" component="h1" sx={{ flexGrow: 1, fontFamily: ROUNDED, fontWeight: 800 }}>
           {t('Training')}
         </Typography>
+        <IconButton onClick={() => navigate('/nutrition')} aria-label={t('Nutrition')}>
+          <NutritionIcon />
+        </IconButton>
         {data?.plan && (
           <IconButton onClick={() => setEditing(true)} aria-label={t('Edit plan')}>
             <SettingsIcon />

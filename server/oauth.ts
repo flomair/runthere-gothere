@@ -6,7 +6,7 @@ import { repo } from './repo.js';
 /**
  * A small OAuth 2.1 authorization server for the MCP connector (authorization code + PKCE,
  * dynamic client registration). Clients, requests and codes are sealed blobs, so nothing is stored
- * until the runner approves; the access token is a personal API key limited to the training routes.
+ * until the runner approves; the access token is a personal API key limited to the training and nutrition routes.
  */
 
 export interface OAuthClient {
@@ -57,7 +57,7 @@ export const openCode = (s: string) => {
 
 export const pkceMatches = (verifier: string, challenge: string) => createHash('sha256').update(verifier).digest('base64url') === challenge;
 
-/** A new training-only key for the connector; the oldest connector key makes room when the limit is reached. */
+/** A new training and nutrition key for the connector; the oldest connector key makes room when the limit is reached. */
 export async function issueConnectorKey(uid: string, email: string): Promise<string> {
   const keys = await repo.listApiTokens(uid);
   if (keys.length >= MAX_KEYS) {
@@ -66,7 +66,7 @@ export async function issueConnectorKey(uid: string, email: string): Promise<str
     await repo.deleteApiToken(oldest.hash);
   }
   const token = `${API_TOKEN_PREFIX}${randomBytes(32).toString('base64url')}`;
-  await repo.putApiToken({ hash: hashToken(token), uid, email, label: CONNECTOR_LABEL, prefix: token.slice(0, 10), scope: 'training', createdAt: new Date().toISOString() });
+  await repo.putApiToken({ hash: hashToken(token), uid, email, label: CONNECTOR_LABEL, prefix: token.slice(0, 10), scope: 'training nutrition', createdAt: new Date().toISOString() });
   return token;
 }
 
@@ -75,9 +75,9 @@ export function metadata(origin: string) {
     resource: {
       resource: `${origin}/api/mcp`,
       authorization_servers: [origin],
-      scopes_supported: ['training'],
+      scopes_supported: ['training', 'nutrition'],
       bearer_methods_supported: ['header'],
-      resource_name: 'Run There · Go There – Training',
+      resource_name: 'Run There · Go There – Training & Nutrition',
     },
     server: {
       issuer: origin,
@@ -88,7 +88,7 @@ export function metadata(origin: string) {
       grant_types_supported: ['authorization_code'],
       code_challenge_methods_supported: ['S256'],
       token_endpoint_auth_methods_supported: ['none'],
-      scopes_supported: ['training'],
+      scopes_supported: ['training', 'nutrition'],
     },
   };
 }

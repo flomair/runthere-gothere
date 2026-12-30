@@ -27,6 +27,7 @@ Plan a route, for example **Berlin → Vienna** (≈ 680 km on footpaths). Every
 - **shared surprise bucket**: everyone drops hidden prizes (small, medium or rare, optionally anonymous) into the group's bucket – also right from the start page. Surprises are handed out automatically: passing the "?" pins on the map, reaching cities, halfway and the finish, winning race stages and random lucky weeks each earn one. The server picks it (never your own), with better odds for rare prizes after bigger achievements, logs every pick with its odds, and fills waiting draws as soon as new surprises arrive. Winners get a notification and a reveal animation when they open the group; then mark it delivered, with a photo if you like. The group is notified when the bucket runs low
 - **challenges & gifts up front**: the home screen and each journey open with colourful tiles for what's waiting (challenges to answer, rewards to claim, gifts owed, mystery draws, running quests and stages, the next reward on the route). A gift button in the header shows how many need you, each journey has a *Gifts* tab, and *Challenges & gifts* collects everything in one place
 - **training plan**: add your races (and holidays with little time to train) under *Training*. A rule-based season skeleton runs from your current level to each race: a gentle return, base & threshold, race-specific weeks, taper, recovery, holidays as maintenance weeks. Each run has a structure (warm-up, reps with recoveries, cool-down) with target paces worked out from your current 10k time, shown as a bar chart and a step list. The week view lists every day with its sessions, like a coaching app. Every week has four runs, two home strength sessions (legs; upper body & core, with dumbbells or body weight) and mobility. *Today* shows the day's sessions; tick exercises and log the weight, mark sessions done, skip or move them within the week. Your Strava runs are matched to the day's run automatically, extra runs are listed, and the home screen shows today's training
+- **nutrition** (`#/nutrition`): plan vegetarian meals for the week, with recipes scaled to everyone at the table (portion size per person, changeable per meal), extra portions, leftovers and a calculator that splits the cooked pot by weight. The account owner's daily calories and macros follow the training plan (no run, run, long run). One shopping list per week. New foods come from a barcode or GS1 QR code (Open Food Facts), a photo of the nutrition table (read with your own Anthropic key, not stored) or typing; read values are always shown for checking first. Claude can plan meals and save recipes and foods through the connector. Built-in basics are typical values, not label values
 - **English or German**: the app follows your browser language; switch any time in the account menu. Stories, coach plans and notifications follow the choice
 
 Once you arrive, go there for real. 🏁
@@ -51,12 +52,13 @@ routes/         the /api handlers (all require sign-in except Strava's callbacks
   training.ts   training plan: season skeleton and one week (GET), create / change the plan (PUT)
   training/     session.ts: done / skipped, move, tick exercises, weights; replace, add (POST), remove, feedback
                 weeks.ts: up to 16 weeks at once; note.ts: the coach's note per week
+  nutrition.ts  settings, foods, recipes, one week of meals and targets; nutrition/: item.ts (save, delete), shopping.ts (ticks), lookup.ts (barcode), label.ts (photo of a label)
   strava/routes.ts  saved Strava routes (private ones need the read_all scope) to link to training runs
   intervals.ts  Intervals.icu connection (key stored encrypted); intervals/sync.ts sends the next 14 days now
   mcp.ts        MCP server (Streamable HTTP) for Claude: training tools, auth via OAuth or a personal key
   oauth/        register (dynamic client registration), authorize, approve (consent at #/connect), token (PKCE)
   well-known.ts OAuth discovery (/.well-known/oauth-protected-resource, oauth-authorization-server)
-  tokens.ts     personal API keys (rtgt_…) for the training routes; stored as SHA-256 hashes
+  tokens.ts     personal API keys (rtgt_…) for the training and nutrition routes (keys from before the nutrition area open training only); stored as SHA-256 hashes
   ai-key.ts     save / test / delete your own Anthropic key (encrypted)
   narrate.ts    AI narrator (streams text, saves the story)
   narrations.ts saved stories
@@ -89,6 +91,7 @@ firestore.rules deny-all rules for direct database access
 | Classic trails | [Waymarked Trails](https://hiking.waymarkedtrails.org) search, [Overpass API](https://overpass-api.de) for the OSM relation geometry | no |
 | Place search / names | OpenStreetMap Nominatim | no (set `CONTACT_EMAIL` as their policy asks) |
 | Base map | OpenStreetMap tiles, recoloured to the app colours with a CSS filter; classic OSM, satellite and terrain as alternatives | no |
+| Packaged foods | [Open Food Facts](https://world.openfoodfacts.org) (ODbL) | no |
 | Weather | [Open-Meteo](https://open-meteo.com) | no |
 | Wikipedia | Wikipedia geosearch (in your browser language, English fallback) | no |
 | Photos | Wikimedia Commons, [Mapillary](https://www.mapillary.com/developer) | Mapillary optional |

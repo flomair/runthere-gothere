@@ -9,6 +9,8 @@ export interface User {
   name?: string;
   picture?: string;
   isAdmin: boolean;
+  /** Set when signed in with an API key: what the key may open. */
+  scope?: string;
 }
 
 export const normalizeEmail = (e: string) => e.trim().toLowerCase();
@@ -20,24 +22,29 @@ export function adminEmails(): string[] {
 export const API_TOKEN_PREFIX = 'rtgt_';
 export const hashToken = (t: string) => createHash('sha256').update(t).digest('hex');
 
+/** true: any key; 'nutrition': only keys that include the nutrition area. */
+export type ApiAccess = boolean | 'nutrition';
+export const hasNutrition = (scope: string) => scope.split(' ').includes('nutrition');
+
 /**
  * Verifies the Firebase ID token (Authorization: Bearer …) and checks the allowlist.
  * With allowApiToken, a personal API key (rtgt_…) is accepted too; keys only work on routes that opt in.
  * 401 = not signed in, 403 = signed in but not allowed.
  */
-export async function requireUser(req: Request, allowApiToken = false): Promise<User> {
+export async function requireUser(req: Request, allowApiToken: ApiAccess = false): Promise<User> {
   const header = req.headers.get('authorization') ?? '';
   const token = /^Bearer\s+(.+)$/i.exec(header)?.[1];
   if (!token) throw new HttpError(401, 'Please sign in');
   if (token.startsWith(API_TOKEN_PREFIX)) {
-    if (!allowApiToken) throw new HttpError(403, 'API keys only work for the training routes');
+    if (!allowApiToken) throw new HttpError(403, 'API keys only work for the training and nutrition routes');
     const hash = hashToken(token);
     const k = await repo.getApiToken(hash);
     if (!k) throw new HttpError(401, 'Unknown or revoked API key');
+    if (allowApiToken === 'nutrition' && !hasNutrition(k.scope)) throw new HttpError(403, 'This key was created for training only. Create a new one (or reconnect Claude) to include nutrition.');
     const isAdmin = adminEmails().includes(k.email);
     if (!isAdmin && !(await repo.isAllowed(k.email))) throw new HttpError(403, `not_allowed: ${k.email}`);
     await repo.touchApiToken(hash, new Date().toISOString());
-    return { uid: k.uid, email: k.email, isAdmin };
+    return { uid: k.uid, email: k.email, isAdmin, scope: k.scope };
   }
   let t;
   try {
@@ -53,7 +60,7 @@ export async function requireUser(req: Request, allowApiToken = false): Promise<
 }
 
 /** Like `handle`, but only for signed-in, allowlisted users. apiToken: personal API keys are accepted too. */
-export function authed(fn: (req: Request, user: User) => Promise<Response>, opts: { apiToken?: boolean } = {}) {
+export function authed(fn: (req: Request, user: User) => Promise<Response>, opts: { apiToken?: ApiAccess } = {}) {
   return handle(async (req) => fn(req, await requireUser(req, opts.apiToken)));
 }
 

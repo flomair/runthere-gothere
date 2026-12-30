@@ -1,5 +1,6 @@
 import type { Activity, Bookmark, CoachPlan, Draw, FeedItem, Group, Journey, Milestone, Prize, Quest, Reward, Stage } from '../shared/types.js';
 import type { SessionOverride, TrainingPlan } from '../shared/training.js';
+import type { Meal } from '../shared/nutrition.js';
 import type { ApiToken } from './repo.js';
 import { type AllowEntry, type Repo, type Secrets, type UserDoc, fromStored, fromStoredGroup, toStored, toStoredGroup } from './repo.js';
 import { migrateJourney } from '../shared/legs.js';
@@ -31,6 +32,7 @@ export function memoryRepo(): Repo & { dump: () => unknown } {
   const coach = new Map<string, Map<string, CoachPlan>>();
   const trainingPlans = new Map<string, TrainingPlan>();
   const overrides = new Map<string, Map<string, SessionOverride>>();
+  const nutrition = new Map<string, Map<string, { id: string }>>();
   const tokens = new Map<string, ApiToken>();
   const quests = new Map<string, Quest>();
   const stages = new Map<string, Map<string, Stage>>();
@@ -124,6 +126,11 @@ export function memoryRepo(): Repo & { dump: () => unknown } {
     deleteTrainingPlan: async (uid) => void trainingPlans.delete(uid),
     listSessionOverrides: async (uid, fromWeek, toWeek) => [...sub(overrides, uid).values()].filter((o) => o.weekOf >= fromWeek && o.weekOf <= toWeek).map((o) => structuredClone(o)),
     putSessionOverride: async (uid, o) => void sub(overrides, uid).set(o.id, structuredClone(o)),
+    listNutrition: async (uid, kind) => [...sub(nutrition, `${uid}/${kind}`).values()].map(clone) as never,
+    getNutrition: async (uid, kind, id) => clone(sub(nutrition, `${uid}/${kind}`).get(id) ?? null) as never,
+    putNutrition: async (uid, kind, item) => void sub(nutrition, `${uid}/${kind}`).set(item.id, clone(item)),
+    deleteNutrition: async (uid, kind, id) => void sub(nutrition, `${uid}/${kind}`).delete(id),
+    listMeals: async (uid, from, to) => ([...sub(nutrition, `${uid}/meals`).values()] as Meal[]).filter((m) => m.date >= from && m.date <= to).map(clone),
     putApiToken: async (t) => void tokens.set(t.hash, structuredClone(t)),
     getApiToken: async (h) => structuredClone(tokens.get(h) ?? null),
     listApiTokens: async (uid) => [...tokens.values()].filter((t) => t.uid === uid).map((t) => structuredClone(t)),

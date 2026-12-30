@@ -73,6 +73,9 @@ import {
   faUserPlus,
   faUserShield,
   faVolumeHigh,
+  faUtensils,
+  faCartShopping,
+  faBarcode,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { type Anim, AnimIcon } from './components/AnimIcon';
@@ -205,5 +208,8 @@ export const SelfImprovement = make(faSpa, 'pop');
 export const TimerOutlined = make(faStopwatch, 'pop');
 export const Speed = make(faGaugeHigh, 'pop');
 export const CalendarMonthOutlined = make(faCalendarDays, 'pop');
+export const Restaurant = make(faUtensils, 'wiggle');
+export const ShoppingCart = make(faCartShopping, 'nudge');
+export const Barcode = make(faBarcode, 'pop');
 export const Check = make(faCheck, 'pop');
 export const SkipNext = make(faForwardStep, 'nudge');

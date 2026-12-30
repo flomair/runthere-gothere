@@ -41,6 +41,7 @@ import { CollectionsBookmarkOutlined as CollectionsIcon } from '../icons';
 import { SportsKabaddiOutlined as QuestIcon } from '../icons';
 import { CardGiftcardOutlined as GiftIcon } from '../icons';
 import { FitnessCenter as TrainingIcon } from '../icons';
+import { Restaurant as NutritionIcon } from '../icons';
 import { usePlayCount } from './PlayStrip';
 
 export default function AppHeader() {
@@ -239,6 +240,17 @@ export default function AppHeader() {
                   <TrainingIcon fontSize="small" />
                 </ListItemIcon>
                 <ListItemText primary={t('Training')} secondary={t('Your plan, today and this week')} />
+              </MenuItem>
+              <MenuItem
+                onClick={() => {
+                  close();
+                  navigate('/nutrition');
+                }}
+              >
+                <ListItemIcon>
+                  <NutritionIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText primary={t('Nutrition')} secondary={t('Meals, recipes, shopping list')} />
               </MenuItem>
               <MenuItem
                 onClick={() => {
