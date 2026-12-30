@@ -1,24 +1,18 @@
-import { alpha, createTheme } from '@mui/material/styles';
+import { createTheme } from '@mui/material/styles';
+import { SCHEMES, type SchemeId, type Side } from './schemes';
 
 /**
- * Design "Morgenluft": a race bib in morning light.
- *  - Light blue for the header band, white bibs and pages, navy ink; rules instead of shadows, tight corners.
- *  - Coral only where it means something: today, fast sessions, done, progress, your position on the map.
- *  - Blue for easy runs and links, mint for destinations.
- * Big numbers in Barlow Condensed, everything else in Barlow.
+ * Design "race bib": a coloured header band with white bibs, rules instead of shadows, tight corners,
+ * big numbers in Barlow Condensed and everything else in Barlow. The colours come from the chosen
+ * scheme (schemes.ts). Its accent only marks what matters: today, fast sessions, done, progress.
  */
-export const NAVY = '#10244A';
-export const BLUE = '#1B6FC2';
-/** Accent under navy text or as a mark; white text needs --rtgt-you, which is darker. */
-export const CORAL = '#FF7A5C';
-export const SUN = '#FFC933';
 export const DISPLAY = '"Barlow Condensed", "Arial Narrow", Impact, sans-serif';
 /** Selected run / rating stars. */
-export const HIGHLIGHT = SUN;
+export const HIGHLIGHT = '#FFC933';
 /** Only for the "Connect with Strava" button (Strava brand guidelines). */
 export const STRAVA_ORANGE = '#fc4c02';
 
-/** Theme-aware tokens as CSS variables (see styles.css) for SVG, canvas-free markup and inline styles. */
+/** Theme-aware tokens as CSS variables (set by themeFor) for SVG, canvas-free markup and inline styles. */
 export const C = {
   brand: 'var(--rtgt-brand)',
   you: 'var(--rtgt-you)',
@@ -28,38 +22,62 @@ export const C = {
   band: 'var(--rtgt-band)',
   bandInk: 'var(--rtgt-band-ink)',
   bib: 'var(--rtgt-bib)',
+  bibInk: 'var(--rtgt-bib-ink)',
   ink: 'var(--rtgt-ink)',
+  accent: 'var(--rtgt-accent)',
+  onAccent: 'var(--rtgt-on-accent)',
+  run: 'var(--rtgt-run)',
+  onRun: 'var(--rtgt-on-run)',
+  bandTrack: 'var(--rtgt-band-track)',
+  bandAccent: 'var(--rtgt-band-accent)',
+  bandRun: 'var(--rtgt-band-run)',
+  bandThird: 'var(--rtgt-band-third)',
 };
 
 const SANS = '"Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
-export const theme = createTheme({
+const cssVars = (x: Side, bibInk: string, [hue, strength]: [number, number], dark: boolean) => ({
+  '--rtgt-brand': x.ink,
+  '--rtgt-ink': x.ink,
+  '--rtgt-you': x.you,
+  '--rtgt-dest': dark ? '#4FD1B5' : '#0F7F69',
+  '--rtgt-track': `color-mix(in srgb, ${x.ink} 30%, transparent)`,
+  '--rtgt-band': x.band,
+  '--rtgt-band-ink': x.onBand,
+  '--rtgt-band-track': x.bandTrack,
+  '--rtgt-band-accent': x.bandAccent,
+  '--rtgt-band-run': x.bandRun,
+  '--rtgt-band-third': x.bandThird,
+  '--rtgt-bib': x.bib,
+  '--rtgt-bib-ink': bibInk,
+  '--rtgt-bib-hole': x.bib === x.accent ? x.band : x.accent,
+  '--rtgt-bib-shade': x.bibShade,
+  // white text sits on it
+  '--rtgt-hero-bg': dark ? x.band : x.ink,
+  '--rtgt-accent': x.accent,
+  '--rtgt-on-accent': x.onAccent,
+  '--rtgt-run': x.run,
+  '--rtgt-on-run': x.onRun,
+  '--rtgt-tile-hue': `${hue}deg`,
+  '--rtgt-tile-tint': strength,
+});
+
+const palette = (x: Side) => ({
+  primary: { main: x.button, contrastText: x.onButton },
+  secondary: { main: x.run, contrastText: x.onRun },
+  background: { default: x.bg, paper: x.paper },
+  text: { primary: x.ink, secondary: x.soft },
+  divider: x.line,
+  action: { hover: `${x.ink}0D`, selected: `${x.ink}1A` },
+});
+
+const make = (id: SchemeId) => {
+  const { light, dark, bibInk, tiles } = SCHEMES[id];
+  return createTheme({
   cssVariables: { colorSchemeSelector: 'class' },
   colorSchemes: {
-    light: {
-      palette: {
-        primary: { main: NAVY, light: '#2A4270', dark: '#0A1833', contrastText: '#fff' },
-        secondary: { main: BLUE, light: '#4B93DB', dark: '#145C9E', contrastText: '#fff' },
-        success: { main: '#0F7F69', contrastText: '#fff' },
-        info: { main: '#3D6FA8' },
-        background: { default: '#FFFFFF', paper: '#FFFFFF' },
-        text: { primary: NAVY, secondary: '#475674' },
-        divider: '#D5DDE8',
-        action: { hover: 'rgba(16, 36, 74, 0.05)', selected: 'rgba(16, 36, 74, 0.1)' },
-      },
-    },
-    dark: {
-      palette: {
-        primary: { main: '#A9DCF7', light: '#D2EDFB', dark: '#7DBBE0', contrastText: NAVY },
-        secondary: { main: '#7CC0F2', light: '#A9DCF7', dark: '#4BA3E3', contrastText: NAVY },
-        success: { main: '#4FD1B5', contrastText: NAVY },
-        info: { main: '#7FA7D6' },
-        background: { default: '#0B1730', paper: '#13233F' },
-        text: { primary: '#EAF4FC', secondary: '#A8B8CF' },
-        divider: 'rgba(220, 235, 248, 0.16)',
-        action: { hover: 'rgba(220, 235, 248, 0.06)', selected: 'rgba(220, 235, 248, 0.12)' },
-      },
-    },
+    light: { palette: { ...palette(light), success: { main: '#0F7F69', contrastText: '#fff' }, info: { main: '#3D6FA8' } } },
+    dark: { palette: { ...palette(dark), success: { main: '#4FD1B5', contrastText: '#10244A' }, info: { main: '#7FA7D6' } } },
   },
   shape: { borderRadius: 6 },
   typography: {
@@ -78,8 +96,10 @@ export const theme = createTheme({
   components: {
     MuiCssBaseline: {
       styleOverrides: {
+        ':root': cssVars(light, bibInk, tiles, false),
+        ':root.dark': cssVars(dark, bibInk, tiles, true),
         body: { WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale' },
-        '::selection': { background: alpha(CORAL, 0.3) },
+        '::selection': { background: 'color-mix(in srgb, var(--rtgt-accent) 40%, transparent)' },
       },
     },
     MuiCard: {
@@ -122,8 +142,8 @@ export const theme = createTheme({
           fontWeight: 600,
           borderRadius: 4,
           variants: [
-            // filled chips: soft blue tint
-            { props: { variant: 'filled', color: 'default' }, style: { backgroundColor: 'rgb(27 111 194 / 14%)', color: 'var(--rtgt-you-text)' } },
+            // filled chips: soft tint
+            { props: { variant: 'filled', color: 'default' }, style: { backgroundColor: 'color-mix(in srgb, var(--rtgt-run) 16%, transparent)', color: 'inherit' } },
           ],
         },
         outlined: { borderColor: 'var(--mui-palette-divider)' },
@@ -131,7 +151,7 @@ export const theme = createTheme({
     },
     MuiToggleButton: { styleOverrides: { root: { textTransform: 'none', fontWeight: 600 } } },
     MuiTab: { styleOverrides: { root: { textTransform: 'none', fontWeight: 600, fontSize: '0.95rem', minHeight: 44 } } },
-    MuiTabs: { styleOverrides: { indicator: { height: 4, backgroundColor: CORAL } } },
+    MuiTabs: { styleOverrides: { indicator: { height: 4, backgroundColor: 'var(--rtgt-accent)' } } },
     MuiLinearProgress: { styleOverrides: { root: { borderRadius: 0, height: 8 }, bar: { borderRadius: 0 } } },
     MuiDialog: { styleOverrides: { paper: { borderRadius: 8 } } },
     MuiAppBar: { defaultProps: { elevation: 0 } },
@@ -148,3 +168,12 @@ export const theme = createTheme({
     MuiOutlinedInput: { styleOverrides: { root: { borderRadius: 6 } } },
   },
 });
+};
+
+const cache = new Map<SchemeId, ReturnType<typeof make>>();
+/** The MUI theme of a colour scheme (light and dark). */
+export function themeFor(id: SchemeId) {
+  let th = cache.get(id);
+  if (!th) cache.set(id, (th = make(id)));
+  return th;
+}

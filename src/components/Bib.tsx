@@ -1,6 +1,6 @@
 import { Box, ButtonBase, Stack, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
-import { C, CORAL, DISPLAY } from '../theme';
+import { C, DISPLAY } from '../theme';
 
 /** The light blue band at the top of a page: title, a short note or action on the right, then the page's main number. */
 export function PageBand({ title, right, children }: { title: string; right?: ReactNode; children?: ReactNode }) {
@@ -32,7 +32,7 @@ export function PageBand({ title, right, children }: { title: string; right?: Re
 
 /** A race bib: pin holes, the race, a big number, two facts below. */
 export function Bib({ name, prefix, value, left, right, note, small, onClick }: { name: string; prefix?: string; value: string; left?: string; right?: string; note?: string; small?: boolean; onClick?: () => void }) {
-  const hole = <Box component="span" aria-hidden sx={{ width: 11, height: 11, borderRadius: '50%', bgcolor: CORAL, flexShrink: 0, border: '1px solid rgb(16 36 74 / 25%)' }} />;
+  const hole = <Box component="span" aria-hidden sx={{ width: 11, height: 11, borderRadius: '50%', bgcolor: 'var(--rtgt-bib-hole)', flexShrink: 0, border: '1px solid rgb(16 36 74 / 25%)' }} />;
   const body = (
     <>
       <Stack direction="row" sx={{ alignItems: 'center', gap: small ? 0.5 : 1, minHeight: small ? 34 : 0, width: '100%' }}>
@@ -59,8 +59,8 @@ export function Bib({ name, prefix, value, left, right, note, small, onClick }: 
       {note && <Box sx={{ fontSize: '0.88rem', fontWeight: 500 }}>{note}</Box>}
     </>
   );
-  // the bib stays light in dark mode, so its ink is always navy
-  const sx = { display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start', width: '100%', minWidth: 0, textAlign: 'left', bgcolor: C.bib, color: '#10244A', borderRadius: '6px', px: small ? 1.25 : 2.25, py: 1.5, boxShadow: '0 9px 0 -4px var(--rtgt-bib-shade)' } as const;
+  // the bib stays light in dark mode, so its ink stays dark
+  const sx = { display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start', width: '100%', minWidth: 0, textAlign: 'left', bgcolor: C.bib, color: C.bibInk, borderRadius: '6px', px: small ? 1.25 : 2.25, py: 1.5, boxShadow: '0 9px 0 -4px var(--rtgt-bib-shade)' } as const;
   return onClick ? (
     <ButtonBase onClick={onClick} sx={sx}>
       {body}

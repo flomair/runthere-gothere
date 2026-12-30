@@ -3,7 +3,7 @@ import { Check as CheckIcon, OutlinedFlag as RouteIcon } from '../../icons';
 import { formatDate } from '../../lib/format';
 import { t } from '../../lib/i18n';
 import { type TrainingSession, addDays } from '../../lib/training';
-import { CORAL, DISPLAY, NAVY } from '../../theme';
+import { C, DISPLAY } from '../../theme';
 import WorkoutChart from './WorkoutChart';
 import { LOOK, ZONE, kmText, mainIntensity, paceText, sessionMeta, tx } from './look';
 
@@ -25,7 +25,7 @@ export default function NextCard({ s, today, refPace, onOpen, onDone }: { s: Tra
       <ButtonBase onClick={onOpen} sx={{ display: 'block', width: '100%', textAlign: 'left' }}>
         <Box sx={{ pt: 0.5 }}>
           <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
-            <Box component="span" sx={{ bgcolor: CORAL, color: NAVY, borderRadius: '3px', px: 1, py: 0.25, fontWeight: 700, fontSize: '0.9rem' }}>
+            <Box component="span" sx={{ bgcolor: C.accent, color: C.onAccent, borderRadius: '3px', px: 1, py: 0.25, fontWeight: 700, fontSize: '0.9rem' }}>
               {dayLabel(s.date, today)}
             </Box>
             <Typography variant="body2" sx={{ fontWeight: 600 }}>

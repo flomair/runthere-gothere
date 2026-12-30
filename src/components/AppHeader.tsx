@@ -2,6 +2,7 @@ import { AdminPanelSettingsOutlined as AdminIcon } from '../icons';
 import { DarkModeOutlined as DarkModeIcon } from '../icons';
 import { LightModeOutlined as LightModeIcon } from '../icons';
 import { LinkOff as LinkOffIcon } from '../icons';
+import { Palette as PaletteIcon } from '../icons';
 import { Logout as LogoutIcon } from '../icons';
 import { Straighten as StraightenIcon } from '../icons';
 import { Sync as SyncIcon } from '../icons';
@@ -34,6 +35,7 @@ import { vapidKey } from '../lib/firebase';
 import { NotificationsOutlined as NotificationsIcon } from '../icons';
 import { Translate as TranslateIcon } from '../icons';
 import { getLang, setLang, t } from '../lib/i18n';
+import AppearanceDialog from './AppearanceDialog';
 import StravaButton from './StravaButton';
 import { InstallMobile as InstallMobileIcon } from '../icons';
 import { CollectionsBookmarkOutlined as CollectionsIcon } from '../icons';
@@ -42,6 +44,7 @@ export default function AppHeader() {
   const { data: me } = useMe();
   const strava = useStravaActions();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [appearance, setAppearance] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const { mode, systemMode, setMode } = useColorScheme();
   const effective = mode === 'system' ? systemMode : mode;
@@ -75,13 +78,15 @@ export default function AppHeader() {
             component="img"
             src="/logo.svg"
             alt=""
-            sx={(theme) => ({
+            sx={{
               width: 38,
               height: 38,
               flexShrink: 0,
-              // the navy footprints need a light tile on dark backgrounds
-              ...theme.applyStyles('dark', { bgcolor: '#fff', borderRadius: '6px', p: '3px' }),
-            })}
+              // the logo has its own colours, so it sits on a white tile in every scheme
+              bgcolor: '#fff',
+              borderRadius: '6px',
+              p: '3px',
+            }}
           />
           <Typography variant="h6" noWrap sx={{ fontWeight: 800, fontSize: { xs: '1.3rem', sm: '1.5rem' } }}>
             Run There
@@ -107,7 +112,7 @@ export default function AppHeader() {
         {me && (
           <>
             <IconButton onClick={(e) => setAnchor(e.currentTarget)} aria-label="account menu">
-              <Avatar src={me.user.picture} alt={me.user.name} sx={{ width: 32, height: 32 }} />
+              <Avatar src={me.user.picture} alt={me.user.name} sx={{ width: 32, height: 32, border: '1.5px solid var(--rtgt-band-ink)' }} />
             </IconButton>
             <Menu anchorEl={anchor} open={!!anchor} onClose={close} slotProps={{ paper: { sx: { minWidth: 260 } } }}>
               <Box sx={{ px: 2, py: 1 }}>
@@ -158,9 +163,16 @@ export default function AppHeader() {
                   <StravaButton size="small" fullWidth />
                 </Box>
               ) : null}
-              <MenuItem onClick={() => setMode(effective === 'dark' ? 'light' : 'dark')} sx={{ display: { sm: 'none' } }}>
-                <ListItemIcon>{effective === 'dark' ? <LightModeIcon fontSize="small" /> : <DarkModeIcon fontSize="small" />}</ListItemIcon>
-                <ListItemText primary={effective === 'dark' ? t('Light mode') : t('Dark mode')} />
+              <MenuItem
+                onClick={() => {
+                  close();
+                  setAppearance(true);
+                }}
+              >
+                <ListItemIcon>
+                  <PaletteIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText primary={t('Appearance')} secondary={t('Colour scheme, light or dark')} />
               </MenuItem>
               <MenuItem onClick={() => setUnit(getUnit() === 'km' ? 'mi' : 'km')}>
                 <ListItemIcon>
@@ -262,6 +274,7 @@ export default function AppHeader() {
         )}
       </Toolbar>
       {installAction.dialog}
+      <AppearanceDialog open={appearance} onClose={() => setAppearance(false)} />
     </AppBar>
   );
 }

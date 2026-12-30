@@ -34,6 +34,7 @@ import {
   faFlagCheckered,
   faGear,
   faGift,
+  faPalette,
   faHandFist,
   faImages,
   faLanguage,
@@ -183,6 +184,7 @@ export const Logout = make(faRightFromBracket, 'nudge');
 export const LockOutlined = make(faLock, 'wiggle');
 export const LocalFireDepartmentOutlined = make(faFire, 'twinkle');
 export const Link = make(faLink, 'wiggle');
+export const Palette = make(faPalette, 'wiggle');
 export const LightModeOutlined = make(faSun, 'spin');
 export const InstallMobile = make(faMobileScreen, 'wiggle');
 export const FormatListBulleted = make(faList, 'nudge');

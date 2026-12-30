@@ -1,5 +1,5 @@
 import { useColorScheme } from '@mui/material/styles';
-import { NAVY, CORAL } from '../theme';
+import { schemeColors } from './scheme';
 
 /**
  * Base map in the app's colours: the standard OpenStreetMap tiles (no key needed), recoloured with a
@@ -19,9 +19,8 @@ export function useDarkMap(): boolean {
 
 /** Route line colours that read well on the light and the dark base map. */
 export function routeColors(dark: boolean) {
-  return dark
-    ? { ahead: '#C6D6EA', done: CORAL, casing: '#0B1730', start: '#EAF4FC' }
-    : { ahead: NAVY, done: CORAL, casing: '#ffffff', start: NAVY };
+  const { light, dark: d } = schemeColors();
+  return dark ? { ahead: d.soft, done: d.accent, casing: d.bg, start: d.ink } : { ahead: light.ink, done: light.you, casing: '#ffffff', start: light.ink };
 }
 
 /** URL of one base map tile. */

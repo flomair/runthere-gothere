@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { FitnessCenter as TrainingIcon, FlagOutlined as GoalsIcon, Restaurant as NutritionIcon } from '../icons';
 import { t } from '../lib/i18n';
 import { navigate } from '../lib/nav';
-import { CORAL } from '../theme';
+import { C } from '../theme';
 import { usePlayCount } from './PlayStrip';
 
 export type TopTab = 'training' | 'nutrition' | 'goals';
@@ -56,7 +56,7 @@ export default function BottomNav({ value }: { value: TopTab | null }) {
               gap: 0.5,
               color: on ? 'primary.contrastText' : 'text.primary',
               bgcolor: on ? 'primary.main' : 'transparent',
-              boxShadow: on ? `inset 0 5px 0 ${CORAL}` : 'none',
+              boxShadow: on ? `inset 0 5px 0 ${C.accent}` : 'none',
               transition: 'background-color .2s ease, color .2s ease',
             }}
           >

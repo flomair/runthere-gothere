@@ -29,7 +29,7 @@ import StravaButton from './StravaButton';
 import { InstallBanner } from './InstallPrompt';
 import { t } from '../lib/i18n';
 import HeroSurface from './HeroSurface';
-import { NAVY, DISPLAY } from '../theme';
+import { DISPLAY } from '../theme';
 import { Emoji } from './Emoji';
 
 const PRESETS: JourneyPreset[] = [
@@ -199,7 +199,7 @@ export default function JourneyList() {
                 variant="contained"
                 startIcon={<AddIcon />}
                 onClick={() => setDialog({ open: true })}
-                sx={{ backgroundImage: 'none', bgcolor: '#fff', color: NAVY, boxShadow: '0 10px 24px -12px rgba(0,0,0,0.35)', '&:hover': { bgcolor: '#fff', filter: 'none' } }}
+                sx={{ backgroundImage: 'none', bgcolor: '#fff', color: '#14171C', boxShadow: '0 10px 24px -12px rgba(0,0,0,0.35)', '&:hover': { bgcolor: '#fff', filter: 'none' } }}
               >
                 {t('Plan a journey')}
               </Button>

@@ -9,7 +9,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { type LatLon, positionAt, sliceRoute } from '../../shared/geo';
 import { formatKm } from '../lib/format';
 import { useT } from '../lib/i18n';
-import { CORAL, NAVY } from '../theme';
+import { schemeColors } from '../lib/scheme';
+import { C } from '../theme';
 
 export type FlyoverRange = 'last' | 'next' | 'all';
 
@@ -134,7 +135,7 @@ export default function Flyover3D({ open, onClose, points, cum, doneM, title, jo
       map.addSource('ahead', { type: 'geojson', data: line(sliceRoute(points, cum, doneM, totalM)) });
       map.addLayer({ id: 'ahead', type: 'line', source: 'ahead', paint: { 'line-color': '#ffffff', 'line-width': 4, 'line-opacity': 0.85, 'line-dasharray': [2, 2] } });
       map.addLayer({ id: 'done-casing', type: 'line', source: 'done', paint: { 'line-color': '#7a2400', 'line-width': 8, 'line-opacity': 0.5 } });
-      map.addLayer({ id: 'done', type: 'line', source: 'done', paint: { 'line-color': CORAL, 'line-width': 5 } });
+      map.addLayer({ id: 'done', type: 'line', source: 'done', paint: { 'line-color': schemeColors().light.accent, 'line-width': 5 } });
       const el = document.createElement('div');
       el.className = 'rtgt-marker me';
       el.textContent = '🏃';
@@ -250,7 +251,7 @@ export default function Flyover3D({ open, onClose, points, cum, doneM, title, jo
                 }
                 setPlaying((p) => !p);
               }}
-              sx={{ color: NAVY, bgcolor: CORAL, '&:hover': { bgcolor: CORAL, filter: 'brightness(1.08)' } }}
+              sx={{ color: C.onAccent, bgcolor: C.accent, '&:hover': { bgcolor: C.accent, filter: 'brightness(1.08)' } }}
             >
               {playing ? <PauseIcon /> : t01 >= 1 ? <ReplayIcon /> : <PlayArrowIcon />}
             </IconButton>

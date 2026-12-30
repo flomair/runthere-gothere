@@ -5,7 +5,7 @@ import { formatDate, todayIso } from '../lib/format';
 import { t } from '../lib/i18n';
 import { CATEGORIES, type Food, type FoodMap, type Macros, type Meal, type MealDraft, type NutritionResponse, type NutritionSettings, type Recipe, SLOTS, ZERO, mealMacros, perPortion, shoppingList, useNutrition, useNutritionActions } from '../lib/nutrition';
 import { addDays, mondayOf } from '../lib/training';
-import { C, CORAL, DISPLAY, NAVY, SUN } from '../theme';
+import { C, DISPLAY } from '../theme';
 import { PageBand } from './Bib';
 import FoodDialog from './nutrition/FoodDialog';
 import MealDialog from './nutrition/MealDialog';
@@ -137,7 +137,7 @@ function DaySummary({ data, settings, day, foods, recipes }: Ctx & { day: string
   const left = target.kcal - eaten.kcal;
   const w = (x: number, of: number) => `${Math.min(100, of > 0 ? (x / of) * 100 : 0)}%`;
   const bar = (k: keyof Macros, color: string, height: number) => (
-    <Box sx={{ position: 'relative', height, bgcolor: 'var(--rtgt-band-track)', border: '2px solid var(--rtgt-band-track)' }}>
+    <Box sx={{ position: 'relative', height, bgcolor: C.bandTrack, border: '2px solid var(--rtgt-band-track)' }}>
       <Box sx={{ position: 'absolute', inset: 0, width: w(planned[k], target[k]), bgcolor: color, opacity: 0.4 }} />
       <Box sx={{ position: 'absolute', inset: 0, width: w(eaten[k], target[k]), bgcolor: color }} />
     </Box>
@@ -157,14 +157,14 @@ function DaySummary({ data, settings, day, foods, recipes }: Ctx & { day: string
           {left < 0 ? t('over') : t('left')}
         </Typography>
       </Stack>
-      {bar('kcal', CORAL, 16)}
+      {bar('kcal', C.bandAccent, 16)}
       <Stack direction="row" sx={{ justifyContent: 'space-between', gap: 1, mt: 0.5, fontWeight: 600, fontSize: '0.9rem' }}>
         <span>{t('{n} eaten', { n: n0(eaten.kcal) })}</span>
         <span>{t('{n} planned', { n: n0(planned.kcal) })}</span>
         <span>{t('Goal {n}', { n: n0(target.kcal) })}</span>
       </Stack>
       <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 1.5, mt: 1.75 }}>
-        {([['protein', t('Protein'), CORAL], ['carbs', t('Carbs'), '#4BA3E3'], ['fat', t('Fat'), SUN]] as const).map(([k, label, color]) => (
+        {([['protein', t('Protein'), C.bandAccent], ['carbs', t('Carbs'), C.bandRun], ['fat', t('Fat'), C.bandThird]] as const).map(([k, label, color]) => (
           <Box key={k} sx={{ minWidth: 0 }}>
             <Typography sx={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: '1.9rem', lineHeight: 1, whiteSpace: 'nowrap' }}>
               {n0(eaten[k])}
@@ -249,7 +249,7 @@ function WeekView({ data, settings, today, day, onDay, foods, recipes }: Ctx & {
                     <IconButton
                       onClick={() => void act.saveMeal(data.weekOf, { ...m, eaten: !m.eaten }).catch((e: Error) => setErr(e.message))}
                       aria-label={m.eaten ? t('Undo') : t('Mark eaten')}
-                      sx={{ ml: 1, width: 40, height: 40, border: 2, borderColor: m.eaten ? CORAL : C.ink, bgcolor: m.eaten ? CORAL : 'transparent', color: m.eaten ? NAVY : 'transparent', '&:hover': { bgcolor: m.eaten ? CORAL : 'action.hover' } }}
+                      sx={{ ml: 1, width: 40, height: 40, border: 2, borderColor: m.eaten ? C.accent : C.ink, bgcolor: m.eaten ? C.accent : 'transparent', color: m.eaten ? C.onAccent : 'transparent', '&:hover': { bgcolor: m.eaten ? C.accent : 'action.hover' } }}
                     >
                       <CheckIcon fontSize="small" />
                     </IconButton>

@@ -7,7 +7,7 @@ import { t } from '../lib/i18n';
 import { navigate } from '../lib/nav';
 import { mealMacros, useNutrition } from '../lib/nutrition';
 import { type TrainingPlan, mondayOf, useTraining } from '../lib/training';
-import { BLUE, CORAL, DISPLAY } from '../theme';
+import { C, DISPLAY } from '../theme';
 import { Bib, PageBand } from './Bib';
 import GoalsForm, { shortClock } from './GoalsForm';
 import JourneyList from './JourneyList';
@@ -127,9 +127,9 @@ function ThisWeek() {
       <CardContent>
         <Stack spacing={1.75}>
           <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '1.35rem', lineHeight: 1.2 }}>{t('This week')}</Typography>
-          {week && <Line label={t('Kilometres')} value={of(kmText(week.actualKm), kmText(week.plannedKm))} share={week.plannedKm ? week.actualKm / week.plannedKm : 0} color={BLUE} onClick={() => navigate('/training')} />}
-          {strength.length > 0 && <Line label={t('Strength')} value={of(done, strength.length)} share={done / strength.length} color="var(--rtgt-strength)" onClick={() => navigate('/training')} />}
-          {s && <Line label={t('Days with enough protein')} value={of(good, 7)} share={good / 7} color={CORAL} onClick={() => navigate('/nutrition')} />}
+          {week && <Line label={t('Kilometres')} value={of(kmText(week.actualKm), kmText(week.plannedKm))} share={week.plannedKm ? week.actualKm / week.plannedKm : 0} color={C.run} onClick={() => navigate('/training')} />}
+          {strength.length > 0 && <Line label={t('Strength')} value={of(done, strength.length)} share={done / strength.length} color={C.ink} onClick={() => navigate('/training')} />}
+          {s && <Line label={t('Days with enough protein')} value={of(good, 7)} share={good / 7} color={C.accent} onClick={() => navigate('/nutrition')} />}
         </Stack>
       </CardContent>
     </Card>
@@ -183,7 +183,7 @@ function Weight({ goals, weights, onEdit }: { goals: Goals; weights: WeightEntry
             </Typography>
           )}
         </Stack>
-        {next && now && <AnimatedBar value={Math.max(0, Math.min(1, share)) * 100} height={14} color={CORAL} />}
+        {next && now && <AnimatedBar value={Math.max(0, Math.min(1, share)) * 100} height={14} color={C.accent} />}
         <Typography variant="caption" color="text.secondary">
           {now ? t(now.n === 1 ? 'From 1 reading this week. The average counts from 3 readings on.' : now.n < 3 ? 'From {n} readings this week. The average counts from 3 readings on.' : 'Weekly average of {n} readings', { n: now.n }) : t('No reading yet. Weigh yourself in the morning before breakfast.')}
         </Typography>
