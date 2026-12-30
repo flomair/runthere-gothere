@@ -147,7 +147,7 @@ Webhooks can't reach `localhost`; use **Sync now** in the account menu while dev
 - `MAPILLARY_TOKEN`: recent street-level photos along the route.
 - `GOOGLE_PLACES_API_KEY`: top-rated cafés, sights and parks with a review snippet. Without it the app links to Google Maps searches.
 
-- `VITE_FIREBASE_VAPID_KEY`: turns on **push notifications** (milestones reached, kudos and comments from friends). In the Firebase console open *Project settings → Cloud Messaging → Web Push certificates* and click *Generate key pair*; copy the key. Each person then turns notifications on per device in the account menu. On iPhone this works only in the installed app (iOS 16.4+). Sending uses the service account you already set up.
+- `VITE_FIREBASE_VAPID_KEY` (optional; this project's public key is built in, set it for another Firebase project): **push notifications** (milestones reached, kudos and comments from friends). In the Firebase console open *Project settings → Cloud Messaging → Web Push certificates* and click *Generate key pair*; copy the key. Each person then turns notifications on per device in the account menu. On iPhone this works only in the installed app (iOS 16.4+). Sending uses the service account you already set up.
 
 - **Photos for rewards**: in the Firebase console open *Storage → Get started* (the project may need the Blaze plan). The bucket defaults to `<project-id>.firebasestorage.app`; set `FIREBASE_STORAGE_BUCKET` if yours differs. Photos are private to each user and shown through short-lived links. Without Storage, rewards work without photos.
 
