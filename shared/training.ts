@@ -24,6 +24,21 @@ export interface TrainingBlackout {
   from: string;
   to: string;
   label?: string;
+  /** The runner keeps training there: three runs a week with a long one. */
+  running?: boolean;
+}
+
+/** From this week on the plan starts again from what the runner can really do, on their own days. */
+export interface PlanCheckpoint {
+  /** Monday */
+  from: string;
+  /** Weekly km and longest run just before that week. */
+  km: number;
+  longKm: number;
+  /** Runs on Mon, Wed (quality), Fri, Sun instead of Tue (quality), Wed, Fri, Sun. */
+  mondayStart?: boolean;
+  /** Every other Friday short fast reps instead of strides. */
+  shortReps?: boolean;
 }
 
 export interface TrainingPlan {
@@ -36,6 +51,7 @@ export interface TrainingPlan {
   startLongKm: number;
   /** Current 10k time in seconds; paces are derived from it. */
   ref10kS?: number;
+  checkpoint?: PlanCheckpoint;
   createdAt: string;
   updatedAt: string;
 }
@@ -51,6 +67,9 @@ export interface SeasonWeek {
   /** The race this week works towards (or is), and the weeks left until its race week. */
   race?: TrainingRace;
   weeksToRace?: number;
+  /** Copied from the plan's checkpoint. */
+  mondayStart?: boolean;
+  shortReps?: boolean;
 }
 
 /** An English UI template plus its values, translated on the client with t(en, vars). */
@@ -208,7 +227,7 @@ const weeksBetween = (a: string, b: string) => Math.round(daysBetween(mondayOf(a
 
 /** Highest weekly km and longest run for a 4-run week, per goal distance. */
 const PEAK_KM: Record<RaceDistance, number> = { '5k': 30, '10k': 32, half: 40, marathon: 55 };
-const LONG_CAP: Record<RaceDistance, number> = { '5k': 12, '10k': 15, half: 21, marathon: 34 };
+const LONG_CAP: Record<RaceDistance, number> = { '5k': 12, '10k': 15, half: 21, marathon: 30 };
 /** Largest share of the week in the long run (marathon training leans on it). */
 const LONG_SHARE: Record<RaceDistance, number> = { '5k': 0.4, '10k': 0.45, half: 0.5, marathon: 0.62 };
 /** Weeks of taper including race week, recovery weeks after, and weeks of race-specific work before the taper. */
@@ -221,6 +240,8 @@ const RETURN_WEEKS = 4;
 /** Every 4th build week is lighter. */
 const DELOAD_EVERY = 4;
 const MIN_EASY = 4;
+/** No run much longer than the longest of the past weeks (Frandsen et al., BJSM 2025). */
+const LONG_GROWTH = 1.1;
 
 const round = (n: number) => Math.round(n);
 const half = (n: number) => Math.round(n * 2) / 2;
@@ -249,8 +270,23 @@ export function buildSeason(plan: TrainingPlan): SeasonWeek[] {
   let longPeak = longLevel;
   let weekNo = 0;
   let wasHoliday = false;
+  const cp = plan.checkpoint;
+  /** Longest run of the three weeks before (0 after a holiday without long runs). */
+  const recentLong = () => {
+    // weeks planned before the checkpoint say nothing about what was really run
+    const known = out.slice(-3).map((x) => (cp && x.weekOf < cp.from ? 0 : x.longKm));
+    const passed = cp && out.length ? weeksBetween(cp.from, out[out.length - 1].weekOf) : Infinity;
+    return Math.max(0, ...known, cp && passed >= 0 && passed < 2 ? cp.longKm : 0);
+  };
 
   for (let w = first; w <= last; w = addDays(w, 7), weekNo++) {
+    if (cp?.from === w) {
+      level = cp.km;
+      longLevel = cp.longKm;
+      peak = level;
+      longPeak = longLevel;
+      built = 0;
+    }
     const race = races.find((r) => mondayOf(r.date) >= w);
     const prev = [...races].reverse().find((r) => mondayOf(r.date) < w);
     const k = race ? weeksBetween(w, race.date) : undefined;
@@ -259,7 +295,7 @@ export function buildSeason(plan: TrainingPlan): SeasonWeek[] {
 
     if (prev && since <= RECOVERY[prev.distance]) {
       const f = since / (RECOVERY[prev.distance] + 1);
-      out.push({ weekOf: w, phase: 'recovery', km: round(Math.max(12, peak * (0.2 + 0.35 * f))), longKm: half(Math.max(5, longPeak * (0.2 + 0.3 * f))), deload: false, ...toRace });
+      out.push({ weekOf: w, phase: 'recovery', km: round(Math.max(12, peak * (0.2 + 0.6 * f))), longKm: half(Math.max(5, longPeak * (0.2 + 0.5 * f))), deload: false, ...toRace });
       // the next build starts a bit below the old peak
       level = Math.max(level * 0.75, Math.min(level, peak * 0.75));
       longLevel = Math.max(8, longPeak * 0.6);
@@ -272,6 +308,17 @@ export function buildSeason(plan: TrainingPlan): SeasonWeek[] {
     }
     const taper = TAPER[race.distance];
     if (holidayDays(w, plan.blackouts) >= 4) {
+      const running = plan.blackouts.some((b) => b.running && holidayDays(w, [b]) >= 4);
+      if (running) {
+        // 20 / 24 / 20 km after a 30 km peak keeps the legs used to it; one short quality run
+        const n = out.filter((x) => x.phase === 'holiday' && daysBetween(x.weekOf, w) < 28).length;
+        const longKm = half(longPeak * (n % 2 ? 0.8 : 0.67));
+        out.push({ weekOf: w, phase: 'holiday', km: round(longKm + Math.min(16, level * 0.35)), longKm, deload: false, race, weeksToRace: k });
+        if (!wasHoliday) level *= 0.9;
+        wasHoliday = true;
+        built = 0;
+        continue;
+      }
       out.push({ weekOf: w, phase: 'holiday', km: round(Math.min(20, Math.max(12, level * 0.45))), longKm: 0, deload: false, race, weeksToRace: k });
       // after the break the build resumes below where it stopped
       if (!wasHoliday) {
@@ -317,13 +364,17 @@ export function buildSeason(plan: TrainingPlan): SeasonWeek[] {
       longKm = longLevel;
     }
     longKm = half(Math.min(longKm, Math.max(6, km * LONG_SHARE[race.distance])));
+    // the first week has nothing before it, a checkpoint brings its own longest run
+    const before = cp?.from === w || !out.length ? (cp?.from === w ? cp.longKm : plan.startLongKm) : recentLong();
+    if (before > 0) longKm = Math.min(longKm, Math.max(6, half(before * LONG_GROWTH)));
+    if (!deload) longLevel = Math.max(Math.min(longLevel, longKm), 6);
     const minEasy = phase === 'return' ? 3 : MIN_EASY;
     km = round(Math.max(km, longKm + 3 * minEasy));
     peak = Math.max(peak, km);
     longPeak = Math.max(longPeak, longKm);
     out.push({ weekOf: w, phase, km, longKm, deload, race, weeksToRace: k });
   }
-  return out;
+  return cp ? out.map((x) => (x.weekOf >= cp.from ? { ...x, ...(cp.mondayStart ? { mondayStart: true } : {}), ...(cp.shortReps ? { shortReps: true } : {}) } : x)) : out;
 }
 
 // ---- strength & mobility ----
@@ -342,6 +393,15 @@ const LEGS = (lv: Level): Exercise[] => [
   { id: 'sl-rdl', name: 'Single-leg Romanian deadlift', sets: SETS[lv], reps: perSide(8), weighted: true, cue: 'Hips back, back flat, feel the back of the thigh.' },
   { id: 'calf-raise', name: 'Single-leg calf raise', sets: SETS[lv], reps: perSide(12), cue: 'On a step edge, all the way up and slowly down.' },
   { id: 'wall-sit', name: 'Wall sit', sets: SETS[lv], reps: secs(30, 45), cue: 'Thighs parallel to the floor.' },
+];
+/** From the build phase on: few reps, heavy, one leg at a time (Llanos-Lagos et al. 2024). */
+const range = (a: number, b: number): Txt => ({ en: '{a}–{b} per side', vars: { a, b } });
+const HEAVY_LEGS = (lv: Level): Exercise[] => [
+  { id: 'bulgarian-split-squat', name: 'Bulgarian split squat', sets: SETS[lv], reps: range(6, 8), weighted: true, cue: 'Back foot on a chair or sofa, lower slowly.' },
+  { id: 'reverse-lunge', name: 'Reverse lunge', sets: SETS[lv], reps: range(6, 8), weighted: true, cue: 'Big step back, upper body upright.' },
+  { id: 'sl-rdl', name: 'Single-leg Romanian deadlift', sets: SETS[lv], reps: range(6, 8), weighted: true, cue: 'Hips back, back flat, feel the back of the thigh.' },
+  { id: 'calf-raise', name: 'Single-leg calf raise', sets: SETS[lv], reps: range(8, 10), weighted: true, cue: 'On a step edge, all the way up and slowly down.' },
+  { id: 'step-down', name: 'Step-down', sets: SETS[lv], reps: range(6, 8), cue: 'From a step, lower slowly; knee stays in line with the foot. Good for the front of the thigh.' },
 ];
 const UPPER = (lv: Level): Exercise[] => [
   { id: 'push-up', name: 'Push-up', sets: SETS[lv], reps: reps(10), cue: 'Body in one line; on the knees or hands raised if needed.' },
@@ -488,7 +548,7 @@ const easyBlocks = (km: number, strides = false): Block[] => (strides ? [{ kind:
 const WEEKDAY = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
 function strengthSession(id: string, weekOf: string, date: string, which: 'legs' | 'upper', lv: Level): PlannedSession {
-  const exercises = which === 'legs' ? LEGS(lv) : UPPER(lv);
+  const exercises = which === 'upper' ? UPPER(lv) : lv === 'build' || lv === 'maintain' ? HEAVY_LEGS(lv) : LEGS(lv);
   return {
     id,
     weekOf,
@@ -497,7 +557,9 @@ function strengthSession(id: string, weekOf: string, date: string, which: 'legs'
     type: 'strength',
     title: which === 'legs' ? { en: 'Strength A: legs' } : { en: 'Strength B: upper body & core' },
     details: [
-      { en: '{sets} rounds, 60–90 s rest between exercises. Then 10 min mobility.', vars: { sets: SETS[lv] } },
+      which === 'legs' && (lv === 'build' || lv === 'maintain')
+        ? { en: '{sets} sets, heavy enough that at most two more clean reps were left. 2 min rest. After the run or in the evening.', vars: { sets: SETS[lv] } }
+        : { en: '{sets} rounds, 60–90 s rest between exercises. Then 10 min mobility.', vars: { sets: SETS[lv] } },
       ...(lv === 'light' ? [{ en: 'Light week: one round, no fatigue.' }] : []),
     ],
     minutes: lv === 'light' ? 15 : SETS[lv] === 3 ? 35 : 25,
@@ -517,10 +579,18 @@ const mobilitySession = (id: string, weekOf: string, date: string): PlannedSessi
   exercises: MOBILITY,
 });
 
-/** The planned sessions of one week (Mon–Sun). Pattern: Tue quality + legs, Wed easy, Thu mobility, Fri easy + strides + upper body, Sun long. */
+/**
+ * The planned sessions of one week (Mon–Sun). Pattern: Tue quality + legs, Wed easy, Thu mobility, Fri easy + strides + upper body, Sun long;
+ * with mondayStart: Mon easy + upper body, Wed quality + legs. Ids keep the names of the first pattern, so changes stay attached.
+ */
 export function planWeek(s: SeasonWeek, weekIdx: number): PlannedSession[] {
   const w = s.weekOf;
-  const day = (i: number) => addDays(w, i);
+  // race weeks with a race before Sunday keep the first pattern
+  const shift = !!s.mondayStart && ['return', 'base', 'specific', 'taper', 'race'].includes(s.phase) && (s.phase !== 'race' || !s.race || daysBetween(w, s.race.date) === 6);
+  const DAYS = shift ? [0, 2, 0, 3, 4, 5, 6] : [0, 1, 2, 3, 4, 5, 6];
+  const day = (i: number) => addDays(w, DAYS[i]);
+  /** Upper body: Friday, or Monday next to the easy run. */
+  const upperDay = shift ? w : day(4);
   const run = (i: number, type: WorkoutType, title: Txt, blocks: Block[], details: Txt[]): PlannedSession => ({
     id: `${w}-${WEEKDAY[i]}-run`,
     weekOf: w,
@@ -539,6 +609,14 @@ export function planWeek(s: SeasonWeek, weekIdx: number): PlannedSession[] {
   const EASY: Txt = { en: 'Easy run' };
   const EASY_STRIDES: Txt = { en: 'Easy run with strides' };
 
+  if (s.phase === 'holiday' && s.longKm > 0) {
+    const easy = Math.max(MIN_EASY, half((s.km - s.longKm) / 2));
+    out.push(run(1, 'tempo', { en: 'Short threshold reps' }, qualityBlocks([M(4, { intensity: 'threshold', seconds: 240 }, jog(90))], 0, easy), [{ en: 'Holiday week: any day works. This run and the long one matter most.' }]));
+    out.push(run(3, 'easy', EASY, easyBlocks(easy), [easyTxt]));
+    out.push(run(5, 'long', { en: 'Long run' }, [{ kind: 'main', reps: 1, work: { intensity: 'long', km: s.longKm } }], [{ en: 'Early in the morning when it is hot. Go by heart rate, not pace.' }]));
+    if (lv.upper) out.push(strengthSession(`${w}-thu-strength`, w, day(3), 'upper', lv.upper));
+    return sortSessions(out);
+  }
   if (s.phase === 'holiday') {
     const k = Math.max(4, half(s.km / 3));
     out.push(run(1, 'easy', EASY, easyBlocks(k), [{ en: 'Holiday week: 30–40 min, whenever it fits.' }, easyTxt]));
@@ -556,7 +634,7 @@ export function planWeek(s: SeasonWeek, weekIdx: number): PlannedSession[] {
     out.push(run(6, 'long', { en: 'Steady long run' }, [{ kind: 'main', reps: 1, work: { intensity: 'long', km: long } }], [easyTxt]));
     if (lv.legs) out.push(strengthSession(`${w}-tue-strength`, w, day(1), 'legs', lv.legs));
     out.push(mobilitySession(`${w}-thu-mobility`, w, day(3)));
-    if (lv.upper) out.push(strengthSession(`${w}-fri-strength`, w, day(4), 'upper', lv.upper));
+    if (lv.upper) out.push(strengthSession(`${w}-fri-strength`, w, upperDay, 'upper', lv.upper));
     return sortSessions(out);
   }
   if (s.phase === 'race' && s.race) {
@@ -582,7 +660,7 @@ export function planWeek(s: SeasonWeek, weekIdx: number): PlannedSession[] {
       km: RACE_KM[s.race.distance],
       blocks: [{ kind: 'main', reps: 1, work: { intensity: ri, km: RACE_KM[s.race.distance] } }],
     });
-    if (lv.upper && raceDay > 3) out.push(strengthSession(`${w}-tue-strength`, w, day(1), 'upper', lv.upper));
+    if (lv.upper && raceDay > 3) out.push(strengthSession(`${w}-tue-strength`, w, shift ? w : day(1), 'upper', lv.upper));
     out.push(mobilitySession(`${w}-thu-mobility`, w, day(Math.min(3, Math.max(0, raceDay - 2)))));
     return sortSessions(out);
   }
@@ -605,12 +683,15 @@ export function planWeek(s: SeasonWeek, weekIdx: number): PlannedSession[] {
     out.push(run(1, weekIdx % 2 ? 'intervals' : 'tempo', d === 'half' ? { en: 'Half-marathon pace session' } : d === 'marathon' ? { en: 'Threshold intervals' } : { en: 'Intervals' }, qualityBlocks(set, weekIdx, q), [{ en: 'Even pace across all reps. The last one should feel like the first.' }]));
   }
   out.push(run(2, 'easy', EASY, easyBlocks(e1), [easyTxt]));
-  out.push(run(4, 'easy', EASY_STRIDES, easyBlocks(e2, true), [easyTxt, stridesTxt]));
+  // short and fast every other week, never before a long run with race pace
+  if (s.shortReps && !s.deload && (s.phase === 'base' || s.phase === 'specific') && weekIdx % 2 === 0)
+    out.push(run(4, 'intervals', { en: 'Short intervals' }, qualityBlocks([M(8, { intensity: '5k', seconds: 45 }, jog(90))], 0, Math.max(5.5, e2)), [{ en: 'Quick but controlled, you should finish feeling you could do more. Heavy legs or a sore knee: just run easy.' }]));
+  else out.push(run(4, 'easy', EASY_STRIDES, easyBlocks(e2, true), [easyTxt, stridesTxt]));
 
   const longTxt: Txt = { en: 'Easy, conversational pace. Drink and eat as you would on race day.' };
   const finish = s.phase === 'specific' && !s.deload && weekIdx % 2 === 1 && (d === 'half' || d === 'marathon');
   if (finish) {
-    const fk = d === 'marathon' ? Math.min(16, Math.max(6, Math.round(long * 0.4))) : Math.min(8, Math.max(3, Math.round(long * 0.3)));
+    const fk = d === 'marathon' ? Math.min(12, Math.max(6, Math.round(long * 0.4))) : Math.min(8, Math.max(3, Math.round(long * 0.3)));
     out.push(
       run(6, 'long', d === 'marathon' ? { en: 'Long run with marathon-pace finish' } : { en: 'Long run with half-marathon-pace finish' }, [
         { kind: 'main', reps: 1, work: { intensity: 'long', km: long - fk } },
@@ -620,7 +701,7 @@ export function planWeek(s: SeasonWeek, weekIdx: number): PlannedSession[] {
   } else out.push(run(6, 'long', { en: 'Long run' }, [{ kind: 'main', reps: 1, work: { intensity: 'long', km: long } }], [longTxt]));
   if (lv.legs) out.push(strengthSession(`${w}-tue-strength`, w, day(1), 'legs', lv.legs));
   out.push(mobilitySession(`${w}-thu-mobility`, w, day(3)));
-  if (lv.upper) out.push(strengthSession(`${w}-fri-strength`, w, day(4), 'upper', lv.upper));
+  if (lv.upper) out.push(strengthSession(`${w}-fri-strength`, w, upperDay, 'upper', lv.upper));
   return sortSessions(out);
 }
 
@@ -702,6 +783,8 @@ export interface PlanInput {
   startKm?: unknown;
   startLongKm?: unknown;
   ref10kS?: unknown;
+  /** Left out: stays as it is; null removes it. */
+  checkpoint?: unknown;
 }
 
 /** Check a plan from the client; returns an error message or the clean plan. */
@@ -722,7 +805,9 @@ export function validatePlan(b: PlanInput, today: string, prev: TrainingPlan | n
     if (!Array.isArray(b.blackouts) || b.blackouts.length > 6) return 'At most six holidays.';
     for (const x of b.blackouts as Partial<TrainingBlackout>[]) {
       if (!isIsoDate(x?.from) || !isIsoDate(x?.to) || x.to < x.from || daysBetween(x.from, x.to) > 62) return 'Holidays need a start and an end, at most two months apart.';
-      blackouts.push({ from: x.from, to: x.to, ...(typeof x.label === 'string' && x.label.trim() ? { label: x.label.trim().slice(0, 60) } : {}) });
+      // a form that does not know the flag keeps it
+      const running = x.running ?? prev?.blackouts.find((y) => y.from === x.from && y.to === x.to)?.running;
+      blackouts.push({ from: x.from, to: x.to, ...(running === true ? { running: true } : {}), ...(typeof x.label === 'string' && x.label.trim() ? { label: x.label.trim().slice(0, 60) } : {}) });
     }
   }
   const startKm = Number(b.startKm);
@@ -735,6 +820,14 @@ export function validatePlan(b: PlanInput, today: string, prev: TrainingPlan | n
     if (!Number.isFinite(ref10kS) || ref10kS < 1500 || ref10kS > 6000) return '10k time must be between 25:00 and 1:40:00.';
     ref10kS = Math.round(ref10kS);
   }
+  let checkpoint = prev?.checkpoint;
+  if (b.checkpoint === null) checkpoint = undefined;
+  else if (b.checkpoint !== undefined) {
+    const c = b.checkpoint as Partial<PlanCheckpoint>;
+    if (!isIsoDate(c?.from) || mondayOf(c.from) !== c.from) return 'checkpoint.from must be a Monday.';
+    if (!num(c.km, 5, 150) || !num(c.longKm, 3, 45)) return 'checkpoint needs km (5–150) and longKm (3–45).';
+    checkpoint = { from: c.from, km: c.km as number, longKm: c.longKm as number, ...(c.mondayStart === true ? { mondayStart: true } : {}), ...(c.shortReps === true ? { shortReps: true } : {}) };
+  }
   const now = new Date().toISOString();
   return {
     races,
@@ -744,6 +837,7 @@ export function validatePlan(b: PlanInput, today: string, prev: TrainingPlan | n
     startKm: Math.round(startKm),
     startLongKm: Math.round(startLongKm),
     ...(ref10kS ? { ref10kS } : {}),
+    ...(checkpoint ? { checkpoint } : {}),
     createdAt: prev?.createdAt ?? now,
     updatedAt: now,
   };

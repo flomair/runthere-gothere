@@ -35,12 +35,13 @@ const TOOLS = [
   },
   {
     name: 'save_plan',
-    description: 'Create or replace the plan. Keeps the original start week. Distances: 5k|10k|half|marathon. ref10kS = current 10k time in seconds (paces are derived from it).',
+    description: 'Create or replace the plan. Keeps the original start week. Distances: 5k|10k|half|marathon. ref10kS = current 10k time in seconds (paces are derived from it). checkpoint: from that Monday the season is rebuilt from what the runner can really do (km and longest run just before it); mondayStart = runs Mon/Wed quality/Fri/Sun, shortReps = short fast reps every other Friday; left out it stays, null removes it. A blackout with running: true keeps three runs a week with a long one.',
     inputSchema: {
       type: 'object',
       properties: {
         races: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, date: { type: 'string' }, distance: { type: 'string', enum: ['5k', '10k', 'half', 'marathon'] } }, required: ['name', 'date', 'distance'] } },
-        blackouts: { type: 'array', items: { type: 'object', properties: { from: { type: 'string' }, to: { type: 'string' }, label: { type: 'string' } }, required: ['from', 'to'] } },
+        blackouts: { type: 'array', items: { type: 'object', properties: { from: { type: 'string' }, to: { type: 'string' }, label: { type: 'string' }, running: { type: 'boolean' } }, required: ['from', 'to'] } },
+        checkpoint: { type: ['object', 'null'], properties: { from: { type: 'string' }, km: { type: 'number' }, longKm: { type: 'number' }, mondayStart: { type: 'boolean' }, shortReps: { type: 'boolean' } } },
         startKm: { type: 'number' },
         startLongKm: { type: 'number' },
         ref10kS: { type: 'number' },

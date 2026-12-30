@@ -53,6 +53,46 @@ export const GUIDES: Record<string, { en: GuideText; de: GuideText }> = {
       video: 'Split Squat Ausführung Kurzhantel',
     },
   },
+  'bulgarian-split-squat': {
+    en: {
+      steps: [
+        'Stand about one long step in front of a chair or sofa and put the top of your back foot on the seat. Dumbbells hang at your sides.',
+        'Lower straight down over 2–3 seconds until the front thigh is about parallel to the floor. The front knee points over the toes.',
+        'Push back up through the whole front foot. Do all reps, then switch legs.',
+      ],
+      mistakes: ['Front foot too close to the chair, so the heel lifts', 'Front knee collapsing inward', 'Pushing off the back leg instead of the front one'],
+      video: 'bulgarian split squat dumbbell form',
+    },
+    de: {
+      steps: [
+        'Stell dich etwa einen großen Schritt vor einen Stuhl oder ein Sofa und leg den Rist des hinteren Fußes auf die Sitzfläche. Die Kurzhanteln hängen seitlich.',
+        'Senk dich in 2–3 Sekunden gerade nach unten, bis der vordere Oberschenkel etwa parallel zum Boden ist. Das vordere Knie zeigt über die Fußspitze.',
+        'Drück dich über die ganze vordere Fußsohle wieder hoch. Alle Wiederholungen, dann Seite wechseln.',
+      ],
+      mistakes: ['Vorderer Fuß zu nah am Stuhl, Ferse hebt ab', 'Vorderes Knie kippt nach innen', 'Aus dem hinteren Bein abdrücken statt aus dem vorderen'],
+      video: 'Bulgarian Split Squat Kurzhantel Ausführung',
+    },
+  },
+  'reverse-lunge': {
+    en: {
+      steps: [
+        'Stand hip-width apart, dumbbells at your sides.',
+        'Take a big step back and lower the back knee under control until it is just above the floor.',
+        'Push through the front heel to stand up again. Alternate legs or finish one side first.',
+      ],
+      mistakes: ['Step too short, so the front knee slides far forward', 'Upper body tipping forward', 'Knee collapsing inward'],
+      video: 'dumbbell reverse lunge form',
+    },
+    de: {
+      steps: [
+        'Stell dich hüftbreit hin, Kurzhanteln seitlich.',
+        'Mach einen großen Schritt nach hinten und senk das hintere Knie kontrolliert bis knapp über den Boden.',
+        'Drück dich über die vordere Ferse zurück in den Stand. Abwechselnd oder erst eine Seite fertig.',
+      ],
+      mistakes: ['Schritt zu kurz, das vordere Knie schiebt weit nach vorn', 'Oberkörper kippt nach vorn', 'Knie kippt nach innen'],
+      video: 'Ausfallschritt rückwärts Kurzhantel Ausführung',
+    },
+  },
   'step-down': {
     en: {
       steps: [
