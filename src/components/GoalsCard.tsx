@@ -31,7 +31,7 @@ import { Emoji, EmojiText } from './Emoji';
 
 function Tile({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
   return (
-    <StaggerItem sx={{ p: 1.5, borderRadius: '16px', bgcolor: 'action.hover' }}>
+    <StaggerItem sx={{ p: 1.5, borderRadius: '6px', bgcolor: 'action.hover' }}>
       <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: '.05em', fontWeight: 600 }}>
         {label}
       </Typography>
@@ -165,7 +165,7 @@ function RaceEditor({ journey }: { journey: Journey }) {
     );
   }
   return (
-    <Stack spacing={1.5} sx={{ mb: 2, p: 2, borderRadius: '16px', bgcolor: 'action.hover' }}>
+    <Stack spacing={1.5} sx={{ mb: 2, p: 2, borderRadius: '6px', bgcolor: 'action.hover' }}>
       <Typography variant="subtitle2">{t('A real race at the destination')}</Typography>
       <TextField size="small" label={t('Race')} placeholder="Vienna City Marathon" value={name} onChange={(e) => setName(e.target.value)} />
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
@@ -279,7 +279,7 @@ export default function GoalsCard({ journey, progress, waypointDist }: { journey
                     <DeleteIcon fontSize="small" />
                   </IconButton>
                 </Stack>
-                <AnimatedBar value={frac * 100} height={8} color={c.achieved ? 'var(--rtgt-dest)' : undefined} />
+                <AnimatedBar value={frac * 100} height={14} color={c.achieved ? 'var(--rtgt-dest)' : undefined} />
               </Box>
             );
           })}

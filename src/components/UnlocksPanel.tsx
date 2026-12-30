@@ -51,7 +51,7 @@ export default function UnlocksPanel({ m }: { m: Milestone }) {
   const links = u.song ? songLinks(u.song) : null;
   const story = [m.postcard?.text, u.funFact?.text].filter(Boolean).join('\n\n');
   return (
-    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mt: 2, p: 2, borderRadius: '20px', bgcolor: 'action.hover', alignItems: { xs: 'flex-start', sm: 'center' } }}>
+    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mt: 2, p: 2, borderRadius: '6px', bgcolor: 'action.hover', alignItems: { xs: 'flex-start', sm: 'center' } }}>
       <Box sx={{ flexShrink: 0, alignSelf: 'center' }}>
         <Stamp stamp={u.stamp} size={104} />
       </Box>

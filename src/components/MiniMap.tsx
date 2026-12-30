@@ -65,7 +65,7 @@ export default function MiniMap({ points, doneM, height = 140 }: { points: LatLo
   }, [points, doneM, width, height, retina]);
 
   return (
-    <Box ref={ref} sx={{ position: 'relative', width: '100%', height, overflow: 'hidden', bgcolor: dark ? '#191c2e' : '#eef0fb' }} aria-hidden>
+    <Box ref={ref} sx={{ position: 'relative', width: '100%', height, overflow: 'hidden', bgcolor: dark ? '#16243d' : '#eaf4fb' }} aria-hidden>
       {g && (
         <>
           <Box className="rtgt-tiles" sx={{ position: 'absolute', inset: 0 }}>

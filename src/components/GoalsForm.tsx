@@ -8,6 +8,8 @@ import { parseNum } from './nutrition/look';
 
 /** 7200 → "2:00:00" */
 export const clock = (s: number) => `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+/** 7200 → "2:00", 3450 → "57:30" */
+export const shortClock = (s: number) => (s < 3600 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : s % 60 ? clock(s) : clock(s).slice(0, -3));
 /** "1:59", "2:00:00" (hours first) to seconds; NaN if it is not a time. */
 export function parseTime(v: string): number {
   const p = v.trim().split(':');

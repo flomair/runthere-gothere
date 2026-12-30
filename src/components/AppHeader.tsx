@@ -54,11 +54,10 @@ export default function AppHeader() {
       position="sticky"
       color="inherit"
       sx={{
-        borderBottom: 1,
-        borderColor: 'divider',
         pt: 'env(safe-area-inset-top)',
-        backdropFilter: 'saturate(180%) blur(16px)',
-        bgcolor: 'color-mix(in srgb, var(--mui-palette-background-default) 72%, transparent)',
+        backgroundImage: 'none',
+        bgcolor: 'var(--rtgt-band)',
+        color: 'var(--rtgt-band-ink)',
       }}
     >
       <Toolbar sx={{ gap: 1, minHeight: { xs: 56, sm: 64 } }}>
@@ -81,12 +80,12 @@ export default function AppHeader() {
               height: 38,
               flexShrink: 0,
               // the navy footprints need a light tile on dark backgrounds
-              ...theme.applyStyles('dark', { bgcolor: '#fff', borderRadius: '10px', p: '3px' }),
+              ...theme.applyStyles('dark', { bgcolor: '#fff', borderRadius: '6px', p: '3px' }),
             })}
           />
-          <Typography variant="h6" noWrap sx={{ fontWeight: 800, letterSpacing: '-0.02em', fontSize: { xs: '1.05rem', sm: '1.25rem' } }}>
+          <Typography variant="h6" noWrap sx={{ fontWeight: 800, fontSize: { xs: '1.3rem', sm: '1.5rem' } }}>
             Run There
-            <Box component="span" sx={{ color: 'secondary.main', mx: 0.75 }}>
+            <Box component="span" sx={{ mx: 0.75 }}>
               ·
             </Box>
             Go There

@@ -1174,4 +1174,11 @@ export const DE: Record<string, string> = {
   "From {n} readings this week. The average counts from 3 readings on.": "Aus {n} Messwerten diese Woche. Aussagekräftig ist das Mittel ab 3 Werten.",
   "Weekly average of {n} readings": "Wochenmittel aus {n} Messwerten",
   "Only you and a coach you connect see your weight. About 0.5 kg per week is a good pace while training.": "Dein Gewicht siehst nur du und wen du als Coach verbindest. Rund 0,5 kg pro Woche sind neben dem Training ein gutes Tempo.",
+  "under": "unter",
+  "left": "übrig",
+  "over": "drüber",
+  "{n} eaten": "{n} gegessen",
+  "{n} planned": "{n} geplant",
+  "Goal {n}": "Ziel {n}",
+  "1 day": "1 Tag",
 };

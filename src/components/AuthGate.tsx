@@ -19,7 +19,7 @@ function Screen({ children }: { children: ReactNode }) {
             width: 104,
             height: 104,
             mb: 2,
-            ...theme.applyStyles('dark', { bgcolor: '#fff', borderRadius: '22px', p: '8px' }),
+            ...theme.applyStyles('dark', { bgcolor: '#fff', borderRadius: '6px', p: '8px' }),
           })}
         />
         <Typography variant="h4" component="h1" sx={{ mb: 1 }}>

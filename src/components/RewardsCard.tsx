@@ -45,7 +45,7 @@ export function PhotoPicker({ value, onChange, label }: { value: string | null; 
   return (
     <Stack spacing={1}>
       {value && (
-        <Box sx={{ position: 'relative', borderRadius: '14px', overflow: 'hidden' }}>
+        <Box sx={{ position: 'relative', borderRadius: '6px', overflow: 'hidden' }}>
           <PhotoImg path={value} height={140} />
           <IconButton size="small" onClick={() => onChange(null)} aria-label={t('Remove photo')} sx={{ position: 'absolute', top: 6, right: 6, bgcolor: 'background.paper', '&:hover': { bgcolor: 'background.paper' } }}>
             <DeleteIcon fontSize="small" />
@@ -228,7 +228,7 @@ export default function RewardsCard({ journey, progress, cities }: { journey: Jo
           </Button>
         </Stack>
         {journey.savings && (
-          <Box sx={{ mb: 2, p: 1.5, borderRadius: '16px', bgcolor: 'action.hover', display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <Box sx={{ mb: 2, p: 1.5, borderRadius: '6px', bgcolor: 'action.hover', display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <Box sx={{ fontSize: 30 }} aria-hidden>
               <Emoji name="moneybag" size={22} badge />
             </Box>
@@ -258,13 +258,13 @@ export default function RewardsCard({ journey, progress, cities }: { journey: Jo
                         alignItems: 'center',
                         gap: 1.5,
                         p: 1.25,
-                        borderRadius: '14px',
+                        borderRadius: '6px',
                         border: 1,
                         borderColor: state === 'unlocked' ? 'secondary.main' : 'divider',
-                        bgcolor: state === 'unlocked' ? 'rgb(91 91 240 / 8%)' : 'transparent',
+                        bgcolor: state === 'unlocked' ? 'rgb(27 111 194 / 8%)' : 'transparent',
                       }}
                     >
-                      <Box sx={{ width: 44, height: 44, borderRadius: '12px', overflow: 'hidden', flexShrink: 0, display: 'grid', placeItems: 'center', bgcolor: 'action.hover', fontSize: 22 }}>
+                      <Box sx={{ width: 44, height: 44, borderRadius: '6px', overflow: 'hidden', flexShrink: 0, display: 'grid', placeItems: 'center', bgcolor: 'action.hover', fontSize: 22 }}>
                         {r.photo ? <PhotoImg path={r.photo} height={44} /> : <Emoji name={state === 'locked' ? 'gift' : state === 'unlocked' ? 'sparkles' : 'check'} size={20} badge sx={{ opacity: state === 'locked' ? 0.7 : 1 }} />}
                       </Box>
                       <Box sx={{ minWidth: 0, flexGrow: 1 }}>

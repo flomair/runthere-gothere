@@ -11,7 +11,7 @@ import { EmojiText } from './Emoji';
 
 const LOOK: Record<WorkoutType, { emoji: string; color: string; label: string }> = {
   easy: { emoji: '🙂', color: '#149A80', label: 'Easy' },
-  long: { emoji: '🛣️', color: '#5B5BF0', label: 'Long' },
+  long: { emoji: '🛣️', color: '#1B6FC2', label: 'Long' },
   tempo: { emoji: '⚡', color: '#C2477A', label: 'Tempo' },
   intervals: { emoji: '🔁', color: '#C98F12', label: 'Intervals' },
   recovery: { emoji: '🌿', color: '#5C7A29', label: 'Recovery' },
@@ -82,7 +82,7 @@ export default function CoachCard({ journeyId }: { journeyId: string }) {
                     key={d.day}
                     sx={{
                       p: 1.25,
-                      borderRadius: '14px',
+                      borderRadius: '6px',
                       border: 2,
                       borderColor: today ? 'secondary.main' : 'transparent',
                       bgcolor: 'action.hover',

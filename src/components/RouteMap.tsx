@@ -192,7 +192,7 @@ export default function RouteMap({ points, cum, doneM, waypoints, peekM, onPeek,
       {branches?.map((b, i) => {
         const line = branchLine(points, cum, b.m, i % 2 ? -1 : 1);
         const k = Math.round(b.fraction * (line.length - 1));
-        const color = b.done ? '#149A80' : '#A259E8';
+        const color = b.done ? '#149A80' : '#FF7A5C';
         return (
           <Fragment key={b.id}>
             <Polyline positions={line} pathOptions={{ color, weight: 3, opacity: b.offered ? 0.5 : 0.8, dashArray: '2 7', lineCap: 'round' }} />

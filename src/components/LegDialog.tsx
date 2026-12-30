@@ -181,9 +181,9 @@ export default function LegDialog({ open, onClose, journey, kind, loggedM }: Pro
           </ToggleButtonGroup>
           {error && <Alert severity="error">{error}</Alert>}
           {route && (
-            <Box sx={{ p: 2, borderRadius: '16px', bgcolor: 'action.hover' }}>
+            <Box sx={{ p: 2, borderRadius: '6px', bgcolor: 'action.hover' }}>
               <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-                <Box sx={{ width: 140, flexShrink: 0, borderRadius: '12px', overflow: 'hidden' }}>
+                <Box sx={{ width: 140, flexShrink: 0, borderRadius: '6px', overflow: 'hidden' }}>
                   <MiniMap points={route.points} doneM={0} height={100} />
                 </Box>
                 <Box>

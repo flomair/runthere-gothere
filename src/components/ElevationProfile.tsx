@@ -148,7 +148,7 @@ export default function ElevationProfile({ profile, loading, error, doneM, highl
                   bgcolor: 'background.paper',
                   border: 1,
                   borderColor: 'divider',
-                  borderRadius: '8px',
+                  borderRadius: '6px',
                   px: 1,
                   py: 0.5,
                   pointerEvents: 'none',

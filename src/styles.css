@@ -3,36 +3,55 @@ body,
 #root {
   min-height: 100%;
 }
-/* colour tokens (see theme.ts): indigo = brand ink, violet = you/progress, mint = destination */
+/* colour tokens (see theme.ts): navy = ink, coral = you and everything that counts now, mint = destination */
 :root {
-  --rtgt-brand: #232862;
-  --rtgt-you: #5B5BF0;
-  --rtgt-you-strong: #4a48d8;
-  --rtgt-you-text: #4543c9;
-  --rtgt-dest: #149A80;
-  --rtgt-track: rgb(35 40 98 / 30%);
+  --rtgt-brand: #10244A;
+  --rtgt-you: #D9482A;
+  --rtgt-you-strong: #B83A1E;
+  --rtgt-you-text: #145C9E;
+  --rtgt-dest: #0F7F69;
+  --rtgt-track: rgb(16 36 74 / 30%);
+  /* the page header and the race bib on it */
+  --rtgt-band: #A9DCF7;
+  --rtgt-band-ink: #10244A;
+  --rtgt-band-track: #10244A;
+  --rtgt-bib: #FFFFFF;
+  --rtgt-bib-shade: #74B4DB;
+  --rtgt-hero-bg: #10244A;
+  --rtgt-ink: #10244A;
+  --rtgt-strength: #10244A;
+  --rtgt-on-strength: #FFFFFF;
 }
 .dark {
-  --rtgt-brand: #E7E9FF;
-  --rtgt-you: #7c73f6;
-  --rtgt-you-strong: #6a62f0;
-  --rtgt-you-text: #C9C6FF;
+  --rtgt-brand: #DCEBF8;
+  --rtgt-you: #E8593A;
+  --rtgt-you-strong: #D9482A;
+  --rtgt-you-text: #A9DCF7;
   --rtgt-dest: #4fd1b5;
-  --rtgt-track: rgb(231 233 255 / 32%);
+  --rtgt-track: rgb(220 235 248 / 32%);
+  --rtgt-band: #17325C;
+  --rtgt-band-ink: #EAF4FC;
+  --rtgt-band-track: #0B1730;
+  --rtgt-bib: #A9DCF7;
+  --rtgt-bib-shade: #4C7FA3;
+  --rtgt-hero-bg: #17325C;
+  --rtgt-ink: #EAF4FC;
+  --rtgt-strength: #C6D6EA;
+  --rtgt-on-strength: #10244A;
 }
-/* OpenStreetMap tiles recoloured to the app's indigo: pale in light mode, inverted navy in dark mode */
+/* OpenStreetMap tiles recoloured to the app's blue: pale in light mode, inverted navy in dark mode */
 .rtgt-tiles {
-  filter: grayscale(1) brightness(0.96) contrast(1.08) sepia(0.2) hue-rotate(195deg) saturate(1.7);
+  filter: grayscale(1) brightness(0.96) contrast(1.08) sepia(0.2) hue-rotate(170deg) saturate(1.5);
 }
 .dark .rtgt-tiles {
-  filter: grayscale(1) invert(1) brightness(1.18) contrast(0.92) sepia(0.4) hue-rotate(195deg) saturate(2.3);
+  filter: grayscale(1) invert(1) brightness(1.18) contrast(0.92) sepia(0.4) hue-rotate(180deg) saturate(2);
 }
 .leaflet-container {
   font: inherit;
-  background: #eef0fb;
+  background: #eaf4fb;
 }
 .dark .leaflet-container {
-  background: #191c2e;
+  background: #16243d;
 }
 .rtgt-marker {
   display: grid;
@@ -41,22 +60,22 @@ body,
   height: 34px;
   border-radius: 50%;
   border: 2.5px solid #fff;
-  box-shadow: 0 2px 10px rgb(35 40 98 / 30%);
+  box-shadow: 0 2px 10px rgb(16 36 74 / 30%);
   color: #fff;
   font-size: 16px;
 }
 .rtgt-marker.me {
-  background: #5B5BF0;
+  background: #D9482A;
   animation: rtgt-pulse 2s infinite;
 }
 .rtgt-marker.start {
-  background: #232862;
+  background: #10244A;
   width: 22px;
   height: 22px;
   font-size: 11px;
 }
 .rtgt-marker.reached {
-  background: #5b5bf0;
+  background: #D9482A;
   width: 22px;
   height: 22px;
   font-size: 12px;
@@ -71,19 +90,19 @@ body,
   background: #149A80;
 }
 .rtgt-marker.reward {
-  background: #A259E8;
+  background: #B8752A;
   width: 26px;
   height: 26px;
   font-size: 13px;
   opacity: 0.85;
 }
 .rtgt-marker.reward.unlocked {
-  background: linear-gradient(135deg, #3F7CF6, #A259E8);
+  background: #D9482A;
   width: 30px;
   height: 30px;
   font-size: 15px;
   opacity: 1;
-  box-shadow: 0 0 0 4px rgb(162 89 232 / 30%), 0 2px 10px rgb(35 40 98 / 30%);
+  box-shadow: 0 0 0 4px rgb(217 72 42 / 30%), 0 2px 10px rgb(16 36 74 / 30%);
 }
 .rtgt-marker.reward.claimed {
   background: #149A80;
@@ -93,7 +112,7 @@ body,
   font-weight: 700;
 }
 .rtgt-marker.quest {
-  background: linear-gradient(135deg, #6A67F0, #A259E8);
+  background: #1B6FC2;
   width: 28px;
   height: 28px;
   font-size: 14px;
@@ -107,7 +126,7 @@ body,
 }
 .rtgt-marker.mystery {
   background: #fff;
-  border-color: #5B5BF0;
+  border-color: #D9482A;
   width: 24px;
   height: 24px;
   font-size: 13px;
@@ -125,13 +144,13 @@ body,
 }
 @keyframes rtgt-pulse {
   0% {
-    box-shadow: 0 0 0 0 rgb(91 91 240 / 50%);
+    box-shadow: 0 0 0 0 rgb(217 72 42 / 50%);
   }
   70% {
-    box-shadow: 0 0 0 16px rgb(91 91 240 / 0%);
+    box-shadow: 0 0 0 16px rgb(217 72 42 / 0%);
   }
   100% {
-    box-shadow: 0 0 0 0 rgb(91 91 240 / 0%);
+    box-shadow: 0 0 0 0 rgb(217 72 42 / 0%);
   }
 }
 
@@ -175,34 +194,34 @@ body,
 .leaflet-bar,
 .leaflet-control-layers {
   border: none !important;
-  border-radius: 12px !important;
+  border-radius: 6px !important;
   overflow: hidden;
-  box-shadow: 0 4px 14px -6px rgb(35 40 98 / 35%) !important;
+  box-shadow: 0 4px 14px -6px rgb(16 36 74 / 35%) !important;
 }
 .leaflet-bar a {
-  border-color: rgb(35 40 98 / 8%) !important;
+  border-color: rgb(16 36 74 / 8%) !important;
 }
 .dark .leaflet-control-attribution {
-  background: rgb(10 11 20 / 72%) !important;
+  background: rgb(11 23 48 / 72%) !important;
   color: #9a9db8;
 }
 .dark .leaflet-bar a,
 .dark .leaflet-control-layers,
 .dark .leaflet-control-layers-toggle {
-  background-color: #141627 !important;
-  color: #e7e9ff !important;
+  background-color: #13233F !important;
+  color: #dcebf8 !important;
   border-color: rgb(255 255 255 / 8%) !important;
 }
 .dark .leaflet-control-layers-toggle {
   filter: invert(1) hue-rotate(180deg);
 }
 .dark .leaflet-tooltip {
-  background: #141627;
-  color: #e7e9ff;
+  background: #13233F;
+  color: #dcebf8;
   border-color: rgb(255 255 255 / 12%);
 }
 .dark .leaflet-tooltip-top::before {
-  border-top-color: #141627;
+  border-top-color: #13233F;
 }
 
 /* ---------- animated icons (src/components/AnimIcon.tsx) ---------- */

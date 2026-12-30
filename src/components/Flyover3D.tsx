@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { type LatLon, positionAt, sliceRoute } from '../../shared/geo';
 import { formatKm } from '../lib/format';
 import { useT } from '../lib/i18n';
-import { VIOLET } from '../theme';
+import { CORAL, NAVY } from '../theme';
 
 export type FlyoverRange = 'last' | 'next' | 'all';
 
@@ -134,7 +134,7 @@ export default function Flyover3D({ open, onClose, points, cum, doneM, title, jo
       map.addSource('ahead', { type: 'geojson', data: line(sliceRoute(points, cum, doneM, totalM)) });
       map.addLayer({ id: 'ahead', type: 'line', source: 'ahead', paint: { 'line-color': '#ffffff', 'line-width': 4, 'line-opacity': 0.85, 'line-dasharray': [2, 2] } });
       map.addLayer({ id: 'done-casing', type: 'line', source: 'done', paint: { 'line-color': '#7a2400', 'line-width': 8, 'line-opacity': 0.5 } });
-      map.addLayer({ id: 'done', type: 'line', source: 'done', paint: { 'line-color': VIOLET, 'line-width': 5 } });
+      map.addLayer({ id: 'done', type: 'line', source: 'done', paint: { 'line-color': CORAL, 'line-width': 5 } });
       const el = document.createElement('div');
       el.className = 'rtgt-marker me';
       el.textContent = '🏃';
@@ -207,7 +207,7 @@ export default function Flyover3D({ open, onClose, points, cum, doneM, title, jo
         {/* inline style: maplibre's stylesheet sets .maplibregl-map { position: relative } */}
         <div ref={setContainer} style={{ position: 'absolute', inset: 0 }} />
         <Stack direction="row" sx={{ position: 'absolute', top: 10, left: 10, right: 60, alignItems: 'flex-start', gap: 1, pointerEvents: 'none' }}>
-          <Box sx={{ px: 1.5, py: 0.75, borderRadius: '14px', bgcolor: 'rgb(0 0 0 / 55%)', color: '#fff', backdropFilter: 'blur(6px)', minWidth: 0 }}>
+          <Box sx={{ px: 1.5, py: 0.75, borderRadius: '6px', bgcolor: 'rgb(0 0 0 / 55%)', color: '#fff', backdropFilter: 'blur(6px)', minWidth: 0 }}>
             <Typography variant="overline" sx={{ lineHeight: 1.4, opacity: 0.8, display: 'block' }}>
               {t('3D flyover')}
             </Typography>
@@ -234,7 +234,7 @@ export default function Flyover3D({ open, onClose, points, cum, doneM, title, jo
             right: { xs: 8, sm: 16 },
             bottom: { xs: 8, sm: 16 },
             p: 1.25,
-            borderRadius: '18px',
+            borderRadius: '6px',
             bgcolor: 'rgb(10 18 26 / 72%)',
             backdropFilter: 'blur(8px)',
             color: '#fff',
@@ -250,7 +250,7 @@ export default function Flyover3D({ open, onClose, points, cum, doneM, title, jo
                 }
                 setPlaying((p) => !p);
               }}
-              sx={{ color: '#fff', bgcolor: VIOLET, '&:hover': { bgcolor: VIOLET, filter: 'brightness(1.08)' } }}
+              sx={{ color: NAVY, bgcolor: CORAL, '&:hover': { bgcolor: CORAL, filter: 'brightness(1.08)' } }}
             >
               {playing ? <PauseIcon /> : t01 >= 1 ? <ReplayIcon /> : <PlayArrowIcon />}
             </IconButton>
@@ -274,7 +274,7 @@ export default function Flyover3D({ open, onClose, points, cum, doneM, title, jo
             size="small"
             value={range}
             onChange={(_, v) => v && setRange(v)}
-            sx={{ mt: 0.5, flexWrap: 'wrap', '& .MuiToggleButton-root': { color: 'rgb(255 255 255 / 75%)', borderColor: 'rgb(255 255 255 / 25%)', py: 0.25 }, '& .Mui-selected': { color: '#fff !important', bgcolor: 'rgb(91 91 240 / 55%) !important' } }}
+            sx={{ mt: 0.5, flexWrap: 'wrap', '& .MuiToggleButton-root': { color: 'rgb(255 255 255 / 75%)', borderColor: 'rgb(255 255 255 / 25%)', py: 0.25 }, '& .Mui-selected': { color: '#fff !important', bgcolor: 'rgb(27 111 194 / 55%) !important' } }}
           >
             <ToggleButton value="last" disabled={doneM <= 0}>
               {t('Last 20 km')}

@@ -5,7 +5,7 @@ import { Check as CheckIcon, Close as CloseIcon, ExpandMore, OpenInNew, Replay a
 import { formatDate, formatDuration, formatPace } from '../../lib/format';
 import { t, useLang } from '../../lib/i18n';
 import type { Exercise, SessionPatch, TrainingSession } from '../../lib/training';
-import { ROUNDED } from '../../theme';
+import { DISPLAY } from '../../theme';
 import RouteSection from './RouteSection';
 import WorkoutChart from './WorkoutChart';
 import { KIND_ICON, LOOK, ZONE, blockTitle, kmText, mainIntensity, paceText, restText, sessionMeta, tx } from './look';
@@ -32,7 +32,7 @@ function Sheet({ s, days, ref10kS, onClose, onChange }: { s: TrainingSession; da
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', maxHeight: { sm: '88vh' } }}>
-      <Box sx={{ bgcolor: look.color, color: '#fff', px: 2.5, pt: 1.5, pb: 2.5, position: 'relative' }}>
+      <Box sx={{ bgcolor: look.color, color: look.on, px: 2.5, pt: 1.5, pb: 2.5, position: 'relative' }}>
         <Stack direction="row" sx={{ alignItems: 'center', mb: 1.5 }}>
           <Stack direction="row" sx={{ alignItems: 'center', gap: 1, flexGrow: 1, opacity: 0.9 }}>
             <Icon fontSize="small" />
@@ -41,11 +41,11 @@ function Sheet({ s, days, ref10kS, onClose, onChange }: { s: TrainingSession; da
               {s.custom ? ` · ${t('adjusted')}` : ''}
             </Typography>
           </Stack>
-          <IconButton onClick={onClose} sx={{ color: '#fff' }} aria-label={t('Close')}>
+          <IconButton onClick={onClose} sx={{ color: 'inherit' }} aria-label={t('Close')}>
             <CloseIcon />
           </IconButton>
         </Stack>
-        <Typography component="h2" sx={{ fontFamily: ROUNDED, fontWeight: 800, fontSize: '1.9rem', lineHeight: 1.15 }}>
+        <Typography component="h2" sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '2.32rem', lineHeight: 1.15 }}>
           {tx(s.title)}
         </Typography>
         <Typography sx={{ mt: 0.5, fontWeight: 600, opacity: 0.92 }}>{sessionMeta(s, ref10kS)}</Typography>
@@ -61,7 +61,7 @@ function Sheet({ s, days, ref10kS, onClose, onChange }: { s: TrainingSession; da
 
       <Box sx={{ flexGrow: 1, overflowY: 'auto', px: 2.5, py: 2.5 }}>
         {s.feedback && (
-          <Box sx={{ border: 2, borderColor: 'primary.main', borderRadius: 3, p: 1.5, mb: 2.5 }}>
+          <Box sx={{ border: 2, borderColor: 'primary.main', borderRadius: 1, p: 1.5, mb: 2.5 }}>
             <Typography variant="overline" color="primary" sx={{ fontWeight: 800 }}>
               {t('Feedback from your coach')}
             </Typography>
@@ -77,7 +77,7 @@ function Sheet({ s, days, ref10kS, onClose, onChange }: { s: TrainingSession; da
               <Stat label={t('Time')} value={sessionMeta(s, ref10kS).split(' · ')[1] ?? '–'} />
               {main && <Stat label={t('Target pace')} value={mainPace ? mainPace.replace(/ \/.*/, '') : t(ZONE[main].label)} />}
             </Stack>
-            <Box sx={{ bgcolor: 'action.hover', borderRadius: 3, p: 1.5, mb: 2.5 }}>
+            <Box sx={{ bgcolor: 'action.hover', borderRadius: 1, p: 1.5, mb: 2.5 }}>
               <WorkoutChart blocks={s.blocks} ref10kS={ref10kS} />
             </Box>
             {(s.kind === 'run' || s.kind === 'race') && <RouteSection s={s} onPick={(route) => onChange({ route })} />}
@@ -90,7 +90,7 @@ function Sheet({ s, days, ref10kS, onClose, onChange }: { s: TrainingSession; da
                 const rest = restText(b);
                 return (
                   <Stack key={i} direction="row" sx={{ gap: 1.5, py: 1.25, borderBottom: 1, borderColor: 'divider' }}>
-                    <Box sx={{ width: 6, borderRadius: 3, bgcolor: ZONE[b.work.intensity].color, flexShrink: 0 }} />
+                    <Box sx={{ width: 6, borderRadius: 1, bgcolor: ZONE[b.work.intensity].color, flexShrink: 0 }} />
                     <Box sx={{ flexGrow: 1 }}>
                       <Typography sx={{ fontWeight: 700 }}>{blockTitle(b)}</Typography>
                       <Typography variant="body2" color="text.secondary">
@@ -112,7 +112,7 @@ function Sheet({ s, days, ref10kS, onClose, onChange }: { s: TrainingSession; da
         )}
 
         {s.actual && (
-          <Box sx={{ border: 2, borderColor: 'success.main', borderRadius: 3, p: 1.5, mb: 2 }}>
+          <Box sx={{ border: 2, borderColor: 'success.main', borderRadius: 1, p: 1.5, mb: 2 }}>
             <Typography variant="overline" sx={{ color: 'success.main', fontWeight: 800 }}>
               {t('Your run on Strava')}
             </Typography>
@@ -125,7 +125,7 @@ function Sheet({ s, days, ref10kS, onClose, onChange }: { s: TrainingSession; da
         )}
 
         {s.details.length > 0 && (
-          <Box sx={{ bgcolor: 'action.hover', borderRadius: 3, p: 1.5, mb: 2 }}>
+          <Box sx={{ bgcolor: 'action.hover', borderRadius: 1, p: 1.5, mb: 2 }}>
             <Typography variant="overline" color="text.secondary">
               {t('Coach notes')}
             </Typography>
@@ -204,7 +204,7 @@ function Stat({ label, value }: { label: string; value: string }) {
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: 700 }}>
         {label}
       </Typography>
-      <Typography sx={{ fontFamily: ROUNDED, fontWeight: 800, fontSize: '1.25rem', lineHeight: 1.2 }} noWrap>
+      <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '1.52rem', lineHeight: 1.2 }} noWrap>
         {value}
       </Typography>
     </Box>
@@ -238,7 +238,7 @@ function ExerciseRow({ e, done, kg, onToggle, onKg }: { e: Exercise; done: boole
           </Button>
         )}
         <Collapse in={open} unmountOnExit>
-          <Box sx={{ bgcolor: 'action.hover', borderRadius: 2, p: 1.5, mt: 0.5 }}>
+          <Box sx={{ bgcolor: 'action.hover', borderRadius: 1, p: 1.5, mt: 0.5 }}>
             {steps && (
               <Box component="ol" sx={{ m: 0, pl: 2.5, '& li': { mb: 0.75 } }}>
                 {steps.map((x, i) => (

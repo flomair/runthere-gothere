@@ -28,14 +28,14 @@ import { formatDate, formatKm } from '../lib/format';
 import { milestoneTitle } from '../../shared/milestoneTitle';
 import { getLang, t } from '../lib/i18n';
 import type { BucketView, Draw, Group, Milestone, Prize, PrizeTier } from '../lib/types';
-import { ROUNDED } from '../theme';
+import { DISPLAY } from '../theme';
 import { PhotoPicker } from './RewardsCard';
 import { Emoji, EmojiText, type EmojiName } from './Emoji';
 
 export const TIER_STYLE: Record<PrizeTier, { label: string; emoji: EmojiName; color: string; bg: string }> = {
-  small: { label: 'Small', emoji: 'candy', color: '#149A80', bg: 'linear-gradient(135deg, #1FB597, #149A80)' },
-  medium: { label: 'Medium', emoji: 'ribbon', color: '#5B5BF0', bg: 'linear-gradient(135deg, #3F7CF6, #6A67F0 55%, #A259E8)' },
-  rare: { label: 'Rare', emoji: 'gem', color: '#C98A12', bg: 'linear-gradient(135deg, #F5C451, #E8B03A 45%, #D9772B)' },
+  small: { label: 'Small', emoji: 'candy', color: '#149A80', bg: '#0F7F69' },
+  medium: { label: 'Medium', emoji: 'ribbon', color: '#1B6FC2', bg: '#1B6FC2' },
+  rare: { label: 'Rare', emoji: 'gem', color: '#C98A12', bg: '#8F5E00' },
 };
 
 /** Draw labels are stored in English; show them in the reader's language. */
@@ -165,7 +165,7 @@ function RevealDialog({ open, onClose, groupId, won }: { open: boolean; onClose:
 
   return (
     <Dialog open={open} onClose={phase === 'shake' ? undefined : close} fullWidth maxWidth="xs" slotProps={{ paper: { sx: { overflow: 'hidden' } } }}>
-      <Box sx={{ position: 'relative', height: 260, display: 'grid', placeItems: 'center', background: style ? style.bg : 'linear-gradient(135deg, #3F7CF6, #6A67F0 55%, #A259E8)', color: '#fff', transition: 'background .6s' }}>
+      <Box sx={{ position: 'relative', height: 260, display: 'grid', placeItems: 'center', background: style ? style.bg : '#1B6FC2', color: '#fff', transition: 'background .6s' }}>
         <AnimatePresence mode="wait">
           {phase !== 'open' ? (
             <motion.div
@@ -181,10 +181,10 @@ function RevealDialog({ open, onClose, groupId, won }: { open: boolean; onClose:
           ) : (
             <motion.div key="prize" initial={{ scale: 0.2, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }} style={{ textAlign: 'center', padding: 16 }}>
               <Emoji name={style!.emoji} size={56} color="#fff" />
-              <Typography sx={{ fontFamily: ROUNDED, fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase', fontSize: 13, opacity: 0.95, mt: 1 }}>
+              <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase', fontSize: 13, opacity: 0.95, mt: 1 }}>
                 {t(`${style!.label} surprise`)}
               </Typography>
-              <Typography sx={{ fontFamily: ROUNDED, fontWeight: 800, fontSize: '1.6rem', lineHeight: 1.2, mt: 0.5 }}>{prize!.title}</Typography>
+              <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '1.95rem', lineHeight: 1.2, mt: 0.5 }}>{prize!.title}</Typography>
             </motion.div>
           )}
         </AnimatePresence>
@@ -248,7 +248,7 @@ function RevealDialog({ open, onClose, groupId, won }: { open: boolean; onClose:
 function DeliveredPhoto({ groupId, prizeId }: { groupId: string; prizeId: string }) {
   const q = usePrizePhoto(groupId, prizeId, true);
   if (!q.data) return <Skeleton variant="rounded" height={120} />;
-  return <Box component="img" src={q.data} alt="" loading="lazy" sx={{ width: '100%', height: 120, objectFit: 'cover', borderRadius: '12px', display: 'block' }} />;
+  return <Box component="img" src={q.data} alt="" loading="lazy" sx={{ width: '100%', height: 120, objectFit: 'cover', borderRadius: '6px', display: 'block' }} />;
 }
 
 function RevealedItem({ p, groupId, me }: { p: BucketView['revealed'][number]; groupId: string; me: string }) {
@@ -259,9 +259,9 @@ function RevealedItem({ p, groupId, me }: { p: BucketView['revealed'][number]; g
   const st = TIER_STYLE[p.tier];
   const canDeliver = p.status === 'drawn' && (p.drawnBy === me || p.addedBy === me);
   return (
-    <Box sx={{ p: 1.25, borderRadius: '14px', border: 1, borderColor: 'divider' }}>
+    <Box sx={{ p: 1.25, borderRadius: '6px', border: 1, borderColor: 'divider' }}>
       <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
-        <Box sx={{ width: 40, height: 40, borderRadius: '12px', background: st.bg, display: 'grid', placeItems: 'center', flexShrink: 0 }}><Emoji name={st.emoji} size={22} color="#fff" /></Box>
+        <Box sx={{ width: 40, height: 40, borderRadius: '6px', background: st.bg, display: 'grid', placeItems: 'center', flexShrink: 0 }}><Emoji name={st.emoji} size={22} color="#fff" /></Box>
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
           <Typography sx={{ fontWeight: 700 }} noWrap>
             {p.title}
@@ -364,10 +364,10 @@ export default function BucketCard({ group }: { group: Group }) {
                 </Typography>
                 <Stack spacing={1}>
                   {b.toReveal.map((p) => (
-                    <Stack key={p.id} direction="row" spacing={1.25} sx={{ alignItems: 'center', p: 1, pl: 1.5, borderRadius: '14px', background: TIER_STYLE[p.tier].bg, color: '#fff' }}>
+                    <Stack key={p.id} direction="row" spacing={1.25} sx={{ alignItems: 'center', p: 1, pl: 1.5, borderRadius: '6px', background: TIER_STYLE[p.tier].bg, color: '#fff' }}>
                       <Emoji name="gift" size={22} color="#fff" idle />
                       <Typography sx={{ fontWeight: 800, flexGrow: 1 }}>{t('You won a {tier} surprise!', { tier: t(TIER_STYLE[p.tier].label).toLowerCase() })}</Typography>
-                      <Button size="small" variant="contained" sx={{ bgcolor: '#fff', color: '#232862', backgroundImage: 'none', '&:hover': { bgcolor: '#fff' } }} onClick={() => setOpening(p)}>
+                      <Button size="small" variant="contained" sx={{ bgcolor: '#fff', color: '#10244A', backgroundImage: 'none', '&:hover': { bgcolor: '#fff' } }} onClick={() => setOpening(p)}>
                         {t('Reveal')}
                       </Button>
                     </Stack>
@@ -388,7 +388,7 @@ export default function BucketCard({ group }: { group: Group }) {
                   {unused.map((d) => {
                     const odds = tierOdds(d.boost, b.counts);
                     return (
-                      <Stack key={d.id} direction="row" spacing={1.25} sx={{ alignItems: 'center', p: 1, pl: 1.5, borderRadius: '14px', bgcolor: 'action.hover' }}>
+                      <Stack key={d.id} direction="row" spacing={1.25} sx={{ alignItems: 'center', p: 1, pl: 1.5, borderRadius: '6px', bgcolor: 'action.hover' }}>
                         <Emoji name={SOURCE_EMOJI[d.source]} size={20} badge />
                         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
                           <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap>

@@ -2,7 +2,7 @@ import type { LatLon } from '../../shared/geo';
 import { cumulativeDistances, simplifyToMax, splitRoute } from '../../shared/geo';
 import { formatKm } from './format';
 import { t } from './i18n';
-import { ORCHID, SKY } from '../theme';
+import { CORAL, NAVY } from '../theme';
 
 export interface CardInput {
   name: string;
@@ -30,19 +30,9 @@ export async function renderShareCard(c: CardInput): Promise<Blob> {
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
-  await document.fonts?.ready;
+  await Promise.all(['700 84px "Barlow Condensed"', '600 34px Barlow'].map((f) => document.fonts?.load(f)));
 
-  // the widget gradient: sky blue → violet → orchid, with a soft sheen
-  const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, SKY);
-  bg.addColorStop(0.52, '#6A67F0');
-  bg.addColorStop(1, ORCHID);
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-  const sheen = ctx.createRadialGradient(0, 0, 0, 0, 0, W * 0.9);
-  sheen.addColorStop(0, 'rgba(255,255,255,0.22)');
-  sheen.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = sheen;
+  ctx.fillStyle = NAVY;
   ctx.fillRect(0, 0, W, H);
 
   // route
@@ -73,7 +63,7 @@ export async function renderShareCard(c: CardInput): Promise<Blob> {
     ctx.setLineDash([]);
   };
   stroke(ahead, 'rgba(255,255,255,0.4)', 8, [2, 20]);
-  stroke(done, '#ffffff', 12);
+  stroke(done, CORAL, 14);
   const me = P(done[done.length - 1]);
   ctx.beginPath();
   ctx.arc(me[0], me[1], 26, 0, Math.PI * 2);
@@ -81,23 +71,23 @@ export async function renderShareCard(c: CardInput): Promise<Blob> {
   ctx.fill();
   ctx.beginPath();
   ctx.arc(me[0], me[1], 16, 0, Math.PI * 2);
-  ctx.fillStyle = '#5B5BF0';
+  ctx.fillStyle = CORAL;
   ctx.fill();
 
   // text
   ctx.fillStyle = '#fff';
   ctx.textBaseline = 'alphabetic';
-  ctx.font = '600 34px Inter, sans-serif';
+  ctx.font = '600 34px Barlow, sans-serif';
   ctx.globalAlpha = 0.65;
   ctx.fillText(t('I’M RUNNING'), 90, 150);
   ctx.globalAlpha = 1;
-  ctx.font = '800 84px ui-rounded, "SF Pro Rounded", Nunito, sans-serif';
+  ctx.font = '700 100px "Barlow Condensed", sans-serif';
   const title = c.name.length > 22 ? `${c.name.slice(0, 21)}…` : c.name;
   ctx.fillText(title, 90, 250);
 
-  ctx.font = '900 150px ui-rounded, "SF Pro Rounded", Nunito, sans-serif';
+  ctx.font = '700 180px "Barlow Condensed", sans-serif';
   ctx.fillText(formatKm(c.doneM, 0), 90, 1085);
-  ctx.font = '600 44px Inter, sans-serif';
+  ctx.font = '600 44px Barlow, sans-serif';
   ctx.globalAlpha = 0.9;
   ctx.fillText(t('{pct}% of {from} → {to}', { pct: Math.round((c.doneM / c.totalM) * 100), from: c.from, to: c.to }), 94, 1150);
   if (c.place) ctx.fillText(`📍 ${t('Now near {place}', { place: c.place })}`.slice(0, 48), 94, 1212);
@@ -113,7 +103,7 @@ export async function renderShareCard(c: CardInput): Promise<Blob> {
   } catch {
     /* logo is decorative */
   }
-  ctx.font = '600 32px Inter, sans-serif';
+  ctx.font = '600 32px Barlow, sans-serif';
   ctx.fillText('Run There · Go There', 90, H - 110);
 
   return new Promise((resolve) => canvas.toBlob((b) => resolve(b!), 'image/png'));

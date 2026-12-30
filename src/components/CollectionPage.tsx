@@ -10,7 +10,7 @@ import { getLang, t } from '../lib/i18n';
 import { navigate } from '../lib/nav';
 import { useRewards } from '../lib/rewards';
 import { useJourneys } from '../lib/storage';
-import { ROUNDED } from '../theme';
+import { DISPLAY } from '../theme';
 import PhotoImg from './PhotoImg';
 import Stamp from './Stamp';
 import { Reveal } from './motion';
@@ -46,7 +46,7 @@ export default function CollectionPage() {
         <IconButton onClick={() => navigate('/goals')} aria-label="back">
           <ArrowBackIcon />
         </IconButton>
-        <Typography variant="h5" component="h1" sx={{ flexGrow: 1, fontFamily: ROUNDED, fontWeight: 800 }}>
+        <Typography variant="h5" component="h1" sx={{ flexGrow: 1, fontFamily: DISPLAY, fontWeight: 800 }}>
           {t('My collection')}
         </Typography>
       </Stack>
@@ -108,8 +108,8 @@ export default function CollectionPage() {
                       display: 'grid',
                       placeItems: 'center',
                       fontSize: 38,
-                      background: 'linear-gradient(135deg, #3F7CF6, #6A67F0 50%, #A259E8)',
-                      boxShadow: '0 0 0 4px rgb(162 89 232 / 22%), 0 6px 16px rgb(35 40 98 / 25%)',
+                      background: '#1B6FC2',
+                      boxShadow: '0 0 0 4px rgb(255 122 92 / 22%), 0 6px 16px rgb(16 36 74 / 25%)',
                     }}
                   >
                     <Box component="span" sx={{ color: '#fff', lineHeight: 0 }}><EmojiText text={q.badge!.emoji} size={40} /></Box>
@@ -147,7 +147,7 @@ export default function CollectionPage() {
                     {r.claimPhoto || r.photo ? (
                       <PhotoImg path={(r.claimPhoto || r.photo)!} alt={r.title} height={150} />
                     ) : (
-                      <Box sx={{ height: 150, display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg, #3F7CF6, #6A67F0 50%, #A259E8)' }}><Emoji name="gift" size={52} color="#fff" idle /></Box>
+                      <Box sx={{ height: 150, display: 'grid', placeItems: 'center', background: '#1B6FC2' }}><Emoji name="gift" size={52} color="#fff" idle /></Box>
                     )}
                     <Box sx={{ p: 1.5 }}>
                       <Typography sx={{ fontWeight: 700 }} noWrap>

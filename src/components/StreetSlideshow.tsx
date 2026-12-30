@@ -126,7 +126,7 @@ export default function StreetSlideshow({ open, onClose, points, cum, doneM, jou
 
         {/* top bar */}
         <Stack direction="row" sx={{ position: 'absolute', top: 10, left: 10, right: 10, gap: 1, alignItems: 'flex-start' }}>
-          <Box sx={{ ...glass, px: 1.5, py: 0.75, borderRadius: '14px', minWidth: 0, flexGrow: 1, maxWidth: 520 }}>
+          <Box sx={{ ...glass, px: 1.5, py: 0.75, borderRadius: '6px', minWidth: 0, flexGrow: 1, maxWidth: 520 }}>
             <Typography variant="overline" sx={{ lineHeight: 1.4, opacity: 0.8, display: 'block' }}>
               {t('Along the route')} · {title}
             </Typography>
@@ -164,23 +164,23 @@ export default function StreetSlideshow({ open, onClose, points, cum, doneM, jou
         )}
 
         {/* bottom bar: progress segments, play, range */}
-        <Box sx={{ ...glass, position: 'absolute', left: { xs: 8, sm: 16 }, right: { xs: 8, sm: 16 }, bottom: { xs: 8, sm: 16 }, p: 1.25, borderRadius: '18px' }}>
+        <Box sx={{ ...glass, position: 'absolute', left: { xs: 8, sm: 16 }, right: { xs: 8, sm: 16 }, bottom: { xs: 8, sm: 16 }, p: 1.25, borderRadius: '6px' }}>
           <Stack direction="row" sx={{ gap: 0.5, mb: 1 }}>
             {frames.map((f, i) => (
-              <Box key={f.photo.id} onClick={() => setIdx(i)} sx={{ flex: 1, height: 4, borderRadius: 2, bgcolor: 'rgb(255 255 255 / 30%)', overflow: 'hidden', cursor: 'pointer' }}>
+              <Box key={f.photo.id} onClick={() => setIdx(i)} sx={{ flex: 1, height: 4, borderRadius: 1, bgcolor: 'rgb(255 255 255 / 30%)', overflow: 'hidden', cursor: 'pointer' }}>
                 <Box
                   key={i === idx ? `on-${idx}-${playing}` : 'off'}
                   component={motion.div}
                   initial={{ width: i < idx ? '100%' : '0%' }}
                   animate={{ width: i < idx ? '100%' : i === idx ? (playing ? '100%' : '50%') : '0%' }}
                   transition={{ duration: i === idx && playing ? SLIDE_MS / 1000 : 0.2, ease: 'linear' }}
-                  sx={{ height: '100%', bgcolor: '#5B5BF0' }}
+                  sx={{ height: '100%', bgcolor: '#1B6FC2' }}
                 />
               </Box>
             ))}
           </Stack>
           <Stack direction="row" sx={{ alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-            <IconButton aria-label={playing ? t('Pause') : t('Play')} onClick={() => (idx >= frames.length - 1 ? (setIdx(0), setPlaying(true)) : setPlaying((p) => !p))} disabled={frames.length < 2} sx={{ color: '#fff', bgcolor: '#5B5BF0', '&:hover': { bgcolor: '#5B5BF0', filter: 'brightness(1.08)' } }}>
+            <IconButton aria-label={playing ? t('Pause') : t('Play')} onClick={() => (idx >= frames.length - 1 ? (setIdx(0), setPlaying(true)) : setPlaying((p) => !p))} disabled={frames.length < 2} sx={{ color: '#fff', bgcolor: '#1B6FC2', '&:hover': { bgcolor: '#1B6FC2', filter: 'brightness(1.08)' } }}>
               {playing ? <PauseIcon /> : <PlayArrowIcon />}
             </IconButton>
             <ToggleButtonGroup
@@ -188,7 +188,7 @@ export default function StreetSlideshow({ open, onClose, points, cum, doneM, jou
               size="small"
               value={range}
               onChange={(_, v) => v && setRange(v)}
-              sx={{ '& .MuiToggleButton-root': { color: 'rgb(255 255 255 / 75%)', borderColor: 'rgb(255 255 255 / 25%)', py: 0.25 }, '& .Mui-selected': { color: '#fff !important', bgcolor: 'rgb(91 91 240 / 55%) !important' } }}
+              sx={{ '& .MuiToggleButton-root': { color: 'rgb(255 255 255 / 75%)', borderColor: 'rgb(255 255 255 / 25%)', py: 0.25 }, '& .Mui-selected': { color: '#fff !important', bgcolor: 'rgb(27 111 194 / 55%) !important' } }}
             >
               <ToggleButton value="last" disabled={doneM <= 0}>
                 {t('Last 10 km')}
