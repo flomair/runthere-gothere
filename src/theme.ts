@@ -148,6 +148,8 @@ export const theme = createTheme({
     MuiLinearProgress: { styleOverrides: { root: { borderRadius: 99, height: 6 }, bar: { borderRadius: 99 } } },
     MuiDialog: { styleOverrides: { paper: { borderRadius: 24 } } },
     MuiAppBar: { defaultProps: { elevation: 0 } },
+    // above the bottom navigation (BottomNav.tsx)
+    MuiSnackbar: { styleOverrides: { root: { bottom: 'calc(92px + env(safe-area-inset-bottom)) !important' } } },
     MuiAlert: {
       styleOverrides: {
         root: { borderRadius: 14, alignItems: 'center' },

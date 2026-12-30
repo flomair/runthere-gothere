@@ -2,6 +2,7 @@ import { Alert, Box, CircularProgress, Container, Snackbar } from '@mui/material
 import { Suspense, lazy, useEffect, useState } from 'react';
 import AdminPage from './components/AdminPage';
 import AppHeader from './components/AppHeader';
+import BottomNav, { BOTTOM_NAV_SPACE, type TopTab } from './components/BottomNav';
 import AuthGate from './components/AuthGate';
 import { PageTransition } from './components/motion';
 import JourneyList from './components/JourneyList';
@@ -63,9 +64,10 @@ function Main() {
   const { journeys, status, error } = useJourneyState();
   const journey = journeyId ? journeys.find((j) => j.id === journeyId) : undefined;
   const [flash, clearFlash] = useStravaFlash();
+  const tab: TopTab | null = admin ? null : training ? 'training' : nutrition ? 'nutrition' : quests || collection ? 'gifts' : 'journeys';
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', pb: 8 }}>
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', pb: BOTTOM_NAV_SPACE, '@media print': { pb: 0 } }}>
       <AppHeader />
       <Container maxWidth="lg" sx={{ pt: { xs: 1.5, sm: 3 }, px: { xs: 1.5, sm: 3 } }}>
         {error && (
@@ -117,6 +119,7 @@ function Main() {
           )}
         </PageTransition>
       </Container>
+      {!connect && <BottomNav value={tab} />}
       <Snackbar open={!!flash} autoHideDuration={6000} onClose={clearFlash}>
         {flash ? (
           <Alert severity={flash.severity} onClose={clearFlash} variant="filled">

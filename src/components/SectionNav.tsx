@@ -4,7 +4,7 @@ import { EmojiEventsOutlined as EmojiEventsIcon } from '../icons';
 import { FormatListBulleted as ListIcon } from '../icons';
 import { MapOutlined as MapIcon } from '../icons';
 import { TravelExplore as TravelExploreIcon } from '../icons';
-import { Badge, BottomNavigation, BottomNavigationAction, Box, Paper, Tab, Tabs } from '@mui/material';
+import { Badge, Box, Tab, Tabs } from '@mui/material';
 import { t } from '../lib/i18n';
 
 export type Section = 'overview' | 'explore' | 'gifts' | 'goals' | 'log';
@@ -17,7 +17,7 @@ const ITEMS: { value: Section; label: string; icon: React.ReactElement }[] = [
   { value: 'log', label: 'Log', icon: <ListIcon /> },
 ];
 
-/** Sticky tabs on desktop, a bottom tab bar on phones. */
+/** Sections of a journey: sticky tabs under the header (the foot of the page belongs to the app's main navigation). */
 export default function SectionNav({ value, onChange, onDiary, unseen, gifts = 0 }: { value: Section; onChange: (s: Section) => void; onDiary: () => void; unseen: number; gifts?: number }) {
   const icon = (it: (typeof ITEMS)[number]) =>
     it.value === 'gifts' ? (
@@ -28,12 +28,10 @@ export default function SectionNav({ value, onChange, onDiary, unseen, gifts = 0
       it.icon
     );
   return (
-    <>
       <Box
         sx={{
-          display: { xs: 'none', sm: 'block' },
           position: 'sticky',
-          top: 64,
+          top: { xs: 'calc(56px + env(safe-area-inset-top))', sm: 'calc(64px + env(safe-area-inset-top))' },
           zIndex: 1100,
           mx: -1,
           px: 1,
@@ -42,7 +40,7 @@ export default function SectionNav({ value, onChange, onDiary, unseen, gifts = 0
           bgcolor: 'color-mix(in srgb, var(--mui-palette-background-default) 80%, transparent)',
         }}
       >
-        <Tabs value={value} onChange={(_, v) => onChange(v)} variant="scrollable" allowScrollButtonsMobile>
+        <Tabs value={value} onChange={(_, v) => onChange(v)} variant="scrollable">
           {ITEMS.map((it) => (
             <Tab key={it.value} value={it.value} label={t(it.label)} icon={icon(it)} iconPosition="start" />
           ))}
@@ -59,44 +57,5 @@ export default function SectionNav({ value, onChange, onDiary, unseen, gifts = 0
           />
         </Tabs>
       </Box>
-      <Paper
-        elevation={0}
-        sx={{
-          display: { xs: 'block', sm: 'none' },
-          position: 'fixed',
-          left: 12,
-          right: 12,
-          bottom: 'calc(10px + env(safe-area-inset-bottom))',
-          zIndex: 1200,
-          borderRadius: 999,
-          overflow: 'hidden',
-          border: 1,
-          borderColor: 'divider',
-          backdropFilter: 'saturate(180%) blur(16px)',
-          bgcolor: 'color-mix(in srgb, var(--mui-palette-background-paper) 82%, transparent)',
-          boxShadow: '0 12px 32px -12px rgba(0,0,0,0.35)',
-        }}
-      >
-        <BottomNavigation
-          showLabels
-          value={value}
-          onChange={(_, v) => (v === 'diary' ? onDiary() : onChange(v))}
-          sx={{ bgcolor: 'transparent', height: 62, '& .MuiBottomNavigationAction-root': { minWidth: 0, px: 0.25 }, '& .MuiBottomNavigationAction-label, & .MuiBottomNavigationAction-label.Mui-selected': { fontSize: '0.72rem', whiteSpace: 'nowrap' }, '& .Mui-selected': { fontWeight: 700 } }}
-        >
-          {ITEMS.map((it) => (
-            <BottomNavigationAction key={it.value} value={it.value} label={t(it.label)} icon={icon(it)} />
-          ))}
-          <BottomNavigationAction
-            value="diary"
-            label={t('Diary')}
-            icon={
-              <Badge color="secondary" badgeContent={unseen} invisible={!unseen}>
-                <AutoStoriesIcon />
-              </Badge>
-            }
-          />
-        </BottomNavigation>
-      </Paper>
-    </>
   );
 }

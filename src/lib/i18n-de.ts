@@ -1139,4 +1139,6 @@ export const DE: Record<string, string> = {
   "No complete nutrition values for this barcode. Take a photo of the label instead.": "Zu diesem Barcode gibt es keine vollständigen Nährwerte. Fotografiere stattdessen die Nährwerttabelle.",
   "The label could not be read. Try again closer and with more light.": "Die Tabelle war nicht lesbar. Versuch es näher dran und mit mehr Licht.",
   "Reading photos needs your own Anthropic API key (narrator settings). You can also send the photo to Claude in the chat, or type the values in.": "Zum Lesen von Fotos brauchst du deinen eigenen Anthropic-API-Schlüssel (Erzähler-Einstellungen). Du kannst das Foto auch Claude im Chat schicken oder die Werte eintippen.",
+  "Journeys": "Reisen",
+  "Main navigation": "Hauptnavigation",
 };
