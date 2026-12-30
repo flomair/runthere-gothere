@@ -239,6 +239,14 @@ async function callTool(user: User, name: string, a: Args): Promise<unknown> {
       return { weeks: await loadWeeks(user.uid, plan, a.from, a.to) };
     }
     case 'save_plan': {
+      // clients that still know the older form of this tool send the object as text
+      if (typeof a.checkpoint === 'string') {
+        try {
+          a = { ...a, checkpoint: JSON.parse(a.checkpoint) as unknown };
+        } catch {
+          throw new HttpError(400, 'checkpoint must be an object');
+        }
+      }
       const r = await savePlan(user.uid, a);
       return { plan: r.plan, weeks: r.season.length, upcoming: r.upcoming };
     }
