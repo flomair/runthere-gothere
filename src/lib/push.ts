@@ -88,7 +88,7 @@ export function usePush() {
         setBusy(false);
       }
     },
-    test: () => api<{ sent: number }>('/api/push/test', { method: 'POST' }),
+    test: () => api<{ devices: number; sent: number; errors: string[] }>('/api/push/test', { method: 'POST' }),
   };
 }
 
@@ -103,12 +103,13 @@ export function useMorningPush(wanted: boolean) {
     busy: push.busy,
     error: push.error ?? error,
     on,
+    test: push.test,
     toggle: async () => {
       setError(null);
       try {
-        await api('/api/push', { method: 'PATCH', json: { morning: !on } });
-        // other notifications stay as they are when only this one goes off
+        // permission first: Safari only asks right after the tap. Other notifications stay as they are when only this one goes off
         if (!on && push.status !== 'on') await push.toggle();
+        await api('/api/push', { method: 'PATCH', json: { morning: !on } });
         await qc.invalidateQueries({ queryKey: ['me'] });
       } catch (e) {
         setError(e instanceof Error ? e.message : String(e));

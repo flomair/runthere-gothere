@@ -181,17 +181,47 @@ const Num = ({ value, label }: { value: string; label: string }) => (
 function MorningSwitch() {
   const { data: me } = useMe();
   const m = useMorningPush(me?.morningPush !== false);
+  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const [testing, setTesting] = useState(false);
+  const test = async () => {
+    setTesting(true);
+    setResult(null);
+    try {
+      const r = await m.test();
+      setResult(
+        r.sent
+          ? { ok: true, text: t('Sent. If nothing shows up, check the notification settings and focus mode of your phone.') }
+          : { ok: false, text: r.errors.length ? t('Not delivered: {error}', { error: r.errors.join(', ') }) : t('No device is signed up. Turn notifications off and on again in the account menu.') },
+      );
+    } catch (e) {
+      setResult({ ok: false, text: e instanceof Error ? e.message : String(e) });
+    } finally {
+      setTesting(false);
+    }
+  };
   if (m.status === 'unsupported') return null;
   const hint = m.error ?? (m.status === 'needs-install' ? t('Install the app first (Share → Add to Home Screen)') : m.status === 'denied' ? t('Blocked in the browser settings') : t('Sessions and dinner of the day'));
   return (
-    <Stack component="label" direction="row" sx={{ alignItems: 'center', gap: 1, borderTop: 1, borderColor: 'divider', pt: 1.5 }}>
-      <Box sx={{ flexGrow: 1 }}>
-        <Typography sx={{ fontWeight: 700 }}>{t('Notification in the morning')}</Typography>
-        <Typography variant="body2" color={m.error ? 'error' : 'text.secondary'}>
-          {hint}
-        </Typography>
-      </Box>
-      <Switch checked={m.on} disabled={m.busy || m.status === 'needs-install' || m.status === 'denied'} onChange={() => void m.toggle()} />
-    </Stack>
+    <Box sx={{ borderTop: 1, borderColor: 'divider', pt: 1.5 }}>
+      <Stack component="label" direction="row" sx={{ alignItems: 'center', gap: 1 }}>
+        <Box sx={{ flexGrow: 1 }}>
+          <Typography sx={{ fontWeight: 700 }}>{t('Notification in the morning')}</Typography>
+          <Typography variant="body2" color={m.error ? 'error' : 'text.secondary'}>
+            {hint}
+          </Typography>
+        </Box>
+        <Switch checked={m.on} disabled={m.busy || m.status === 'needs-install' || m.status === 'denied'} onChange={() => void m.toggle()} />
+      </Stack>
+      {m.status === 'on' && (
+        <Button size="small" loading={testing} onClick={() => void test()} sx={{ ml: -1.5, mt: 0.5 }}>
+          {t('Send a test notification')}
+        </Button>
+      )}
+      {result && (
+        <Alert severity={result.ok ? 'success' : 'error'} sx={{ mt: 1 }}>
+          {result.text}
+        </Alert>
+      )}
+    </Box>
   );
 }
