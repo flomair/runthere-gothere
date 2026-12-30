@@ -8,7 +8,6 @@ import { Sync as SyncIcon } from '../icons';
 import {
   AppBar,
   Avatar,
-  Badge,
   Box,
   Divider,
   IconButton,
@@ -38,11 +37,6 @@ import { getLang, setLang, t } from '../lib/i18n';
 import StravaButton from './StravaButton';
 import { InstallMobile as InstallMobileIcon } from '../icons';
 import { CollectionsBookmarkOutlined as CollectionsIcon } from '../icons';
-import { SportsKabaddiOutlined as QuestIcon } from '../icons';
-import { CardGiftcardOutlined as GiftIcon } from '../icons';
-import { FitnessCenter as TrainingIcon } from '../icons';
-import { Restaurant as NutritionIcon } from '../icons';
-import { usePlayCount } from './PlayStrip';
 
 export default function AppHeader() {
   const { data: me } = useMe();
@@ -54,7 +48,6 @@ export default function AppHeader() {
   const close = () => setAnchor(null);
   const installAction = useInstallAction();
   const push = usePush();
-  const playCount = usePlayCount();
 
   return (
     <AppBar
@@ -105,20 +98,6 @@ export default function AppHeader() {
             {effective === 'dark' ? <LightModeIcon /> : <DarkModeIcon />}
           </IconButton>
         </Tooltip>
-
-        {me && (
-          <Tooltip title={t('Challenges & gifts')}>
-            <IconButton
-              onClick={() => navigate('/play')}
-              aria-label="challenges and gifts"
-              sx={{ width: 40, height: 40, color: '#fff', backgroundImage: 'linear-gradient(135deg, #7B5CF0, #A259E8 55%, #D65DB1)', boxShadow: '0 6px 16px -8px rgba(162, 89, 232, 0.9)', '&:hover': { filter: 'brightness(1.08)' } }}
-            >
-              <Badge color="error" badgeContent={playCount} invisible={!playCount} overlap="circular" sx={{ '& .MuiBadge-badge': { border: '2px solid var(--mui-palette-background-default)' } }}>
-                <GiftIcon />
-              </Badge>
-            </IconButton>
-          </Tooltip>
-        )}
 
         {me && !me.strava && me.features.strava && (
           <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
@@ -230,39 +209,6 @@ export default function AppHeader() {
                   <Switch edge="end" size="small" checked={push.status === 'on'} tabIndex={-1} sx={{ ml: 1 }} />
                 </MenuItem>
               )}
-              <MenuItem
-                onClick={() => {
-                  close();
-                  navigate('/training');
-                }}
-              >
-                <ListItemIcon>
-                  <TrainingIcon fontSize="small" />
-                </ListItemIcon>
-                <ListItemText primary={t('Training')} secondary={t('Your plan, today and this week')} />
-              </MenuItem>
-              <MenuItem
-                onClick={() => {
-                  close();
-                  navigate('/nutrition');
-                }}
-              >
-                <ListItemIcon>
-                  <NutritionIcon fontSize="small" />
-                </ListItemIcon>
-                <ListItemText primary={t('Nutrition')} secondary={t('Meals, recipes, shopping list')} />
-              </MenuItem>
-              <MenuItem
-                onClick={() => {
-                  close();
-                  navigate('/play');
-                }}
-              >
-                <ListItemIcon>
-                  <QuestIcon fontSize="small" />
-                </ListItemIcon>
-                <ListItemText primary={t('Challenges & gifts')} secondary={t('Challenge friends, answer challenges')} />
-              </MenuItem>
               <MenuItem
                 onClick={() => {
                   close();

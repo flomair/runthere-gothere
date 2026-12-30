@@ -1,9 +1,8 @@
 import { Alert, Box, Button, ButtonBase, Card, CardContent, Checkbox, Chip, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, Snackbar, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
-import { Add as AddIcon, ArrowBack as ArrowBackIcon, Check as CheckIcon, ChevronLeft, ChevronRight, Restaurant as NutritionIcon, SettingsOutlined as SettingsIcon } from '../icons';
+import { Add as AddIcon, Check as CheckIcon, ChevronLeft, ChevronRight, Restaurant as NutritionIcon, SettingsOutlined as SettingsIcon } from '../icons';
 import { formatDate, todayIso } from '../lib/format';
 import { t } from '../lib/i18n';
-import { navigate } from '../lib/nav';
 import { CATEGORIES, type Food, type FoodMap, type Macros, type Meal, type MealDraft, type NutritionResponse, type NutritionSettings, type Recipe, SLOTS, ZERO, mealMacros, perPortion, shoppingList, useNutrition, useNutritionActions } from '../lib/nutrition';
 import { addDays, mondayOf } from '../lib/training';
 import { ROUNDED } from '../theme';
@@ -26,9 +25,6 @@ export default function NutritionPage() {
   return (
     <Stack spacing={2}>
       <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
-        <IconButton onClick={() => navigate('/')} aria-label={t('Back')}>
-          <ArrowBackIcon />
-        </IconButton>
         <Typography variant="h5" component="h1" sx={{ flexGrow: 1, fontFamily: ROUNDED, fontWeight: 800 }}>
           {t('Nutrition')}
         </Typography>

@@ -453,7 +453,7 @@ export default function JourneyView({ journey }: { journey: Journey }) {
   );
 
   return (
-    <Stack spacing={2.5} sx={{ pb: { xs: 10, sm: 0 } }}>
+    <Stack spacing={2.5}>
       <JourneyHero
         journey={journey}
         progress={progress}
