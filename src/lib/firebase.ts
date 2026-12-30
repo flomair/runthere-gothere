@@ -25,8 +25,8 @@ const config = {
 // the sender id (needed for push) is the project number inside the app id: "1:<number>:web:…"
 config.messagingSenderId = (import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID as string | undefined) || config.appId.split(':')[1] || '';
 
-/** Web Push certificate (Firebase console → Project settings → Cloud Messaging); push is off without it. */
-export const vapidKey = (import.meta.env.VITE_FIREBASE_VAPID_KEY as string | undefined)?.trim() || '';
+/** Web Push certificate (Firebase console → Project settings → Cloud Messaging); the public half, so it may ship to browsers. */
+export const vapidKey = (import.meta.env.VITE_FIREBASE_VAPID_KEY as string | undefined)?.trim() || 'BB-lDrfvXJyRRISs5UUQhqjxdoEqvomIDH1tK9Ku6a1uzoEotWmHKWrzjGSql31JsdvFyGQsEmWIC1JV4dIRdtM';
 
 export const firebaseConfigured = Boolean(config.apiKey && config.authDomain && config.projectId);
 
