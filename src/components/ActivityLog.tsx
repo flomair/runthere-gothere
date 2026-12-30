@@ -191,7 +191,7 @@ export default function ActivityLog({ journey, progress, selectedKey, onSelect }
                       alignItems: 'center',
                       gap: 1.25,
                       p: 1.25,
-                      borderRadius: '16px',
+                      borderRadius: '6px',
                       border: 1,
                       borderColor: selected ? 'primary.main' : 'divider',
                       bgcolor: selected ? 'action.selected' : 'transparent',
@@ -204,7 +204,7 @@ export default function ActivityLog({ journey, progress, selectedKey, onSelect }
                       sx={{
                         width: 44,
                         height: 44,
-                        borderRadius: '12px',
+                        borderRadius: '6px',
                         flexShrink: 0,
                         display: 'grid',
                         placeItems: 'center',

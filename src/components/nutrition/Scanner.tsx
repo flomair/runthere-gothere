@@ -42,7 +42,7 @@ export default function Scanner({ onCode, busy }: { onCode: (code: string) => vo
   const code = parseBarcode(typed);
   return (
     <Stack spacing={1.5}>
-      <Box component="video" ref={video} muted playsInline sx={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 3, bgcolor: '#000' }} />
+      <Box component="video" ref={video} muted playsInline sx={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 1, bgcolor: '#000' }} />
       <Typography variant="body2" color="text.secondary">
         {t('Hold the barcode in front of the camera.')}
       </Typography>

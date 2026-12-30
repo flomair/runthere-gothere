@@ -22,6 +22,8 @@
     "@anthropic-ai/sdk": "^0.128.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
+    "@fontsource/barlow": "^6.0.2",
+    "@fontsource/barlow-condensed": "^6.0.2",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@garmin/fitsdk": "^21.217.0",
     "@mui/icons-material": "^9.4.0",

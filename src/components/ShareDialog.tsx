@@ -52,9 +52,9 @@ export default function ShareDialog({ open, onClose, journey, doneM, place }: { 
       <DialogTitle>{t('Share your journey')}</DialogTitle>
       <DialogContent>
         <Stack spacing={2.5}>
-          <Box sx={{ display: 'grid', placeItems: 'center', bgcolor: 'action.hover', borderRadius: '16px', p: 2, minHeight: 280 }}>
+          <Box sx={{ display: 'grid', placeItems: 'center', bgcolor: 'action.hover', borderRadius: '6px', p: 2, minHeight: 280 }}>
             {card ? (
-              <Box component="img" src={card.url} alt="Share card" sx={{ width: '100%', maxWidth: 320, borderRadius: '14px', boxShadow: 6 }} />
+              <Box component="img" src={card.url} alt="Share card" sx={{ width: '100%', maxWidth: 320, borderRadius: '6px', boxShadow: 6 }} />
             ) : cardError ? (
               <Alert severity="error">{cardError}</Alert>
             ) : (

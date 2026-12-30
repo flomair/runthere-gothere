@@ -1,16 +1,17 @@
-import { Alert, Box, Button, ButtonBase, Card, CardContent, Checkbox, Chip, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, Snackbar, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, ButtonBase, Card, CardContent, Checkbox, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, Snackbar, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { Add as AddIcon, Check as CheckIcon, ChevronLeft, ChevronRight, Restaurant as NutritionIcon, SettingsOutlined as SettingsIcon } from '../icons';
 import { formatDate, todayIso } from '../lib/format';
 import { t } from '../lib/i18n';
 import { CATEGORIES, type Food, type FoodMap, type Macros, type Meal, type MealDraft, type NutritionResponse, type NutritionSettings, type Recipe, SLOTS, ZERO, mealMacros, perPortion, shoppingList, useNutrition, useNutritionActions } from '../lib/nutrition';
 import { addDays, mondayOf } from '../lib/training';
-import { ROUNDED } from '../theme';
+import { C, CORAL, DISPLAY, NAVY, SUN } from '../theme';
+import { PageBand } from './Bib';
 import FoodDialog from './nutrition/FoodDialog';
 import MealDialog from './nutrition/MealDialog';
 import RecipeDialog from './nutrition/RecipeDialog';
 import SettingsForm from './nutrition/SettingsForm';
-import { CATEGORY, DAY_KIND, SLOT, TargetBar, amountText, macroLine, n0 } from './nutrition/look';
+import { CATEGORY, DAY_KIND, SLOT, amountText, macroLine, n0 } from './nutrition/look';
 
 type View = 'week' | 'recipes' | 'shopping' | 'foods';
 
@@ -18,22 +19,29 @@ type View = 'week' | 'recipes' | 'shopping' | 'foods';
 export default function NutritionPage() {
   const today = todayIso();
   const [week, setWeek] = useState(() => mondayOf(today));
+  const [day, setDay] = useState(today);
   const [view, setView] = useState<View>('week');
+  const goWeek = (w: string) => {
+    setWeek(w);
+    setDay(w === mondayOf(today) ? today : w);
+  };
   const [settings, setSettings] = useState(false);
   const { data, error, isLoading, foods, recipes } = useNutrition(week);
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
-        <Typography variant="h5" component="h1" sx={{ flexGrow: 1, fontFamily: ROUNDED, fontWeight: 800 }}>
-          {t('Nutrition')}
-        </Typography>
-        {data?.settings && (
-          <IconButton onClick={() => setSettings(true)} aria-label={t('People and targets')}>
-            <SettingsIcon />
-          </IconButton>
-        )}
-      </Stack>
+      <PageBand
+        title={t('Nutrition')}
+        right={
+          data?.settings && (
+            <IconButton onClick={() => setSettings(true)} aria-label={t('People and targets')} color="inherit" sx={{ mr: -1 }}>
+              <SettingsIcon />
+            </IconButton>
+          )
+        }
+      >
+        {data?.settings && data.weekOf === week && view === 'week' && <DaySummary data={data} settings={data.settings} day={day} foods={foods} recipes={recipes} />}
+      </PageBand>
       {isLoading && <CircularProgress sx={{ display: 'block', mx: 'auto', mt: 6 }} />}
       {error && <Alert severity="error">{error.message}</Alert>}
       {data && !data.settings && (
@@ -62,11 +70,11 @@ export default function NutritionPage() {
             <Tab value="shopping" label={t('Shopping')} sx={{ minWidth: 0, px: 0.5 }} />
             <Tab value="foods" label={t('Foods')} sx={{ minWidth: 0, px: 0.5 }} />
           </Tabs>
-          {(view === 'week' || view === 'shopping') && <WeekNav week={week} today={today} onWeek={setWeek} />}
+          {(view === 'week' || view === 'shopping') && <WeekNav week={week} today={today} onWeek={goWeek} />}
           {data.weekOf !== week && (view === 'week' || view === 'shopping') ? (
             <CircularProgress sx={{ display: 'block', mx: 'auto !important', mt: 6 }} />
           ) : view === 'week' ? (
-            <WeekView key={week} data={data} settings={data.settings} today={today} foods={foods} recipes={recipes} />
+            <WeekView key={week} day={day} onDay={setDay} data={data} settings={data.settings} today={today} foods={foods} recipes={recipes} />
           ) : view === 'shopping' ? (
             <ShoppingView data={data} settings={data.settings} foods={foods} recipes={recipes} />
           ) : view === 'recipes' ? (
@@ -94,7 +102,7 @@ function WeekNav({ week, today, onWeek }: { week: string; today: string; onWeek:
         <ChevronLeft />
       </IconButton>
       <Box sx={{ flexGrow: 1, textAlign: 'center' }}>
-        <Typography sx={{ fontFamily: ROUNDED, fontWeight: 800, fontSize: '1.15rem' }}>{week === mondayOf(today) ? t('This week') : t('Week of {week}', { week: d(week) })}</Typography>
+        <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '1.4rem' }}>{week === mondayOf(today) ? t('This week') : t('Week of {week}', { week: d(week) })}</Typography>
         <Typography variant="caption" color="text.secondary">
           {d(week)} – {d(addDays(week, 6))}
         </Typography>
@@ -114,19 +122,75 @@ interface Ctx {
 }
 const daysOf = (week: string) => Array.from({ length: 7 }, (_, i) => addDays(week, i));
 
-function WeekView({ data, settings, today, foods, recipes }: Ctx & { today: string }) {
+/** The chosen day in numbers: calories left, then protein, carbs and fat. Light: planned, solid: eaten. */
+function DaySummary({ data, settings, day, foods, recipes }: Ctx & { day: string }) {
+  const target = data.targets.find((x) => x.date === day);
+  if (!target) return null;
+  const total = (list: Meal[]) =>
+    list.reduce<Macros>((s, m) => {
+      const x = mealMacros(m, settings.people[0], settings.people, recipes, foods);
+      return { kcal: s.kcal + x.kcal, protein: s.protein + x.protein, carbs: s.carbs + x.carbs, fat: s.fat + x.fat };
+    }, ZERO);
+  const meals = data.meals.filter((m) => m.date === day);
+  const planned = total(meals);
+  const eaten = total(meals.filter((m) => m.eaten));
+  const left = target.kcal - eaten.kcal;
+  const w = (x: number, of: number) => `${Math.min(100, of > 0 ? (x / of) * 100 : 0)}%`;
+  const bar = (k: keyof Macros, color: string, height: number) => (
+    <Box sx={{ position: 'relative', height, bgcolor: 'var(--rtgt-band-track)', border: '2px solid var(--rtgt-band-track)' }}>
+      <Box sx={{ position: 'absolute', inset: 0, width: w(planned[k], target[k]), bgcolor: color, opacity: 0.4 }} />
+      <Box sx={{ position: 'absolute', inset: 0, width: w(eaten[k], target[k]), bgcolor: color }} />
+    </Box>
+  );
+  return (
+    <>
+      <Typography sx={{ fontWeight: 600 }}>
+        {formatDate(day, { weekday: 'long', day: 'numeric', month: 'short' })} · {t(DAY_KIND[target.kind])}
+      </Typography>
+      <Stack direction="row" sx={{ alignItems: 'flex-end', gap: 1.5, mt: 0.5, mb: 1 }}>
+        <Typography component="span" sx={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 'clamp(4.5rem, 27vw, 7rem)', lineHeight: 0.9, letterSpacing: '-0.015em' }}>
+          {n0(Math.abs(left))}
+        </Typography>
+        <Typography component="span" sx={{ fontWeight: 700, lineHeight: 1.2, pb: 0.75 }}>
+          kcal
+          <br />
+          {left < 0 ? t('over') : t('left')}
+        </Typography>
+      </Stack>
+      {bar('kcal', CORAL, 16)}
+      <Stack direction="row" sx={{ justifyContent: 'space-between', gap: 1, mt: 0.5, fontWeight: 600, fontSize: '0.9rem' }}>
+        <span>{t('{n} eaten', { n: n0(eaten.kcal) })}</span>
+        <span>{t('{n} planned', { n: n0(planned.kcal) })}</span>
+        <span>{t('Goal {n}', { n: n0(target.kcal) })}</span>
+      </Stack>
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 1.5, mt: 1.75 }}>
+        {([['protein', t('Protein'), CORAL], ['carbs', t('Carbs'), '#4BA3E3'], ['fat', t('Fat'), SUN]] as const).map(([k, label, color]) => (
+          <Box key={k} sx={{ minWidth: 0 }}>
+            <Typography sx={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: '1.9rem', lineHeight: 1, whiteSpace: 'nowrap' }}>
+              {n0(eaten[k])}
+              <Box component="span" sx={{ fontSize: '0.62em', ml: 0.5 }}>
+                / {n0(target[k])} g
+              </Box>
+            </Typography>
+            <Typography noWrap sx={{ fontWeight: 600, fontSize: '0.88rem', mb: 0.5 }}>
+              {label}
+            </Typography>
+            {bar(k, color, 10)}
+          </Box>
+        ))}
+      </Box>
+    </>
+  );
+}
+
+function WeekView({ data, settings, today, day, onDay, foods, recipes }: Ctx & { today: string; day: string; onDay: (d: string) => void }) {
   const act = useNutritionActions();
   const days = daysOf(data.weekOf);
-  const [day, setDay] = useState(() => (days.includes(today) ? today : days[0]));
   const [edit, setEdit] = useState<MealDraft | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const me = settings.people[0];
   const macros = (m: Meal) => mealMacros(m, me, settings.people, recipes, foods);
-  const total = (list: Meal[]) => list.reduce<Macros>((s, m) => { const x = macros(m); return { kcal: s.kcal + x.kcal, protein: s.protein + x.protein, carbs: s.carbs + x.carbs, fat: s.fat + x.fat }; }, ZERO);
   const meals = data.meals.filter((m) => m.date === day);
-  const target = data.targets.find((x) => x.date === day);
-  const planned = total(meals);
-  const eaten = total(meals.filter((m) => m.eaten));
 
   return (
     <>
@@ -136,11 +200,11 @@ function WeekView({ data, settings, today, foods, recipes }: Ctx & { today: stri
           const has = data.meals.some((m) => m.date === d);
           const run = data.targets.find((x) => x.date === d)?.kind !== 'rest';
           return (
-            <ButtonBase key={d} onClick={() => setDay(d)} aria-pressed={on} aria-label={formatDate(d, { weekday: 'long', day: 'numeric', month: 'long' })} sx={{ flex: 1, flexDirection: 'column', py: 0.75, borderRadius: 3, bgcolor: on ? 'primary.main' : 'transparent', color: on ? 'primary.contrastText' : d === today ? 'secondary.main' : 'text.primary' }}>
+            <ButtonBase key={d} onClick={() => onDay(d)} aria-pressed={on} aria-label={formatDate(d, { weekday: 'long', day: 'numeric', month: 'long' })} sx={{ flex: 1, flexDirection: 'column', py: 0.75, borderRadius: 1, bgcolor: on ? 'primary.main' : 'transparent', color: on ? 'primary.contrastText' : d === today ? 'secondary.main' : 'text.primary' }}>
               <Typography variant="caption" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
                 {formatDate(d, { weekday: 'short' })}
               </Typography>
-              <Typography sx={{ fontFamily: ROUNDED, fontWeight: 800 }}>{Number(d.slice(8))}</Typography>
+              <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '1.35rem', lineHeight: 1.2 }}>{Number(d.slice(8))}</Typography>
               <Stack direction="row" sx={{ gap: '3px', height: 6 }}>
                 {run && <Box sx={{ width: 6, height: 6, borderRadius: 9, bgcolor: 'secondary.main' }} />}
                 {has && <Box sx={{ width: 6, height: 6, borderRadius: 9, bgcolor: 'success.main' }} />}
@@ -156,26 +220,6 @@ function WeekView({ data, settings, today, foods, recipes }: Ctx & { today: stri
           </Typography>
         ))}
       </Stack>
-
-      {target && (
-        <Card>
-          <CardContent>
-            <Stack spacing={1.25}>
-              <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
-                <Typography sx={{ fontFamily: ROUNDED, fontWeight: 800, flexGrow: 1 }}>{formatDate(day, { weekday: 'long', day: 'numeric', month: 'short' })}</Typography>
-                <Chip size="small" label={t(DAY_KIND[target.kind])} />
-              </Stack>
-              <TargetBar label={t('Calories')} eaten={eaten.kcal} planned={planned.kcal} target={target.kcal} unit="kcal" color="#5B5BF0" />
-              <TargetBar label={t('Protein')} eaten={eaten.protein} planned={planned.protein} target={target.protein} unit="g" color="#149A80" />
-              <TargetBar label={t('Carbs')} eaten={eaten.carbs} planned={planned.carbs} target={target.carbs} unit="g" color="#E0703A" />
-              <TargetBar label={t('Fat')} eaten={eaten.fat} planned={planned.fat} target={target.fat} unit="g" color="#C2477A" />
-              <Typography variant="caption" color="text.secondary">
-                {t('{name} only. Light: planned, solid: eaten.', { name: me.name })}
-              </Typography>
-            </Stack>
-          </CardContent>
-        </Card>
-      )}
 
       {SLOTS.map((slot) => (
         <Box key={slot}>
@@ -193,9 +237,9 @@ function WeekView({ data, settings, today, foods, recipes }: Ctx & { today: stri
               const x = macros(m);
               const name = m.recipeId ? (r?.name ?? t('Deleted recipe')) : (m.items ?? []).map((i) => foods.get(i.foodId)?.name ?? t('Deleted food')).join(', ');
               return (
-                <Card key={m.id} sx={{ borderRadius: '16px' }}>
+                <Box key={m.id} sx={{ borderTop: 1, borderColor: 'divider' }}>
                   <Stack direction="row" sx={{ alignItems: 'center' }}>
-                    <ButtonBase onClick={() => setEdit(m)} sx={{ flexGrow: 1, minWidth: 0, display: 'block', textAlign: 'left', p: 1.5 }}>
+                    <ButtonBase onClick={() => setEdit(m)} sx={{ flexGrow: 1, minWidth: 0, display: 'block', textAlign: 'left', py: 1.25 }}>
                       <Typography sx={{ fontWeight: 700, lineHeight: 1.3 }}>{name}</Typography>
                       <Typography variant="body2" color="text.secondary">
                         {n0(x.kcal)} kcal · {t('{n} g protein', { n: n0(x.protein) })}
@@ -205,12 +249,12 @@ function WeekView({ data, settings, today, foods, recipes }: Ctx & { today: stri
                     <IconButton
                       onClick={() => void act.saveMeal(data.weekOf, { ...m, eaten: !m.eaten }).catch((e: Error) => setErr(e.message))}
                       aria-label={m.eaten ? t('Undo') : t('Mark eaten')}
-                      sx={{ mr: 1, width: 40, height: 40, border: 2, borderColor: m.eaten ? 'success.main' : 'divider', bgcolor: m.eaten ? 'success.main' : 'transparent', color: m.eaten ? '#fff' : 'text.disabled' }}
+                      sx={{ ml: 1, width: 40, height: 40, border: 2, borderColor: m.eaten ? CORAL : C.ink, bgcolor: m.eaten ? CORAL : 'transparent', color: m.eaten ? NAVY : 'transparent', '&:hover': { bgcolor: m.eaten ? CORAL : 'action.hover' } }}
                     >
                       <CheckIcon fontSize="small" />
                     </IconButton>
                   </Stack>
-                </Card>
+                </Box>
               );
             })}
           </Stack>
@@ -236,7 +280,7 @@ function RecipesView({ data, settings, today, foods, recipes }: Ctx & { today: s
         {t('New recipe')}
       </Button>
       {[...data.recipes].sort((a, b) => a.name.localeCompare(b.name, 'de')).map((r) => (
-        <Card key={r.id} sx={{ borderRadius: '16px' }}>
+        <Card key={r.id} sx={{ borderRadius: '6px' }}>
           <ButtonBase onClick={() => setOpen(r)} sx={{ display: 'block', width: '100%', textAlign: 'left', p: 1.75 }}>
             <Typography sx={{ fontWeight: 700 }}>{r.name}</Typography>
             <Typography variant="body2" color="text.secondary">
@@ -310,7 +354,7 @@ function FoodsView({ foods }: { foods: Food[] }) {
       </Typography>
       {err && <Alert severity="error">{err}</Alert>}
       {list.map((f) => (
-        <Card key={f.id} sx={{ borderRadius: '16px' }}>
+        <Card key={f.id} sx={{ borderRadius: '6px' }}>
           <Stack direction="row" sx={{ alignItems: 'center' }}>
             <ButtonBase onClick={() => setOpen(f)} sx={{ flexGrow: 1, minWidth: 0, display: 'block', textAlign: 'left', p: 1.5 }}>
               <Typography sx={{ fontWeight: 700 }}>

@@ -57,7 +57,7 @@ export default function PhotoStrip({ photos: recent, historic, loading }: { phot
               all: 'unset',
               cursor: 'pointer',
               position: 'relative',
-              borderRadius: '16px',
+              borderRadius: '6px',
               overflow: 'hidden',
               height: 180,
               scrollSnapAlign: 'start',

@@ -23,7 +23,7 @@ function IosSteps({ open, onClose }: { open: boolean; onClose: () => void }) {
         <Stack spacing={2}>
           {steps.map((s, i) => (
             <Stack key={i} direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-              <Box sx={{ width: 40, height: 40, borderRadius: '12px', bgcolor: 'action.hover', display: 'grid', placeItems: 'center', flexShrink: 0, color: 'primary.main' }}>{s.icon}</Box>
+              <Box sx={{ width: 40, height: 40, borderRadius: '6px', bgcolor: 'action.hover', display: 'grid', placeItems: 'center', flexShrink: 0, color: 'primary.main' }}>{s.icon}</Box>
               <Typography variant="body2">
                 <b>{i + 1}.</b> {s.text}
               </Typography>
@@ -77,7 +77,7 @@ export function InstallBanner() {
           <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }}>
             <Card sx={{ position: 'relative' }}>
               <CardContent sx={{ display: 'flex', gap: 1.5, alignItems: 'center', '&:last-child': { pb: 2 } }}>
-                <Box component="img" src="/icons/icon-192.png" alt="" sx={{ width: 52, height: 52, borderRadius: '14px', boxShadow: 2, flexShrink: 0 }} />
+                <Box component="img" src="/icons/icon-192.png" alt="" sx={{ width: 52, height: 52, borderRadius: '6px', boxShadow: 2, flexShrink: 0 }} />
                 <Box sx={{ flexGrow: 1, minWidth: 0, pr: 3 }}>
                   <Typography sx={{ fontWeight: 700 }}>{t('Get the app')}</Typography>
                   <Typography variant="body2" color="text.secondary">

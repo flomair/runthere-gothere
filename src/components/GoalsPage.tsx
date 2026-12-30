@@ -7,8 +7,9 @@ import { t } from '../lib/i18n';
 import { navigate } from '../lib/nav';
 import { mealMacros, useNutrition } from '../lib/nutrition';
 import { type TrainingPlan, mondayOf, useTraining } from '../lib/training';
-import { ROUNDED, WIDGET_GRADIENT } from '../theme';
-import GoalsForm, { clock } from './GoalsForm';
+import { BLUE, CORAL, DISPLAY } from '../theme';
+import { Bib, PageBand } from './Bib';
+import GoalsForm, { shortClock } from './GoalsForm';
 import JourneyList from './JourneyList';
 import { usePlayCount } from './PlayStrip';
 import { AnimatedBar } from './motion';
@@ -27,21 +28,22 @@ export default function GoalsPage() {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" sx={{ alignItems: 'center', gap: 1, minHeight: 40 }}>
-        <Typography variant="h5" component="h1" sx={{ flexGrow: 1, fontFamily: ROUNDED, fontWeight: 800 }}>
-          {t('Goals')}
-        </Typography>
-        {data && (
-          <Button size="small" startIcon={<EditIcon />} onClick={() => setEditing(true)}>
-            {t('Edit')}
-          </Button>
-        )}
-      </Stack>
+      <PageBand
+        title={t('Goals')}
+        right={
+          data && (
+            <Button size="small" color="inherit" startIcon={<EditIcon />} onClick={() => setEditing(true)} sx={{ mr: -1 }}>
+              {t('Edit')}
+            </Button>
+          )
+        }
+      >
+        {data && <Races plan={plan} goals={data.goals} onEdit={() => setEditing(true)} />}
+      </PageBand>
       {isLoading && <CircularProgress sx={{ display: 'block', mx: 'auto', mt: 6 }} />}
       {error && <Alert severity="error">{error.message}</Alert>}
       {data && (
         <>
-          <Races plan={plan} goals={data.goals} onEdit={() => setEditing(true)} />
           <ThisWeek />
           <Weight goals={data.goals} weights={data.weights} onEdit={() => setEditing(true)} />
         </>
@@ -71,50 +73,37 @@ function Races({ plan, goals, onEdit }: { plan: TrainingPlan | null; goals: Goal
       </Card>
     );
   return (
-    <>
-      {races.map((r, i) => {
+    <Box sx={{ display: 'grid', gridTemplateColumns: races.length > 1 ? 'repeat(2, minmax(0, 1fr))' : '1fr', gap: 1.5, rowGap: 2 }}>
+      {races.map((r) => {
         const g = goals.races.find((x) => x.date === r.date);
         const days = Math.round((Date.parse(r.date) - Date.parse(today)) / 86_400_000);
-        const first = i === 0;
         return (
-          <ButtonBase key={r.date} onClick={onEdit} sx={{ display: 'block', textAlign: 'left', borderRadius: '24px', p: 2.5, ...(first ? { background: WIDGET_GRADIENT, color: '#fff' } : { bgcolor: 'background.paper', border: 1, borderColor: 'divider' }) }}>
-            <Stack direction="row" sx={{ gap: 1, alignItems: 'baseline' }}>
-              <Typography variant="body2" sx={{ fontWeight: 700, flexGrow: 1 }}>
-                {r.name} · {day(r.date)}
-              </Typography>
-              <Typography variant="body2" sx={{ whiteSpace: 'nowrap', opacity: 0.9 }}>
-                {days === 0 ? t('Today') : t(days === 1 ? '1 day to go' : '{n} days to go', { n: days })}
-              </Typography>
-            </Stack>
-            <Typography sx={{ fontFamily: ROUNDED, fontWeight: 800, fontSize: first ? '2rem' : '1.5rem', lineHeight: 1.2, mt: 0.5 }}>{g ? t('Under {time}', { time: clock(g.targetS) }) : t('Set a target time')}</Typography>
-            {g && (
-              <Typography variant="body2" sx={{ opacity: 0.9 }}>
-                {formatPace(g.targetS / OFFICIAL_KM[r.distance])}
-                {g.dreamS ? ` · ${t('Dream: {time}', { time: clock(g.dreamS) })}` : ''}
-              </Typography>
-            )}
-            {g?.note && (
-              <Typography variant="body2" sx={{ opacity: 0.9, mt: 0.5 }}>
-                {g.note}
-              </Typography>
-            )}
-          </ButtonBase>
+          <Bib
+            key={r.date}
+            small={races.length > 1}
+            onClick={onEdit}
+            name={r.name}
+            value={g ? shortClock(g.targetS) : '–:–'}
+            left={formatDate(r.date, { day: 'numeric', month: 'short' })}
+            right={days === 0 ? t('Today') : t(days === 1 ? '1 day' : '{n} days', { n: days })}
+            note={g ? [formatPace(g.targetS / OFFICIAL_KM[r.distance]), g.dreamS ? t('Dream: {time}', { time: shortClock(g.dreamS) }) : '', g.note].filter(Boolean).join(' · ') : t('Set a target time')}
+          />
         );
       })}
-    </>
+    </Box>
   );
 }
 
 function Line({ label, value, share, color, onClick }: { label: string; value: string; share: number; color: string; onClick: () => void }) {
   return (
-    <ButtonBase onClick={onClick} sx={{ display: 'block', width: '100%', textAlign: 'left', borderRadius: 2 }}>
+    <ButtonBase onClick={onClick} sx={{ display: 'block', width: '100%', textAlign: 'left', borderRadius: 1 }}>
       <Stack direction="row" sx={{ alignItems: 'baseline', gap: 1, mb: 0.5 }}>
         <Typography variant="body2" sx={{ fontWeight: 700, flexGrow: 1 }}>
           {label}
         </Typography>
         <Typography variant="body2">{value}</Typography>
       </Stack>
-      <AnimatedBar value={share * 100} height={8} color={color} />
+      <AnimatedBar value={share * 100} height={14} color={color} />
     </ButtonBase>
   );
 }
@@ -137,10 +126,10 @@ function ThisWeek() {
     <Card>
       <CardContent>
         <Stack spacing={1.75}>
-          <Typography sx={{ fontFamily: ROUNDED, fontWeight: 800 }}>{t('This week')}</Typography>
-          {week && <Line label={t('Kilometres')} value={of(kmText(week.actualKm), kmText(week.plannedKm))} share={week.plannedKm ? week.actualKm / week.plannedKm : 0} color="#5B5BF0" onClick={() => navigate('/training')} />}
-          {strength.length > 0 && <Line label={t('Strength')} value={of(done, strength.length)} share={done / strength.length} color="#C2477A" onClick={() => navigate('/training')} />}
-          {s && <Line label={t('Days with enough protein')} value={of(good, 7)} share={good / 7} color="#149A80" onClick={() => navigate('/nutrition')} />}
+          <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '1.35rem', lineHeight: 1.2 }}>{t('This week')}</Typography>
+          {week && <Line label={t('Kilometres')} value={of(kmText(week.actualKm), kmText(week.plannedKm))} share={week.plannedKm ? week.actualKm / week.plannedKm : 0} color={BLUE} onClick={() => navigate('/training')} />}
+          {strength.length > 0 && <Line label={t('Strength')} value={of(done, strength.length)} share={done / strength.length} color="var(--rtgt-strength)" onClick={() => navigate('/training')} />}
+          {s && <Line label={t('Days with enough protein')} value={of(good, 7)} share={good / 7} color={CORAL} onClick={() => navigate('/nutrition')} />}
         </Stack>
       </CardContent>
     </Card>
@@ -187,14 +176,14 @@ function Weight({ goals, weights, onEdit }: { goals: Goals; weights: WeightEntry
     body = (
       <>
         <Stack direction="row" sx={{ alignItems: 'baseline', gap: 1 }}>
-          <Typography sx={{ fontFamily: ROUNDED, fontWeight: 800, fontSize: '1.7rem', flexGrow: 1 }}>{now ? kg(now.kg) : '–'}</Typography>
+          <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '2.07rem', flexGrow: 1 }}>{now ? kg(now.kg) : '–'}</Typography>
           {next && (
             <Typography variant="body2">
               {t('Goal: {kg} by {date}', { kg: kg(next.kg), date: formatDate(next.by, { day: 'numeric', month: 'short' }) })}
             </Typography>
           )}
         </Stack>
-        {next && now && <AnimatedBar value={Math.max(0, Math.min(1, share)) * 100} height={8} color="#149A80" />}
+        {next && now && <AnimatedBar value={Math.max(0, Math.min(1, share)) * 100} height={14} color={CORAL} />}
         <Typography variant="caption" color="text.secondary">
           {now ? t(now.n === 1 ? 'From 1 reading this week. The average counts from 3 readings on.' : now.n < 3 ? 'From {n} readings this week. The average counts from 3 readings on.' : 'Weekly average of {n} readings', { n: now.n }) : t('No reading yet. Weigh yourself in the morning before breakfast.')}
         </Typography>
@@ -213,7 +202,7 @@ function Weight({ goals, weights, onEdit }: { goals: Goals; weights: WeightEntry
     <Card>
       <CardContent>
         <Stack spacing={1.25}>
-          <Typography sx={{ fontFamily: ROUNDED, fontWeight: 800 }}>{t('Weight')}</Typography>
+          <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '1.35rem', lineHeight: 1.2 }}>{t('Weight')}</Typography>
           {body}
           {(goals.weight.length > 0 || weights.length > 0) && (
             <Stack direction="row" sx={{ gap: 1, alignItems: 'center' }}>

@@ -8,18 +8,18 @@ import { type Block, type Intensity, type Phase, type SessionKind, type SessionT
 export const tx = (x: Txt) => t(x.en, x.vars);
 export const kmText = (n: number) => formatKm(n * 1000, n % 1 ? 1 : 0);
 
-/** Colour and name per session type. */
-export const LOOK: Record<SessionType, { color: string; label: string }> = {
-  easy: { color: '#149A80', label: 'Easy' },
-  long: { color: '#5B5BF0', label: 'Long run' },
-  tempo: { color: '#E0703A', label: 'Tempo' },
-  intervals: { color: '#C2477A', label: 'Intervals' },
-  recovery: { color: '#5C9A6B', label: 'Recovery' },
-  rest: { color: '#8A94A3', label: 'Rest' },
-  cross: { color: '#3D6FA8', label: 'Cross' },
-  race: { color: '#D9443F', label: 'Race' },
-  strength: { color: '#7B5CF0', label: 'Strength' },
-  mobility: { color: '#3D8FA8', label: 'Mobility' },
+/** Colour (and text on it) and name per session type: blue easy, coral fast, navy strength, yellow race. */
+export const LOOK: Record<SessionType, { color: string; on: string; label: string }> = {
+  easy: { color: '#1B6FC2', on: '#fff', label: 'Easy' },
+  long: { color: '#14528F', on: '#fff', label: 'Long run' },
+  tempo: { color: '#FF7A5C', on: '#10244A', label: 'Tempo' },
+  intervals: { color: '#FF7A5C', on: '#10244A', label: 'Intervals' },
+  recovery: { color: '#A9DCF7', on: '#10244A', label: 'Recovery' },
+  rest: { color: '#D5DDE8', on: '#10244A', label: 'Rest' },
+  cross: { color: '#5C7A99', on: '#fff', label: 'Cross' },
+  race: { color: '#FFC933', on: '#10244A', label: 'Race' },
+  strength: { color: 'var(--rtgt-strength)', on: 'var(--rtgt-on-strength)', label: 'Strength' },
+  mobility: { color: '#A9DCF7', on: '#10244A', label: 'Mobility' },
 };
 
 export const KIND_ICON: Record<SessionKind, ComponentType<SvgIconProps>> = {
@@ -42,17 +42,17 @@ export const PHASE: Record<Phase, string> = {
 
 /** Effort zones: name, colour and bar height (0–1) in the workout chart. */
 export const ZONE: Record<Intensity, { label: string; color: string; h: number }> = {
-  walk: { label: 'Walk', color: '#C3C9D4', h: 0.18 },
-  jog: { label: 'Easy jog', color: '#9FD8CB', h: 0.28 },
-  easy: { label: 'Easy', color: '#149A80', h: 0.42 },
-  long: { label: 'Long-run pace', color: '#5B5BF0', h: 0.48 },
-  steady: { label: 'Steady', color: '#3D8FA8', h: 0.58 },
-  mp: { label: 'Marathon pace', color: '#7B5CF0', h: 0.66 },
-  hmp: { label: 'Half-marathon pace', color: '#C2477A', h: 0.76 },
-  threshold: { label: 'Threshold', color: '#E0703A', h: 0.84 },
-  '10k': { label: '10k pace', color: '#D9443F', h: 0.92 },
-  '5k': { label: '5k pace', color: '#B0302D', h: 1 },
-  stride: { label: 'Strides', color: '#E8B03A', h: 1 },
+  walk: { label: 'Walk', color: '#C5D3E0', h: 0.18 },
+  jog: { label: 'Easy jog', color: '#A9DCF7', h: 0.28 },
+  easy: { label: 'Easy', color: '#4BA3E3', h: 0.42 },
+  long: { label: 'Long-run pace', color: '#1B6FC2', h: 0.48 },
+  steady: { label: 'Steady', color: '#2F8FB0', h: 0.58 },
+  mp: { label: 'Marathon pace', color: '#FFB49F', h: 0.66 },
+  hmp: { label: 'Half-marathon pace', color: '#FF967C', h: 0.76 },
+  threshold: { label: 'Threshold', color: '#FF7A5C', h: 0.84 },
+  '10k': { label: '10k pace', color: '#E8502F', h: 0.92 },
+  '5k': { label: '5k pace', color: '#C23A1C', h: 1 },
+  stride: { label: 'Strides', color: '#FFC933', h: 1 },
 };
 
 /** "6:35–7:16 /km", fast end first. */

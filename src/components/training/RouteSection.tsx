@@ -19,7 +19,7 @@ export default function RouteSection({ s, onPick }: { s: TrainingSession; onPick
         {t('Route')}
       </Typography>
       {s.route ? (
-        <Box sx={{ border: 1, borderColor: 'divider', borderRadius: 3, overflow: 'hidden' }}>
+        <Box sx={{ border: 1, borderColor: 'divider', borderRadius: 1, overflow: 'hidden' }}>
           <RouteMap polyline={s.route.polyline} height={150} />
           <Box sx={{ p: 1.5 }}>
             <Typography sx={{ fontWeight: 800 }}>{s.route.name}</Typography>
@@ -102,7 +102,7 @@ function RoutePicker({ open, km, current, onClose, onPick }: { open: boolean; km
           {routes.map((r) => {
             const good = km ? fit(r) <= Math.max(0.5, km * 0.1) : false;
             return (
-              <ButtonBase key={r.id} onClick={() => onPick(r)} sx={{ justifyContent: 'flex-start', textAlign: 'left', border: 2, borderColor: r.id === current ? 'primary.main' : 'divider', borderRadius: 3, overflow: 'hidden' }}>
+              <ButtonBase key={r.id} onClick={() => onPick(r)} sx={{ justifyContent: 'flex-start', textAlign: 'left', border: 2, borderColor: r.id === current ? 'primary.main' : 'divider', borderRadius: 1, overflow: 'hidden' }}>
                 <Box sx={{ width: 96, flexShrink: 0, alignSelf: 'stretch' }}>
                   <RouteMap polyline={r.polyline} height={76} />
                 </Box>

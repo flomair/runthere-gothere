@@ -15,7 +15,7 @@ export default function WorkoutChart({ blocks, ref10kS, height = 96 }: { blocks:
       {segs.map((s, i) => {
         const w = Math.max(2, (secs[i] / total) * W - gap);
         const h = Math.max(6, ZONE[s.intensity].h * height);
-        const r = <rect key={i} x={x} y={height - h} width={w} height={h} rx={Math.min(6, w / 2)} fill={ZONE[s.intensity].color} />;
+        const r = <rect key={i} x={x} y={height - h} width={w} height={h} rx={Math.min(2, w / 2)} fill={ZONE[s.intensity].color} />;
         x += (secs[i] / total) * W;
         return r;
       })}

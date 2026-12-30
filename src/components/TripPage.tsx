@@ -217,7 +217,7 @@ export default function TripPage({ journey }: { journey: Journey }) {
                       </IconButton>
                     }
                   >
-                    <ListItemButton component="a" href={b.url ?? `https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lon}`} target="_blank" rel="noopener" sx={{ borderRadius: '12px' }}>
+                    <ListItemButton component="a" href={b.url ?? `https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lon}`} target="_blank" rel="noopener" sx={{ borderRadius: '6px' }}>
                       <Box sx={{ fontSize: 22, mr: 1.5 }} aria-hidden>
                         {KIND_ICON[b.kind]}
                       </Box>

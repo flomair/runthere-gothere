@@ -198,7 +198,7 @@ function StageItem({ s, group, colorOf, me }: { s: Stage; group: Group; colorOf:
     }
   };
   return (
-    <Box sx={{ p: 1.5, borderRadius: '16px', border: 1, borderColor: s.status === 'running' ? 'secondary.main' : 'divider', opacity: s.status === 'cancelled' ? 0.6 : 1 }}>
+    <Box sx={{ p: 1.5, borderRadius: '6px', border: 1, borderColor: s.status === 'running' ? 'secondary.main' : 'divider', opacity: s.status === 'cancelled' ? 0.6 : 1 }}>
       <Stack direction="row" sx={{ alignItems: 'baseline', gap: 1, flexWrap: 'wrap' }}>
         <Typography sx={{ fontWeight: 800, flexGrow: 1 }}><Emoji name="flag" /> {s.name}</Typography>
         <Chip size="small" color={s.status === 'running' ? 'secondary' : 'default'} label={statusLine(s)} />
@@ -279,7 +279,7 @@ export default function StagesCard({ group, colorOf }: { group: Group; colorOf: 
           </Button>
         </Stack>
 
-        <Box sx={{ p: 1.5, mb: 1.5, borderRadius: '16px', bgcolor: 'action.hover' }}>
+        <Box sx={{ p: 1.5, mb: 1.5, borderRadius: '6px', bgcolor: 'action.hover' }}>
           <Stack direction="row" sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
             <Typography sx={{ fontWeight: 700, flexGrow: 1 }}>
               <Emoji name="trophy" size={24} /> {group.bonusPrize ? t('Bonus at {place}: {prize}', { place: dest, prize: group.bonusPrize.text }) : t('Bonus at {place} for the most stage wins', { place: dest })}

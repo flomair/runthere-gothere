@@ -260,7 +260,7 @@ function QuestItem({ q, me, journeyId }: { q: Quest; me: string; journeyId?: str
   const incoming = q.status === 'offered' && !iAmFrom;
 
   return (
-    <Box sx={{ p: 1.5, borderRadius: '16px', border: 1, borderColor: incoming ? 'secondary.main' : 'divider', bgcolor: incoming ? 'action.hover' : undefined }}>
+    <Box sx={{ p: 1.5, borderRadius: '6px', border: 1, borderColor: incoming ? 'secondary.main' : 'divider', bgcolor: incoming ? 'action.hover' : undefined }}>
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'flex-start' }}>
         <Box sx={{ position: 'relative', flexShrink: 0 }}>
           <Avatar src={other.picture} sx={{ width: 40, height: 40 }}>
@@ -285,7 +285,7 @@ function QuestItem({ q, me, journeyId }: { q: Quest; me: string; journeyId?: str
           </Stack>
           {(q.status === 'accepted' || q.status === 'won' || q.status === 'lost') && (
             <Box sx={{ mt: 1 }}>
-              <LinearProgress variant="determinate" value={questFraction(q) * 100} sx={{ height: 8, borderRadius: 4 }} color={q.status === 'lost' ? 'inherit' : 'secondary'} />
+              <LinearProgress variant="determinate" value={questFraction(q) * 100} sx={{ height: 8, borderRadius: 1 }} color={q.status === 'lost' ? 'inherit' : 'secondary'} />
               <Typography variant="caption" color="text.secondary">
                 {progressText(q, me)}
               </Typography>

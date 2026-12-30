@@ -13,7 +13,7 @@ import { useQuestActions, useQuests } from '../lib/quests';
 import { useRewards } from '../lib/rewards';
 import { useJourneys } from '../lib/storage';
 import type { Journey, PlaySummary, Quest, Reward } from '../lib/types';
-import { ROUNDED } from '../theme';
+import { DISPLAY } from '../theme';
 import { QuestDialog } from './QuestsCard';
 import { Emoji, type EmojiName } from './Emoji';
 
@@ -25,12 +25,12 @@ export function usePlay() {
 export const giftsUrl = (journeyId: string) => `/j/${journeyId}?s=gifts`;
 
 const G = {
-  challenge: 'linear-gradient(135deg, #7B5CF0 0%, #A259E8 55%, #D65DB1 100%)',
-  gift: 'linear-gradient(135deg, #F5C451 0%, #E8B03A 45%, #D9772B 100%)',
-  quest: 'linear-gradient(135deg, #3F7CF6 0%, #6A67F0 52%, #A259E8 100%)',
-  reward: 'linear-gradient(135deg, #1FB597 0%, #149A80 60%, #0F7C8C 100%)',
-  stage: 'linear-gradient(135deg, #232862 0%, #3D3F9E 60%, #6A67F0 100%)',
-  bucket: 'linear-gradient(135deg, #D65DB1 0%, #E8B03A 100%)',
+  challenge: '#BF4022',
+  gift: '#8F5E00',
+  quest: '#1B6FC2',
+  reward: '#0F7F69',
+  stage: '#10244A',
+  bucket: '#14528F',
   cta: 'var(--mui-palette-background-paper)',
 };
 
@@ -50,7 +50,7 @@ function Tile({ bg, eyebrow, title, sub, children, onClick, progress, emoji, lig
         width: { xs: 236, sm: 'auto' },
         minHeight: 150,
         p: 2,
-        borderRadius: '24px',
+        borderRadius: '6px',
         background: bg,
         color: light ? 'text.primary' : '#fff',
         border: light ? '1.5px dashed' : 'none',
@@ -59,7 +59,7 @@ function Tile({ bg, eyebrow, title, sub, children, onClick, progress, emoji, lig
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
-        boxShadow: light ? 'none' : '0 14px 30px -18px rgba(35, 40, 98, 0.55)',
+        boxShadow: light ? 'none' : '0 14px 30px -18px rgba(16, 36, 74, 0.55)',
         scrollSnapAlign: 'start',
       }}
     >
@@ -74,7 +74,7 @@ function Tile({ bg, eyebrow, title, sub, children, onClick, progress, emoji, lig
         <Emoji name={emoji} size={34} color={light ? undefined : '#fff'} idle />
       </Box>
       <Typography sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', opacity: 0.85, pr: 7 }} noWrap>{eyebrow}</Typography>
-      <Typography sx={{ fontFamily: ROUNDED, fontWeight: 800, fontSize: '1.15rem', lineHeight: 1.2, mt: 0.5, pr: 6, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+      <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '1.4rem', lineHeight: 1.2, mt: 0.5, pr: 6, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
         {title}
       </Typography>
       {sub && (
@@ -84,8 +84,8 @@ function Tile({ bg, eyebrow, title, sub, children, onClick, progress, emoji, lig
       )}
       <Box sx={{ flexGrow: 1 }} />
       {progress != null && (
-        <Box sx={{ mt: 1.25, height: 6, borderRadius: 3, bgcolor: light ? 'action.hover' : 'rgb(255 255 255 / 28%)', overflow: 'hidden' }}>
-          <Box component={motion.div} initial={{ width: 0 }} animate={{ width: `${Math.max(3, Math.min(100, progress * 100))}%` }} transition={{ duration: 0.9, delay: delay + 0.2 }} sx={{ height: '100%', bgcolor: light ? 'secondary.main' : '#fff', borderRadius: 3 }} />
+        <Box sx={{ mt: 1.25, height: 6, borderRadius: 1, bgcolor: light ? 'action.hover' : 'rgb(255 255 255 / 28%)', overflow: 'hidden' }}>
+          <Box component={motion.div} initial={{ width: 0 }} animate={{ width: `${Math.max(3, Math.min(100, progress * 100))}%` }} transition={{ duration: 0.9, delay: delay + 0.2 }} sx={{ height: '100%', bgcolor: light ? 'secondary.main' : '#fff', borderRadius: 1 }} />
         </Box>
       )}
       {children && (
@@ -97,7 +97,7 @@ function Tile({ bg, eyebrow, title, sub, children, onClick, progress, emoji, lig
   );
 }
 
-const white = { bgcolor: '#fff', color: '#232862', backgroundImage: 'none', boxShadow: 'none', '&:hover': { bgcolor: '#fff', filter: 'brightness(0.96)' } };
+const white = { bgcolor: '#fff', color: '#10244A', backgroundImage: 'none', boxShadow: 'none', '&:hover': { bgcolor: '#fff', filter: 'brightness(0.96)' } };
 const ghost = { color: '#fff', borderColor: 'rgb(255 255 255 / 60%)', '&:hover': { borderColor: '#fff', bgcolor: 'rgb(255 255 255 / 10%)' } };
 
 function daysLeft(iso?: string) {

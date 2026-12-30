@@ -47,14 +47,14 @@ import { cumulativeDistances, positionAt, sliceRoute } from '../../shared/geo';
 import { Emoji, EmojiText, emojiHtml } from './Emoji';
 
 // runner colours: violet first (usually you), then calm, well-separated tones
-const COLORS = ['#5B5BF0', '#3D6FA8', '#149A80', '#8C5A3C', '#D4A017', '#C2477A', '#5C7A29', '#6B7A8F'];
+const COLORS = ['#1B6FC2', '#3D6FA8', '#149A80', '#8C5A3C', '#D4A017', '#C2477A', '#5C7A29', '#6B7A8F'];
 const initials = (n: string) => n.split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
 
 function avatarIcon(s: Standing, color: string, leader: boolean) {
   const inner = s.picture ? `<img src="${s.picture}" referrerpolicy="no-referrer" style="width:100%;height:100%;border-radius:50%;object-fit:cover"/>` : initials(s.name);
   return L.divIcon({
     className: '',
-    html: `<div style="width:38px;height:38px;border-radius:50%;border:3px solid ${color};background:${color};color:#fff;display:grid;place-items:center;font:700 13px Inter,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.35)">${inner}</div>${leader ? `<div style="position:absolute;top:-17px;left:9px;color:#5B5BF0">${emojiHtml('crown', 18, '#5B5BF0')}</div>` : ''}`,
+    html: `<div style="width:38px;height:38px;border-radius:50%;border:3px solid ${color};background:${color};color:#fff;display:grid;place-items:center;font:700 13px Barlow,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.35)">${inner}</div>${leader ? `<div style="position:absolute;top:-17px;left:9px;color:#1B6FC2">${emojiHtml('crown', 18, '#1B6FC2')}</div>` : ''}`,
     iconSize: [38, 38],
     iconAnchor: [19, 19],
   });
@@ -92,7 +92,7 @@ function FeedCard({ item, groupId, myUid, nameOf }: { item: FeedItem; groupId: s
                 onClick={() => kudos(groupId, item.id)}
                 component={motion.button}
                 whileTap={{ scale: 0.85 }}
-                sx={{ minWidth: 0, px: 1.25, bgcolor: mine ? 'rgba(91, 91, 240,0.12)' : 'transparent', color: mine ? 'secondary.main' : 'text.secondary' }}
+                sx={{ minWidth: 0, px: 1.25, bgcolor: mine ? 'rgba(27, 111, 194,0.12)' : 'transparent', color: mine ? 'secondary.main' : 'text.secondary' }}
               >
                 <motion.span key={String(mine)} initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 15 }} style={{ marginRight: 6 }}>
                   <Emoji name="clap" color="inherit" draw={false} />
@@ -111,7 +111,7 @@ function FeedCard({ item, groupId, myUid, nameOf }: { item: FeedItem; groupId: s
             <Collapse in={open || item.comments.length > 0}>
               <Stack spacing={1} sx={{ mt: 1 }}>
                 {item.comments.map((c, i) => (
-                  <Box key={i} sx={{ bgcolor: 'action.hover', borderRadius: '12px', px: 1.5, py: 1 }}>
+                  <Box key={i} sx={{ bgcolor: 'action.hover', borderRadius: '6px', px: 1.5, py: 1 }}>
                     <Typography variant="caption" sx={{ fontWeight: 700 }}>
                       {c.name}
                     </Typography>
@@ -255,7 +255,7 @@ export default function GroupView({ id }: { id: string }) {
             {openStages.map((s) => {
               const seg = sliceRoute(pts, cum, s.fromM * k, s.toM * k);
               return seg.length >= 2 ? (
-                <Polyline key={s.id} positions={seg} pathOptions={{ color: '#A259E8', weight: s.status === 'running' ? 7 : 5, opacity: s.status === 'running' ? 0.85 : 0.45, lineCap: 'round' }}>
+                <Polyline key={s.id} positions={seg} pathOptions={{ color: '#FF7A5C', weight: s.status === 'running' ? 7 : 5, opacity: s.status === 'running' ? 0.85 : 0.45, lineCap: 'round' }}>
                   <Tooltip sticky>🚩 {s.name}</Tooltip>
                 </Polyline>
               ) : null;
@@ -264,7 +264,7 @@ export default function GroupView({ id }: { id: string }) {
               <Marker
                 key={p.key}
                 position={positionAt(pts, cum, p.m * k).point}
-                icon={L.divIcon({ className: '', html: `<div class="rtgt-marker mystery${p.collected ? ' collected' : ''}">${p.collected ? '✓' : emojiHtml('question', 14, '#5B5BF0')}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] })}
+                icon={L.divIcon({ className: '', html: `<div class="rtgt-marker mystery${p.collected ? ' collected' : ''}">${p.collected ? '✓' : emojiHtml('question', 14, '#1B6FC2')}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] })}
                 zIndexOffset={100}
               >
                 <Tooltip>{p.collected ? t('Mystery pin – draw collected') : t('Mystery pin: pass it to earn a draw')}</Tooltip>

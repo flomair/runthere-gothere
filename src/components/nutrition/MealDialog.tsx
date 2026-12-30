@@ -114,7 +114,7 @@ export default function MealDialog({ initial, week, days, people, foods, recipes
                   </Stack>
                   <FormControlLabel control={<Checkbox checked={leftover} onChange={(e) => setLeftover(e.target.checked)} />} label={t('Leftovers: already cooked, nothing to buy')} />
                   {!leftover && cook > 0 && (
-                    <Box sx={{ bgcolor: 'action.hover', borderRadius: 3, p: 2 }}>
+                    <Box sx={{ bgcolor: 'action.hover', borderRadius: 1, p: 2 }}>
                       <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
                         {t('Into the pot: {n} adult portions', { n: n1(cook) })}
                       </Typography>
