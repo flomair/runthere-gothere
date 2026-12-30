@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { api } from './api';
 import { firebaseApp, vapidKey } from './firebase';
@@ -88,5 +89,30 @@ export function usePush() {
       }
     },
     test: () => api<{ sent: number }>('/api/push/test', { method: 'POST' }),
+  };
+}
+
+/** The morning notification: on when this device gets notifications and the account wants it. */
+export function useMorningPush(wanted: boolean) {
+  const push = usePush();
+  const qc = useQueryClient();
+  const [error, setError] = useState<string | null>(null);
+  const on = push.status === 'on' && wanted;
+  return {
+    status: push.status,
+    busy: push.busy,
+    error: push.error ?? error,
+    on,
+    toggle: async () => {
+      setError(null);
+      try {
+        await api('/api/push', { method: 'PATCH', json: { morning: !on } });
+        // other notifications stay as they are when only this one goes off
+        if (!on && push.status !== 'on') await push.toggle();
+        await qc.invalidateQueries({ queryKey: ['me'] });
+      } catch (e) {
+        setError(e instanceof Error ? e.message : String(e));
+      }
+    },
   };
 }

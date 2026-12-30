@@ -1,4 +1,4 @@
-import { Alert, Badge, Box, Button, ButtonBase, Card, CardContent, Chip, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Badge, Box, Button, ButtonBase, Card, CardContent, Chip, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, Stack, Typography } from '@mui/material';
 import { type ReactNode, useState } from 'react';
 import { CardGiftcardOutlined as GiftIcon, ChevronRight, DeleteOutlined as DeleteIcon, EditOutlined as EditIcon } from '../icons';
 import { formatDate, formatPace, todayIso } from '../lib/format';
@@ -12,8 +12,9 @@ import { Bib, PageBand } from './Bib';
 import GoalsForm, { shortClock } from './GoalsForm';
 import JourneyList from './JourneyList';
 import { usePlayCount } from './PlayStrip';
+import WeighIn from './WeighIn';
 import { AnimatedBar } from './motion';
-import { n1, parseNum } from './nutrition/look';
+import { n1 } from './nutrition/look';
 import { kmText } from './training/look';
 
 const day = (d: string) => formatDate(d, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -139,9 +140,7 @@ function ThisWeek() {
 function Weight({ goals, weights, onEdit }: { goals: Goals; weights: WeightEntry[]; onEdit: () => void }) {
   const today = todayIso();
   const act = useGoalActions();
-  const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   const [all, setAll] = useState(false);
   const means = weeklyMeans(weights);
   const now = means.at(-1);
@@ -149,17 +148,12 @@ function Weight({ goals, weights, onEdit }: { goals: Goals; weights: WeightEntry
   const start = means[0];
   const share = now && next && start && start.kg > next.kg ? (start.kg - now.kg) / (start.kg - next.kg) : 0;
   const hint = weightHint(means, goals.floorKg);
-  const entry = weights.find((w) => w.id === today);
   const run = async (p: () => Promise<unknown>) => {
-    setBusy(true);
     setError(null);
     try {
       await p();
-      setValue('');
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
     }
   };
   let body: ReactNode;
@@ -204,14 +198,7 @@ function Weight({ goals, weights, onEdit }: { goals: Goals; weights: WeightEntry
         <Stack spacing={1.25}>
           <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '1.35rem', lineHeight: 1.2 }}>{t('Weight')}</Typography>
           {body}
-          {(goals.weight.length > 0 || weights.length > 0) && (
-            <Stack direction="row" sx={{ gap: 1, alignItems: 'center' }}>
-              <TextField size="small" label={entry ? t('Today: {kg}', { kg: kg(entry.kg) }) : t('Weight today (kg)')} value={value} onChange={(e) => setValue(e.target.value)} slotProps={{ htmlInput: { inputMode: 'decimal' } }} sx={{ flexGrow: 1 }} />
-              <Button variant="outlined" loading={busy} disabled={!(parseNum(value) > 0)} onClick={() => void run(() => act.logWeight(today, parseNum(value)))}>
-                {t('Save')}
-              </Button>
-            </Stack>
-          )}
+          {(goals.weight.length > 0 || weights.length > 0) && <WeighIn weights={weights} />}
           {error && <Alert severity="error">{error}</Alert>}
           {weights.length > 0 && (
             <Button size="small" onClick={() => setAll(!all)} sx={{ alignSelf: 'flex-start' }}>

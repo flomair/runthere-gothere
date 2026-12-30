@@ -95,6 +95,8 @@ export interface UserDoc {
   pushTokens?: string[];
   /** Language for notifications ('en' | 'de'). */
   pushLang?: string;
+  /** false: no morning notification with the day's plan. */
+  morningPush?: boolean;
 }
 
 export interface Secrets {

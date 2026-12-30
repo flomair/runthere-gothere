@@ -20,6 +20,7 @@ export const GET = authed(async (_req, user) => {
       ? { athlete: { id: s.athleteId, firstname: s.firstname, lastname: s.lastname, profile: s.profile }, lastSyncAt: s.lastSyncAt, syncedFrom: s.syncedFrom }
       : null,
     ai: doc?.ai ? { masked: doc.ai.masked, workspaceId: doc.ai.workspaceId } : null,
+    morningPush: doc?.morningPush !== false,
     features: {
       strava: Boolean(process.env.STRAVA_CLIENT_ID && process.env.STRAVA_CLIENT_SECRET),
       mapillary: Boolean(process.env.MAPILLARY_TOKEN),
