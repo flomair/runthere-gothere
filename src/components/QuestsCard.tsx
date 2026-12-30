@@ -142,7 +142,7 @@ export function QuestDialog({ open, onClose }: { open: boolean; onClose: () => v
             {TYPES.map((x) => (
               <ToggleButton key={x.value} value={x.value} sx={{ flexDirection: 'column', py: 1, textTransform: 'none', lineHeight: 1.2 }}>
                 <Emoji name={QUEST_ICON[x.value]} size={26} color="inherit" />
-                <Box sx={{ fontWeight: 700 }}>{t(x.label)}</Box>
+                <Box sx={{ fontWeight: 600 }}>{t(x.label)}</Box>
                 <Box sx={{ fontSize: 11, opacity: 0.75 }}>{t(x.hint)}</Box>
               </ToggleButton>
             ))}
@@ -260,7 +260,7 @@ function QuestItem({ q, me, journeyId }: { q: Quest; me: string; journeyId?: str
   const incoming = q.status === 'offered' && !iAmFrom;
 
   return (
-    <Box sx={{ p: 1.5, borderRadius: '6px', border: 1, borderColor: incoming ? 'secondary.main' : 'divider', bgcolor: incoming ? 'action.hover' : undefined }}>
+    <Box sx={{ p: 1.5, borderRadius: '10px', border: 1, borderColor: incoming ? 'secondary.main' : 'divider', bgcolor: incoming ? 'action.hover' : undefined }}>
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'flex-start' }}>
         <Box sx={{ position: 'relative', flexShrink: 0 }}>
           <Avatar src={other.picture} sx={{ width: 40, height: 40 }}>
@@ -269,7 +269,7 @@ function QuestItem({ q, me, journeyId }: { q: Quest; me: string; journeyId?: str
           <Box sx={{ position: 'absolute', right: -6, bottom: -6, bgcolor: 'background.paper', borderRadius: '50%', p: '3px', lineHeight: 0, boxShadow: 1 }}><Emoji name={QUEST_ICON[q.type]} size={14} draw={false} /></Box>
         </Box>
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-          <Typography sx={{ fontWeight: 700 }}>{questTitle(q, getLang())}</Typography>
+          <Typography sx={{ fontWeight: 600 }}>{questTitle(q, getLang())}</Typography>
           <Typography variant="caption" color="text.secondary" component="div">
             {iAmFrom ? t('You challenged {name}', { name: other.name }) : t('{name} challenged you', { name: other.name })} · {t(STATUS_LABEL[q.status])}
             {q.status === 'accepted' && left != null ? ` · ${t('{n} days left', { n: left })}` : ''}
@@ -292,7 +292,7 @@ function QuestItem({ q, me, journeyId }: { q: Quest; me: string; journeyId?: str
             </Box>
           )}
           {q.badge && q.winnerUid && (
-            <Typography variant="body2" sx={{ mt: 0.75, fontWeight: 700 }}>
+            <Typography variant="body2" sx={{ mt: 0.75, fontWeight: 600 }}>
               {iWon ? t('{emoji} Badge earned!', { emoji: q.badge.emoji }) : t('{name} earned the badge', { name: q.winnerUid === q.from.uid ? q.from.name : q.to.name })}
             </Typography>
           )}
@@ -352,7 +352,7 @@ export function QuestInvites({ journeyId }: { journeyId?: string }) {
   if (!uid || !incoming.length) return null;
   return (
     <Card sx={{ p: 1.5 }}>
-      <Typography variant="overline" color="secondary" sx={{ fontWeight: 800, px: 0.5 }}>
+      <Typography variant="overline" color="secondary" sx={{ fontWeight: 600, px: 0.5 }}>
         <Emoji name="swords" /> {t('Challenges for you')}
       </Typography>
       <Stack spacing={1}>
@@ -380,7 +380,7 @@ export default function QuestsCard({ journeyId }: { journeyId?: string }) {
   const section = (title: string, list: Quest[]) =>
     list.length > 0 && (
       <Box>
-        <Typography variant="overline" color="text.secondary" sx={{ fontWeight: 700 }}>
+        <Typography variant="overline" color="text.secondary" sx={{ fontWeight: 600 }}>
           {title}
         </Typography>
         <Stack spacing={1}>

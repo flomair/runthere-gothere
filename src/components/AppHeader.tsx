@@ -63,7 +63,7 @@ export default function AppHeader() {
         color: 'var(--rtgt-band-ink)',
       }}
     >
-      <Toolbar sx={{ gap: 1, minHeight: { xs: 56, sm: 64 } }}>
+      <Toolbar sx={{ gap: 1, minHeight: { xs: 50, sm: 60 } }}>
         <Link
           href="#/"
           onClick={(e) => {
@@ -79,16 +79,16 @@ export default function AppHeader() {
             src="/logo.svg"
             alt=""
             sx={{
-              width: 38,
-              height: 38,
+              width: 30,
+              height: 30,
               flexShrink: 0,
               // the logo has its own colours, so it sits on a white tile in every scheme
               bgcolor: '#fff',
-              borderRadius: '6px',
-              p: '3px',
+              borderRadius: '7px',
+              p: '2px',
             }}
           />
-          <Typography variant="h6" noWrap sx={{ fontWeight: 800, fontSize: { xs: '1.3rem', sm: '1.5rem' } }}>
+          <Typography variant="h6" noWrap sx={{ fontWeight: 600, fontSize: { xs: '1.15rem', sm: '1.35rem' } }}>
             Run There
             <Box component="span" sx={{ mx: 0.75 }}>
               ·
@@ -112,7 +112,7 @@ export default function AppHeader() {
         {me && (
           <>
             <IconButton onClick={(e) => setAnchor(e.currentTarget)} aria-label="account menu">
-              <Avatar src={me.user.picture} alt={me.user.name} sx={{ width: 32, height: 32, border: '1.5px solid var(--rtgt-band-ink)' }} />
+              <Avatar src={me.user.picture} alt={me.user.name} sx={{ width: 30, height: 30, fontSize: '0.95rem', border: '1px solid var(--rtgt-band-ink)' }} />
             </IconButton>
             <Menu anchorEl={anchor} open={!!anchor} onClose={close} slotProps={{ paper: { sx: { minWidth: 260 } } }}>
               <Box sx={{ px: 2, py: 1 }}>

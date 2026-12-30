@@ -293,9 +293,9 @@ export default function NewJourneyDialog({ open, onClose, preset, stravaConnecte
           {error && <Alert severity="error">{error}</Alert>}
 
           {route && (
-            <Box sx={{ p: 2, borderRadius: '6px', bgcolor: 'action.hover' }}>
+            <Box sx={{ p: 2, borderRadius: '10px', bgcolor: 'action.hover' }}>
               <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-                <Box sx={{ width: 140, flexShrink: 0, borderRadius: '6px', overflow: 'hidden' }}>
+                <Box sx={{ width: 140, flexShrink: 0, borderRadius: '10px', overflow: 'hidden' }}>
                   <MiniMap points={route.points} doneM={0} height={100} />
                 </Box>
                 <Box>
@@ -322,15 +322,15 @@ export default function NewJourneyDialog({ open, onClose, preset, stravaConnecte
             <ToggleButtonGroup exclusive fullWidth size="small" value={who} onChange={(_, v) => v && setWho(v)}>
               <ToggleButton value="solo" sx={{ flexDirection: 'column', textTransform: 'none', py: 1 }}>
                 <Emoji name="runner" size={18} color="inherit" />
-                <Box sx={{ fontWeight: 700 }}>{t('Just me')}</Box>
+                <Box sx={{ fontWeight: 600 }}>{t('Just me')}</Box>
               </ToggleButton>
               <ToggleButton value="race" sx={{ flexDirection: 'column', textTransform: 'none', py: 1 }}>
                 <Emoji name="finish" size={18} color="inherit" />
-                <Box sx={{ fontWeight: 700 }}>{t('Race with friends')}</Box>
+                <Box sx={{ fontWeight: 600 }}>{t('Race with friends')}</Box>
               </ToggleButton>
               <ToggleButton value="relay" sx={{ flexDirection: 'column', textTransform: 'none', py: 1 }}>
                 <Emoji name="handshake" size={18} color="inherit" />
-                <Box sx={{ fontWeight: 700 }}>{t('Relay as a team')}</Box>
+                <Box sx={{ fontWeight: 600 }}>{t('Relay as a team')}</Box>
               </ToggleButton>
             </ToggleButtonGroup>
             {who !== 'solo' && (

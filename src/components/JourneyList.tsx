@@ -48,7 +48,7 @@ function JourneyCard({ journey, connected, newPostcards }: { journey: Journey; c
   return (
     <Card sx={{ height: '100%', '&:hover': { transform: 'translateY(-3px)', boxShadow: '0 18px 36px -24px rgba(16, 36, 74, 0.35)' } }}>
       <CardActionArea onClick={() => navigate(`/j/${journey.id}`)} sx={{ height: '100%' }}>
-        <Box sx={{ m: 1, mb: 0, borderRadius: '6px', overflow: 'hidden', isolation: 'isolate' }}>
+        <Box sx={{ m: 1, mb: 0, borderRadius: '10px', overflow: 'hidden', isolation: 'isolate' }}>
           <MiniMap points={journey.route.points} doneM={p.doneM} height={150} />
         </Box>
         <CardContent>
@@ -64,7 +64,7 @@ function JourneyCard({ journey, connected, newPostcards }: { journey: Journey; c
               )}
             </Box>
             <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
-              <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '1.95rem', lineHeight: 1, color: p.finished ? 'success.main' : 'secondary.main' }}>
+              <Typography sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: '1.95rem', lineHeight: 1, color: p.finished ? 'success.main' : 'secondary.main' }}>
                 {p.finished ? <Emoji name="finish" size="1em" /> : pct(p.fraction)}
               </Typography>
               {newPostcards > 0 && (
@@ -75,7 +75,7 @@ function JourneyCard({ journey, connected, newPostcards }: { journey: Journey; c
             </Box>
           </Stack>
           <Box sx={{ my: 1.5 }}>
-            <AnimatedBar value={p.fraction * 100} height={14} />
+            <AnimatedBar value={p.fraction * 100} />
           </Box>
           <Typography variant="body2" color="text.secondary">
             {t('{done} of {total} · since {date}', { done: formatKm(p.doneM, 0), total: formatKm(p.totalM, 0), date: formatDate(journey.startDate) })}
@@ -275,7 +275,7 @@ export default function JourneyList() {
                 width: 96,
                 height: 96,
                 mb: 1.5,
-                ...theme.applyStyles('dark', { bgcolor: '#fff', borderRadius: '6px', p: '8px' }),
+                ...theme.applyStyles('dark', { bgcolor: '#fff', borderRadius: '10px', p: '8px' }),
               })}
             />
             <Typography color="text.secondary">

@@ -32,7 +32,7 @@ export async function renderShareCard(c: CardInput): Promise<Blob> {
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
-  await Promise.all(['700 84px "Barlow Condensed"', '600 34px Barlow'].map((f) => document.fonts?.load(f)));
+  await Promise.all(['600 84px "Barlow Condensed"', '600 34px Barlow'].map((f) => document.fonts?.load(f)));
 
   ctx.fillStyle = colors.light.ink;
   ctx.fillRect(0, 0, W, H);
@@ -83,11 +83,11 @@ export async function renderShareCard(c: CardInput): Promise<Blob> {
   ctx.globalAlpha = 0.65;
   ctx.fillText(t('I’M RUNNING'), 90, 150);
   ctx.globalAlpha = 1;
-  ctx.font = '700 100px "Barlow Condensed", sans-serif';
+  ctx.font = '600 100px "Barlow Condensed", sans-serif';
   const title = c.name.length > 22 ? `${c.name.slice(0, 21)}…` : c.name;
   ctx.fillText(title, 90, 250);
 
-  ctx.font = '700 180px "Barlow Condensed", sans-serif';
+  ctx.font = '600 180px "Barlow Condensed", sans-serif';
   ctx.fillText(formatKm(c.doneM, 0), 90, 1085);
   ctx.font = '600 44px Barlow, sans-serif';
   ctx.globalAlpha = 0.9;

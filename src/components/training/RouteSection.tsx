@@ -22,7 +22,7 @@ export default function RouteSection({ s, onPick }: { s: TrainingSession; onPick
         <Box sx={{ border: 1, borderColor: 'divider', borderRadius: 1, overflow: 'hidden' }}>
           <RouteMap polyline={s.route.polyline} height={150} />
           <Box sx={{ p: 1.5 }}>
-            <Typography sx={{ fontWeight: 800 }}>{s.route.name}</Typography>
+            <Typography sx={{ fontWeight: 600 }}>{s.route.name}</Typography>
             <Typography variant="body2" color="text.secondary">
               {routeMeta(s.route)}
               {s.km && Math.abs(s.route.km - s.km) > Math.max(0.5, s.km * 0.1) ? ` · ${t('planned: {km}', { km: kmText(s.km) })}` : ''}
@@ -107,7 +107,7 @@ function RoutePicker({ open, km, current, onClose, onPick }: { open: boolean; km
                   <RouteMap polyline={r.polyline} height={76} />
                 </Box>
                 <Box sx={{ p: 1.25, minWidth: 0, flexGrow: 1 }}>
-                  <Typography sx={{ fontWeight: 700 }} noWrap>
+                  <Typography sx={{ fontWeight: 600 }} noWrap>
                     {r.name}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">

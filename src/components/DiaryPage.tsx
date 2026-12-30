@@ -45,7 +45,7 @@ function MilestoneChapter({ m, canWrite }: { m: Milestone; canWrite: boolean }) 
         </Box>
       )}
       <CardContent>
-        <Typography variant="overline" color="primary" sx={{ fontWeight: 700 }}>
+        <Typography variant="overline" color="primary" sx={{ fontWeight: 600 }}>
           <Emoji name={KIND_ICON[m.kind]} /> {formatDate(m.reachedAt)} · {formatKm(m.atM, 0)}
         </Typography>
         <Typography variant="h5" component="h2" sx={{ mb: 0.5 }}>
@@ -139,7 +139,7 @@ export default function DiaryPage({ journey }: { journey: Journey }) {
       </Stack>
 
       <Box sx={{ textAlign: 'center', py: { xs: 2, sm: 4 } }}>
-        <Typography variant="overline" color="primary" sx={{ fontWeight: 700 }}>
+        <Typography variant="overline" color="primary" sx={{ fontWeight: 600 }}>
           {t('A virtual journey on foot')}
         </Typography>
         <Typography variant="h3" component="h1" sx={{ fontSize: { xs: '2rem', sm: '3rem' } }}>

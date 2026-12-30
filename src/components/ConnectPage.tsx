@@ -26,13 +26,13 @@ export default function ConnectPage() {
   };
   return (
     <Stack sx={{ alignItems: 'center', pt: { xs: 2, sm: 6 } }}>
-      <Card sx={{ maxWidth: 480, width: '100%', borderRadius: '6px' }}>
+      <Card sx={{ maxWidth: 480, width: '100%', borderRadius: '10px' }}>
         <CardContent sx={{ p: 3 }}>
           <Stack direction="row" sx={{ gap: 1.5, alignItems: 'center', mb: 2 }}>
-            <Box sx={{ width: 48, height: 48, borderRadius: '6px', bgcolor: 'primary.main', color: 'primary.contrastText', display: 'grid', placeItems: 'center' }}>
+            <Box sx={{ width: 48, height: 48, borderRadius: '10px', bgcolor: 'primary.main', color: 'primary.contrastText', display: 'grid', placeItems: 'center' }}>
               <StrengthIcon />
             </Box>
-            <Typography variant="h5" component="h1" sx={{ fontFamily: DISPLAY, fontWeight: 800, lineHeight: 1.2 }}>
+            <Typography variant="h5" component="h1" sx={{ fontFamily: DISPLAY, fontWeight: 600, lineHeight: 1.2 }}>
               {t('Connect {client}', { client: data?.client ?? 'Claude' })}
             </Typography>
           </Stack>

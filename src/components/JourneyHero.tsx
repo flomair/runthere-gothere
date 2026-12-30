@@ -43,7 +43,7 @@ function Ring({ fraction, size = 132 }: { fraction: number; size?: number }) {
       </svg>
       <Box sx={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', textAlign: 'center' }}>
         <Box>
-          <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: size > 110 ? '2.56rem' : '1.95rem', lineHeight: 1 }}>
+          <Typography sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: size > 110 ? '2.56rem' : '1.95rem', lineHeight: 1 }}>
             <CountUp value={fraction * 100} format={(n) => `${n.toLocaleString(locale(), { maximumFractionDigits: fraction < 0.1 ? 1 : 0, minimumFractionDigits: fraction < 0.1 ? 1 : 0 })}%`} />
           </Typography>
           <Typography variant="caption" sx={{ opacity: 0.85 }}>
@@ -87,7 +87,7 @@ function RaceTile({ event }: { event: NonNullable<Journey['event']> }) {
         width: 150,
         height: 150,
         p: 1.75,
-        borderRadius: '6px',
+        borderRadius: '10px',
         color: 'inherit',
         textDecoration: 'none',
         bgcolor: 'rgba(255,255,255,0.16)',
@@ -96,14 +96,14 @@ function RaceTile({ event }: { event: NonNullable<Journey['event']> }) {
         position: 'relative',
       }}
     >
-      <Typography noWrap sx={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: '1.16rem' }}>
+      <Typography noWrap sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: '1.16rem' }}>
         {event.name}
       </Typography>
-      <Typography sx={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: d > 999 ? '2.93rem' : '3.9rem', lineHeight: 1, mt: 0.5, letterSpacing: '-0.03em' }}>
+      <Typography sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: d > 999 ? '2.93rem' : '3.9rem', lineHeight: 1, mt: 0.5, letterSpacing: '-0.03em' }}>
         {d > 0 ? d : d === 0 ? <Emoji name="finish" size="0.9em" color="inherit" /> : '✓'}
       </Typography>
       <Box sx={{ mt: 'auto' }}>
-        <Typography sx={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: '1.1rem', lineHeight: 1.1 }}>{d > 0 ? t('days') : d === 0 ? t('today!') : t('done')}</Typography>
+        <Typography sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: '1.1rem', lineHeight: 1.1 }}>{d > 0 ? t('days') : d === 0 ? t('today!') : t('done')}</Typography>
         <Typography sx={{ fontSize: '0.75rem', opacity: 0.85 }}>{formatDate(event.date)}</Typography>
       </Box>
       <Box component="span" aria-hidden sx={{ position: 'absolute', right: 10, bottom: 8, }}>
@@ -117,11 +117,11 @@ function RaceTile({ event }: { event: NonNullable<Journey['event']> }) {
 function RaceLine({ event }: { event: NonNullable<Journey['event']> }) {
   const d = Math.ceil((new Date(`${event.date}T09:00:00`).getTime() - Date.now()) / 86_400_000);
   return (
-    <Box sx={{ display: { xs: 'inline-flex', sm: 'none' }, alignItems: 'baseline', gap: 0.75, mt: 1, px: 1.25, py: 0.5, borderRadius: '6px', bgcolor: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.22)' }}>
-      <Typography component="span" sx={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: '1.59rem', lineHeight: 1 }}>
+    <Box sx={{ display: { xs: 'inline-flex', sm: 'none' }, alignItems: 'baseline', gap: 0.75, mt: 1, px: 1.25, py: 0.5, borderRadius: '10px', bgcolor: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.22)' }}>
+      <Typography component="span" sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: '1.59rem', lineHeight: 1 }}>
         {d > 0 ? d : <Emoji name="finish" size="0.9em" color="inherit" />}
       </Typography>
-      <Typography component="span" sx={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: '0.98rem' }} noWrap>
+      <Typography component="span" sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: '0.98rem' }} noWrap>
         {d > 0 ? t('days') : t('today!')} · {event.name}
       </Typography>
     </Box>
@@ -164,7 +164,7 @@ export default function JourneyHero({ journey, progress, countries, reachedCount
         )}
         <Tooltip title={t('Travel diary')}>
           <IconButton onClick={() => navigate(`/j/${journey.id}/diary`)} aria-label="travel diary" sx={{ color: 'inherit' }}>
-            <Badge badgeContent={unseen} invisible={!unseen} sx={{ '& .MuiBadge-badge': { bgcolor: '#fff', color: '#1B6FC2', fontWeight: 800 } }}>
+            <Badge badgeContent={unseen} invisible={!unseen} sx={{ '& .MuiBadge-badge': { bgcolor: '#fff', color: '#1B6FC2', fontWeight: 600 } }}>
               <AutoStoriesIcon />
             </Badge>
           </IconButton>
@@ -211,7 +211,7 @@ export default function JourneyHero({ journey, progress, countries, reachedCount
           gap: { xs: 1.5, sm: 2 },
           gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' },
           p: { xs: 1.5, sm: 2 },
-          borderRadius: '6px',
+          borderRadius: '10px',
           bgcolor: 'rgba(255,255,255,0.14)',
           border: '1px solid rgba(255,255,255,0.18)',
           backdropFilter: 'blur(8px)',

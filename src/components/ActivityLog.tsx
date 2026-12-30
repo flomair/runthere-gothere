@@ -191,7 +191,7 @@ export default function ActivityLog({ journey, progress, selectedKey, onSelect }
                       alignItems: 'center',
                       gap: 1.25,
                       p: 1.25,
-                      borderRadius: '6px',
+                      borderRadius: '10px',
                       border: 1,
                       borderColor: selected ? 'primary.main' : 'divider',
                       bgcolor: selected ? 'action.selected' : 'transparent',
@@ -204,7 +204,7 @@ export default function ActivityLog({ journey, progress, selectedKey, onSelect }
                       sx={{
                         width: 44,
                         height: 44,
-                        borderRadius: '6px',
+                        borderRadius: '10px',
                         flexShrink: 0,
                         display: 'grid',
                         placeItems: 'center',
@@ -213,7 +213,7 @@ export default function ActivityLog({ journey, progress, selectedKey, onSelect }
                         bgcolor: 'action.hover',
                       }}
                     >
-                      <Typography sx={{ fontWeight: 800, fontSize: '1rem', lineHeight: 1 }}>{new Date(e.date.length === 10 ? `${e.date}T12:00:00` : e.date).getDate()}</Typography>
+                      <Typography sx={{ fontWeight: 600, fontSize: '1rem', lineHeight: 1 }}>{new Date(e.date.length === 10 ? `${e.date}T12:00:00` : e.date).getDate()}</Typography>
                       <Typography variant="caption" sx={{ fontSize: '0.65rem', textTransform: 'uppercase', lineHeight: 1 }}>
                         {new Intl.DateTimeFormat(locale(), { month: 'short' }).format(new Date(e.date.length === 10 ? `${e.date}T12:00:00` : e.date))}
                       </Typography>
@@ -229,7 +229,7 @@ export default function ActivityLog({ journey, progress, selectedKey, onSelect }
                       </Typography>
                     </Box>
                     <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
-                      <Typography sx={{ fontWeight: 800 }}>{formatKm(e.distanceM)}</Typography>
+                      <Typography sx={{ fontWeight: 600 }}>{formatKm(e.distanceM)}</Typography>
                       <Typography variant="caption" color="text.secondary">
                         {t('at {km}', { km: formatKm(e.cumulativeM, 0) })}
                       </Typography>

@@ -57,7 +57,7 @@ export default function PhotoStrip({ photos: recent, historic, loading }: { phot
               all: 'unset',
               cursor: 'pointer',
               position: 'relative',
-              borderRadius: '6px',
+              borderRadius: '10px',
               overflow: 'hidden',
               height: 180,
               scrollSnapAlign: 'start',
@@ -94,7 +94,7 @@ export default function PhotoStrip({ photos: recent, historic, loading }: { phot
             </IconButton>
             <Box component="img" src={open.fullUrl} alt={open.title} sx={{ display: 'block', width: '100%', maxHeight: '75vh', objectFit: 'contain' }} />
             <Box sx={{ p: 2, bgcolor: 'background.paper' }}>
-              <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                 {open.title}
               </Typography>
               <Typography variant="body2" color="text.secondary">

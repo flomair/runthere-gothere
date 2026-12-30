@@ -198,9 +198,9 @@ function StageItem({ s, group, colorOf, me }: { s: Stage; group: Group; colorOf:
     }
   };
   return (
-    <Box sx={{ p: 1.5, borderRadius: '6px', border: 1, borderColor: s.status === 'running' ? 'secondary.main' : 'divider', opacity: s.status === 'cancelled' ? 0.6 : 1 }}>
+    <Box sx={{ p: 1.5, borderRadius: '10px', border: 1, borderColor: s.status === 'running' ? 'secondary.main' : 'divider', opacity: s.status === 'cancelled' ? 0.6 : 1 }}>
       <Stack direction="row" sx={{ alignItems: 'baseline', gap: 1, flexWrap: 'wrap' }}>
-        <Typography sx={{ fontWeight: 800, flexGrow: 1 }}><Emoji name="flag" /> {s.name}</Typography>
+        <Typography sx={{ fontWeight: 600, flexGrow: 1 }}><Emoji name="flag" /> {s.name}</Typography>
         <Chip size="small" color={s.status === 'running' ? 'secondary' : 'default'} label={statusLine(s)} />
       </Stack>
       <Typography variant="caption" color="text.secondary" component="div">
@@ -210,18 +210,18 @@ function StageItem({ s, group, colorOf, me }: { s: Stage; group: Group; colorOf:
       <Stack spacing={1} sx={{ mt: 1.25 }}>
         {rows.map((r, i) => (
           <Stack key={r.uid} direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
-            <Typography sx={{ width: 18, fontWeight: 800, color: 'text.secondary', fontSize: 14 }}>{live ? i + 1 : ''}</Typography>
+            <Typography sx={{ width: 18, fontWeight: 600, color: 'text.secondary', fontSize: 14 }}>{live ? i + 1 : ''}</Typography>
             <Avatar src={group.members[r.uid]?.picture} sx={{ width: 30, height: 30, bgcolor: colorOf(r.uid), fontSize: 12 }}>
               {initials(name(r.uid))}
             </Avatar>
             <Box sx={{ flexGrow: 1, minWidth: 0 }}>
               <Stack direction="row" sx={{ justifyContent: 'space-between', gap: 1 }}>
-                <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap>
+                <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
                   {s.winnerUid === r.uid ? <><Emoji name="trophy" />{' '}</> : s.status === 'running' && s.leaderUid === r.uid ? <><Emoji name="crown" />{' '}</> : ''}
                   {name(r.uid)}
                   {r.uid === me ? ` (${t('you')})` : ''}
                 </Typography>
-                {live && <Typography variant="body2" sx={{ fontWeight: 800 }}>{pct(r.effort)}</Typography>}
+                {live && <Typography variant="body2" sx={{ fontWeight: 600 }}>{pct(r.effort)}</Typography>}
               </Stack>
               {live && <AnimatedBar value={Math.min(100, (r.effort / 1.5) * 100)} height={6} color={colorOf(r.uid)} />}
               <Typography variant="caption" color="text.secondary">
@@ -279,9 +279,9 @@ export default function StagesCard({ group, colorOf }: { group: Group; colorOf: 
           </Button>
         </Stack>
 
-        <Box sx={{ p: 1.5, mb: 1.5, borderRadius: '6px', bgcolor: 'action.hover' }}>
+        <Box sx={{ p: 1.5, mb: 1.5, borderRadius: '10px', bgcolor: 'action.hover' }}>
           <Stack direction="row" sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-            <Typography sx={{ fontWeight: 700, flexGrow: 1 }}>
+            <Typography sx={{ fontWeight: 600, flexGrow: 1 }}>
               <Emoji name="trophy" size={24} /> {group.bonusPrize ? t('Bonus at {place}: {prize}', { place: dest, prize: group.bonusPrize.text }) : t('Bonus at {place} for the most stage wins', { place: dest })}
             </Typography>
             {group.ownerUid === uid && (

@@ -111,8 +111,8 @@ function FeedCard({ item, groupId, myUid, nameOf }: { item: FeedItem; groupId: s
             <Collapse in={open || item.comments.length > 0}>
               <Stack spacing={1} sx={{ mt: 1 }}>
                 {item.comments.map((c, i) => (
-                  <Box key={i} sx={{ bgcolor: 'action.hover', borderRadius: '6px', px: 1.5, py: 1 }}>
-                    <Typography variant="caption" sx={{ fontWeight: 700 }}>
+                  <Box key={i} sx={{ bgcolor: 'action.hover', borderRadius: '10px', px: 1.5, py: 1 }}>
+                    <Typography variant="caption" sx={{ fontWeight: 600 }}>
                       {c.name}
                     </Typography>
                     <Typography variant="body2">{c.text}</Typography>
@@ -225,11 +225,11 @@ export default function GroupView({ id }: { id: string }) {
             ))}
           </AvatarGroup>
           {race && leader ? (
-            <Typography sx={{ fontWeight: 700 }}>
+            <Typography sx={{ fontWeight: 600 }}>
               <Emoji name="crown" color="inherit" /> {t('{name} leads with', { name: nameOf(leader.uid) })} <CountUp value={leader.doneM / 1000} format={(n) => formatKm(n * 1000, 0)} />
             </Typography>
           ) : team ? (
-            <Typography sx={{ fontWeight: 700 }}>
+            <Typography sx={{ fontWeight: 600 }}>
               {t('Team:')} <CountUp value={team.doneM / 1000} format={(n) => formatKm(n * 1000, 0)} /> {t('of {km}', { km: formatKm(g.route.totalM, 0) })}
             </Typography>
           ) : null}
@@ -300,17 +300,17 @@ export default function GroupView({ id }: { id: string }) {
               {standings.map((s, i) => (
                 <StaggerItem key={s.uid}>
                   <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-                    <Typography sx={{ width: 22, fontWeight: 800, color: 'text.secondary' }}>{i + 1}</Typography>
+                    <Typography sx={{ width: 22, fontWeight: 600, color: 'text.secondary' }}>{i + 1}</Typography>
                     <Avatar src={s.picture} sx={{ width: 36, height: 36, bgcolor: colorOf(s.uid) }}>
                       {initials(s.name)}
                     </Avatar>
                     <Box sx={{ minWidth: 0, flexGrow: 1 }}>
                       <Stack direction="row" sx={{ justifyContent: 'space-between', gap: 1 }}>
-                        <Typography sx={{ fontWeight: 700 }} noWrap>
+                        <Typography sx={{ fontWeight: 600 }} noWrap>
                           {s.name}
                           {s.uid === me?.user.uid ? ` (${t('you')})` : ''}
                         </Typography>
-                        <Typography sx={{ fontWeight: 800 }}>{formatKm(race ? s.doneM : s.distanceM, 0)}</Typography>
+                        <Typography sx={{ fontWeight: 600 }}>{formatKm(race ? s.doneM : s.distanceM, 0)}</Typography>
                       </Stack>
                       <AnimatedBar
                         value={race ? (s.doneM / g.route.totalM) * 100 : (s.distanceM / teamTotal) * 100}

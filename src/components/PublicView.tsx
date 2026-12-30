@@ -42,7 +42,7 @@ export default function PublicView({ token }: { token: string }) {
               <Typography variant="h3" component="h1" sx={{ fontSize: { xs: '1.8rem', sm: '2.6rem' } }}>
                 {data.from} → {data.to}
               </Typography>
-              <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: { xs: '2.93rem', sm: '3.9rem' }, mt: 1 }}>
+              <Typography sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: { xs: '2.93rem', sm: '3.9rem' }, mt: 1 }}>
                 <CountUp value={data.doneM / 1000} format={(n) => formatKm(n * 1000, 0)} />{' '}
                 <Box component="span" sx={{ fontSize: '1rem', fontWeight: 600, opacity: 0.85 }}>
                   {t('of {km}', { km: formatKm(data.totalM, 0) })}

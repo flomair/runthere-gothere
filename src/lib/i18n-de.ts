@@ -1209,4 +1209,5 @@ export const DE: Record<string, string> = {
   "Not delivered: {error}": "Nicht zugestellt: {error}",
   "No device is signed up. Turn notifications off and on again in the account menu.": "Kein Gerät angemeldet. Schalte die Benachrichtigungen im Profilmenü aus und wieder an.",
   "Notifications work, tapping them too.": "Mitteilungen funktionieren, auch das Antippen.",
+  "of {n} g protein": "von {n} g Eiweiß",
 };

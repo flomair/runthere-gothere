@@ -85,17 +85,18 @@ export function CountUp({ value, format, duration = 1.1 }: { value: number; form
 }
 
 /** A progress bar that fills with a spring when it comes into view. */
-export function AnimatedBar({ value, height = 14, color }: { value: number; height?: number; color?: string }) {
+export function AnimatedBar({ value, height = 8, color }: { value: number; height?: number; color?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true });
   return (
-    <Box ref={ref} sx={{ height, border: '2px solid var(--rtgt-ink)', boxSizing: 'border-box', overflow: 'hidden', position: 'relative' }}>
+    <Box ref={ref} sx={{ height, borderRadius: 99, bgcolor: 'color-mix(in srgb, var(--rtgt-ink) 11%, transparent)', overflow: 'hidden', position: 'relative' }}>
       <motion.div
         initial={{ width: 0 }}
         animate={{ width: inView ? `${Math.max(0, Math.min(100, value))}%` : 0 }}
         transition={{ type: 'spring', stiffness: 60, damping: 18, mass: 1 }}
         style={{
           height: '100%',
+          borderRadius: 99,
           background: color ?? 'var(--rtgt-accent)',
         }}
       />
