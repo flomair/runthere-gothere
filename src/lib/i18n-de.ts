@@ -1208,4 +1208,5 @@ export const DE: Record<string, string> = {
   "Sent. If nothing shows up, check the notification settings and focus mode of your phone.": "Gesendet. Falls nichts erscheint, prüfe die Mitteilungen in den Einstellungen deines Telefons und den Fokus-Modus.",
   "Not delivered: {error}": "Nicht zugestellt: {error}",
   "No device is signed up. Turn notifications off and on again in the account menu.": "Kein Gerät angemeldet. Schalte die Benachrichtigungen im Profilmenü aus und wieder an.",
+  "Notifications work, tapping them too.": "Mitteilungen funktionieren, auch das Antippen.",
 };

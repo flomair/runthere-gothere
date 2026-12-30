@@ -1,6 +1,6 @@
 /* Run There · Go There service worker: offline app shell, cached map tiles, push notifications.
    API responses are private and never cached here. */
-const VERSION = 'v6';
+const VERSION = 'v7';
 const SHELL = `rtgt-shell-${VERSION}`;
 const ASSETS = `rtgt-assets-${VERSION}`;
 const TILES = `rtgt-tiles-${VERSION}`;
@@ -113,18 +113,28 @@ self.addEventListener('push', (event) => {
   );
 });
 
+// Safari (also the installed app on iPhone) does not bring a page in the background to the front with
+// focus() reliably, but openWindow() opens the installed app at the right page.
+const WEBKIT = /AppleWebKit/.test(self.navigator.userAgent) && !/Chrome|Chromium|Android/.test(self.navigator.userAgent);
+
+async function openFromNotification(target) {
+  const wins = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter((w) => new URL(w.url).origin === self.location.origin);
+  const win = wins.find((w) => w.visibilityState === 'visible') || (WEBKIT ? null : wins[0]);
+  if (win) {
+    try {
+      // the page goes there itself (src/lib/pwa.ts), without a reload
+      win.postMessage({ type: 'open', url: target });
+      await win.focus();
+      return;
+    } catch {
+      /* gone meanwhile: open a new one */
+    }
+  }
+  await self.clients.openWindow(target);
+}
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const target = new URL(event.notification.data?.url || '/', self.location.origin).href;
-  event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((wins) => {
-      for (const w of wins) {
-        if (new URL(w.url).origin === self.location.origin) {
-          w.focus();
-          return w.navigate(target);
-        }
-      }
-      return self.clients.openWindow(target);
-    }),
-  );
+  event.waitUntil(openFromNotification(target));
 });

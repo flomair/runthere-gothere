@@ -50,7 +50,7 @@ function useHashRoute() {
   };
 }
 
-function useStravaFlash() {
+function useFlash() {
   const [msg, setMsg] = useState<{ severity: 'success' | 'error'; text: string } | null>(null);
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
@@ -60,6 +60,17 @@ function useStravaFlash() {
     if (p.has('strava') || p.has('strava_error')) {
       window.history.replaceState(null, '', window.location.pathname + window.location.hash);
     }
+  }, []);
+  // the test notification was tapped: say so, because its page may already be open
+  useEffect(() => {
+    const check = () => {
+      if (!window.location.hash.endsWith('?opened=test')) return;
+      window.history.replaceState(null, '', window.location.hash.replace('?opened=test', ''));
+      setMsg({ severity: 'success', text: t('Notifications work, tapping them too.') });
+    };
+    check();
+    window.addEventListener('hashchange', check);
+    return () => window.removeEventListener('hashchange', check);
   }, []);
   return [msg, () => setMsg(null)] as const;
 }
@@ -72,7 +83,7 @@ function Main() {
   const loadingHome = home && plan.isLoading;
   const { journeys, status, error } = useJourneyState();
   const journey = journeyId ? journeys.find((j) => j.id === journeyId) : undefined;
-  const [flash, clearFlash] = useStravaFlash();
+  const [flash, clearFlash] = useFlash();
   const tab: TopTab | null = admin ? null : today ? 'today' : today ? 'today' : training ? 'training' : nutrition ? 'nutrition' : loadingHome ? null : 'goals';
 
   return (
