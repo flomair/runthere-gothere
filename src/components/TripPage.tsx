@@ -113,7 +113,7 @@ export default function TripPage({ journey }: { journey: Journey }) {
           <ArrowBackIcon />
         </IconButton>
         <Box sx={{ minWidth: 0 }}>
-          <Typography variant="overline" color="primary" sx={{ fontWeight: 700 }}>
+          <Typography variant="overline" color="primary" sx={{ fontWeight: 600 }}>
             {t('Go there')}
           </Typography>
           <Typography variant="h4" component="h1" sx={{ lineHeight: 1.1 }}>
@@ -132,7 +132,7 @@ export default function TripPage({ journey }: { journey: Journey }) {
                 </Typography>
                 {event ? (
                   <Stack spacing={1}>
-                    <Typography sx={{ fontWeight: 700, fontSize: '1.2rem' }}>{event.name}</Typography>
+                    <Typography sx={{ fontWeight: 600, fontSize: '1.2rem' }}>{event.name}</Typography>
                     <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
                       <Chip label={formatDate(event.date)} />
                       {daysUntil(event.date) >= 0 && <Chip color="primary" label={daysUntil(event.date) === 0 ? t('Race day!') : t('in {n} days', { n: daysUntil(event.date) })} />}
@@ -217,7 +217,7 @@ export default function TripPage({ journey }: { journey: Journey }) {
                       </IconButton>
                     }
                   >
-                    <ListItemButton component="a" href={b.url ?? `https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lon}`} target="_blank" rel="noopener" sx={{ borderRadius: '6px' }}>
+                    <ListItemButton component="a" href={b.url ?? `https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lon}`} target="_blank" rel="noopener" sx={{ borderRadius: '10px' }}>
                       <Box sx={{ fontSize: 22, mr: 1.5 }} aria-hidden>
                         {KIND_ICON[b.kind]}
                       </Box>

@@ -97,7 +97,7 @@ export default function TrailPicker({ onRoute, onName }: Props) {
             {t('Reverse direction')}
           </Button>
         </Stack>
-        <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
           {selected.name} {selected.ref && <Chip size="small" label={selected.ref} sx={{ ml: 0.5 }} />}
         </Typography>
         {loading && (
@@ -143,7 +143,7 @@ export default function TrailPicker({ onRoute, onName }: Props) {
             )}
             <List dense disablePadding sx={{ maxHeight: 320, overflowY: 'auto' }}>
               {results.map((r) => (
-                <ListItemButton key={r.osmId} onClick={() => load(r, picked?.reverse ?? false)} sx={{ borderRadius: '6px' }}>
+                <ListItemButton key={r.osmId} onClick={() => load(r, picked?.reverse ?? false)} sx={{ borderRadius: '10px' }}>
                   <ListItemIcon sx={{ minWidth: 36 }}>
                     <HikingIcon color="primary" />
                   </ListItemIcon>
@@ -183,10 +183,10 @@ export default function TrailPicker({ onRoute, onName }: Props) {
                       }}
                     >
                       <Stack direction="row" sx={{ justifyContent: 'space-between', gap: 1 }}>
-                        <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
                           {tr.name}
                         </Typography>
-                        <Typography variant="caption" color="primary" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                        <Typography variant="caption" color="primary" sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
                           ~{tr.km.toLocaleString(locale())} km
                         </Typography>
                       </Stack>

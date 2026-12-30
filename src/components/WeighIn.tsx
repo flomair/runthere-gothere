@@ -1,4 +1,4 @@
-import { Alert, Button, Stack, TextField } from '@mui/material';
+import { Alert, Button, TextField } from '@mui/material';
 import { useState } from 'react';
 import { todayIso } from '../lib/format';
 import { type WeightEntry, useGoalActions } from '../lib/goals';
@@ -27,12 +27,24 @@ export default function WeighIn({ weights }: { weights: WeightEntry[] }) {
   };
   return (
     <>
-      <Stack direction="row" sx={{ gap: 1, alignItems: 'center' }}>
-        <TextField size="small" label={entry ? t('Today: {kg}', { kg: `${n1(entry.kg)} kg` }) : t('Weight today (kg)')} value={value} onChange={(e) => setValue(e.target.value)} slotProps={{ htmlInput: { inputMode: 'decimal' } }} sx={{ flexGrow: 1 }} />
-        <Button variant="outlined" loading={busy} disabled={!(parseNum(value) > 0)} onClick={() => void save()}>
-          {t('Save')}
-        </Button>
-      </Stack>
+      <TextField
+        fullWidth
+        size="small"
+        label={entry ? t('Today: {kg}', { kg: `${n1(entry.kg)} kg` }) : t('Weight today (kg)')}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        slotProps={{
+          htmlInput: { inputMode: 'decimal' },
+          input: {
+            sx: { pr: 0.5 },
+            endAdornment: (
+              <Button size="small" loading={busy} disabled={!(parseNum(value) > 0)} onClick={() => void save()}>
+                {t('Save')}
+              </Button>
+            ),
+          },
+        }}
+      />
       {error && <Alert severity="error">{error}</Alert>}
     </>
   );

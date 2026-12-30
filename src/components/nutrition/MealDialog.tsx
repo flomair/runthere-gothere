@@ -24,7 +24,7 @@ function Stepper({ label, value, onChange, sub, step = 0.1 }: { label: string; v
       <IconButton onClick={() => onChange(round(value - step))} aria-label={t('Less for {name}', { name: label })} sx={{ width: 40, height: 40, border: 1, borderColor: 'divider' }}>
         −
       </IconButton>
-      <Typography sx={{ width: 44, textAlign: 'center', fontWeight: 700, color: value ? 'text.primary' : 'text.disabled' }}>{value ? n1(value) : '–'}</Typography>
+      <Typography sx={{ width: 44, textAlign: 'center', fontWeight: 600, color: value ? 'text.primary' : 'text.disabled' }}>{value ? n1(value) : '–'}</Typography>
       <IconButton onClick={() => onChange(round(value + step))} aria-label={t('More for {name}', { name: label })} sx={{ width: 40, height: 40, border: 1, borderColor: 'divider' }}>
         +
       </IconButton>
@@ -136,7 +136,7 @@ export default function MealDialog({ initial, week, days, people, foods, recipes
                         <Typography variant="body2" sx={{ flexGrow: 1 }}>
                           {x.name || t('Extra for later')}
                         </Typography>
-                        <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
                           {amountText(x.grams, 'g')}
                         </Typography>
                       </Row>

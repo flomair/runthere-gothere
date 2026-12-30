@@ -67,7 +67,7 @@ export default function CoachCard({ journeyId }: { journeyId: string }) {
         {plan && (
           <>
             <Stack direction="row" sx={{ alignItems: 'baseline', gap: 1, mb: 1 }}>
-              <Typography sx={{ fontWeight: 800, fontSize: '1.8rem' }}>
+              <Typography sx={{ fontWeight: 600, fontSize: '1.8rem' }}>
                 <CountUp value={plan.targetKm} format={(n) => `${n.toFixed(0)} km`} />
               </Typography>
               <Typography color="text.secondary">{t('this week')}</Typography>
@@ -82,7 +82,7 @@ export default function CoachCard({ journeyId }: { journeyId: string }) {
                     key={d.day}
                     sx={{
                       p: 1.25,
-                      borderRadius: '6px',
+                      borderRadius: '10px',
                       border: 2,
                       borderColor: today ? 'secondary.main' : 'transparent',
                       bgcolor: 'action.hover',
@@ -93,7 +93,7 @@ export default function CoachCard({ journeyId }: { journeyId: string }) {
                   >
                     <Stack direction={{ xs: 'row', sm: 'column' }} sx={{ gap: { xs: 1.5, sm: 0.5 }, alignItems: { xs: 'center', sm: 'flex-start' } }}>
                       <Box sx={{ minWidth: { xs: 44, sm: 0 } }}>
-                        <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', color: today ? 'secondary.main' : 'text.secondary' }}>
+                        <Typography variant="caption" sx={{ fontWeight: 600, textTransform: 'uppercase', color: today ? 'secondary.main' : 'text.secondary' }}>
                           {formatDate(new Date(2024, 0, 1 + i), { weekday: 'short' })}
                           {today ? ` · ${t('today')}` : ''}
                         </Typography>

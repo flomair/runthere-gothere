@@ -14,7 +14,7 @@ export default function QuestsPage() {
         <IconButton onClick={() => navigate('/goals')} aria-label={t('Back')}>
           <ArrowBackIcon />
         </IconButton>
-        <Typography variant="h5" component="h1" sx={{ flexGrow: 1, fontFamily: DISPLAY, fontWeight: 800 }}>
+        <Typography variant="h5" component="h1" sx={{ flexGrow: 1, fontFamily: DISPLAY, fontWeight: 600 }}>
           {t('Challenges & gifts')}
         </Typography>
       </Stack>

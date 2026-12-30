@@ -46,7 +46,7 @@ export default function CollectionPage() {
         <IconButton onClick={() => navigate('/goals')} aria-label="back">
           <ArrowBackIcon />
         </IconButton>
-        <Typography variant="h5" component="h1" sx={{ flexGrow: 1, fontFamily: DISPLAY, fontWeight: 800 }}>
+        <Typography variant="h5" component="h1" sx={{ flexGrow: 1, fontFamily: DISPLAY, fontWeight: 600 }}>
           {t('My collection')}
         </Typography>
       </Stack>
@@ -114,7 +114,7 @@ export default function CollectionPage() {
                   >
                     <Box component="span" sx={{ color: '#fff', lineHeight: 0 }}><EmojiText text={q.badge!.emoji} size={40} /></Box>
                   </Box>
-                  <Typography variant="body2" sx={{ fontWeight: 700, mt: 1, lineHeight: 1.25 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600, mt: 1, lineHeight: 1.25 }}>
                     {questTitle(q, getLang())}
                   </Typography>
                   <Typography variant="caption" color="text.secondary" component="div">
@@ -150,7 +150,7 @@ export default function CollectionPage() {
                       <Box sx={{ height: 150, display: 'grid', placeItems: 'center', background: '#1B6FC2' }}><Emoji name="gift" size={52} color="#fff" idle /></Box>
                     )}
                     <Box sx={{ p: 1.5 }}>
-                      <Typography sx={{ fontWeight: 700 }} noWrap>
+                      <Typography sx={{ fontWeight: 600 }} noWrap>
                         {r.title}
                       </Typography>
                       <Typography variant="caption" color="text.secondary" component="div">

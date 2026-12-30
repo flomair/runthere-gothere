@@ -32,11 +32,11 @@ export default function AppearanceDialog({ open, onClose }: { open: boolean; onC
             const x = s[side];
             const on = id === scheme;
             return (
-              <ButtonBase key={id} role="radio" aria-checked={on} onClick={() => setScheme(id)} sx={{ width: '100%', justifyContent: 'flex-start', gap: 1.5, p: 1, borderRadius: '6px', border: 2, borderColor: on ? C.ink : 'divider', textAlign: 'left' }}>
+              <ButtonBase key={id} role="radio" aria-checked={on} onClick={() => setScheme(id)} sx={{ width: '100%', justifyContent: 'flex-start', gap: 1.5, p: 1, borderRadius: '10px', border: 2, borderColor: on ? C.ink : 'divider', textAlign: 'left' }}>
                 {/* a small bib on its band, with the bottom bar's colours below */}
                 <Box aria-hidden sx={{ width: 92, flexShrink: 0, borderRadius: '4px', overflow: 'hidden', border: `1px solid ${x.line}` }}>
                   <Box sx={{ bgcolor: x.band, p: 0.75 }}>
-                    <Box sx={{ bgcolor: x.bib, color: s.bibInk, borderRadius: '3px', textAlign: 'center', fontFamily: DISPLAY, fontWeight: 700, fontSize: '1.4rem', lineHeight: 1.25, boxShadow: `0 3px 0 -1px ${x.bibShade}` }}>1:59</Box>
+                    <Box sx={{ bgcolor: x.bib, color: s.bibInk, borderRadius: '3px', textAlign: 'center', fontFamily: DISPLAY, fontWeight: 600, fontSize: '1.4rem', lineHeight: 1.25, boxShadow: `0 3px 0 -1px ${x.bibShade}` }}>1:59</Box>
                   </Box>
                   <Stack direction="row" sx={{ height: 12 }}>
                     {[x.ink, x.accent, x.run].map((c) => (
@@ -44,7 +44,7 @@ export default function AppearanceDialog({ open, onClose }: { open: boolean; onC
                     ))}
                   </Stack>
                 </Box>
-                <Typography sx={{ flexGrow: 1, fontWeight: 700 }}>{t(s.name)}</Typography>
+                <Typography sx={{ flexGrow: 1, fontWeight: 600 }}>{t(s.name)}</Typography>
                 {on && <CheckIcon />}
               </ButtonBase>
             );

@@ -103,7 +103,7 @@ function WeekNav({ week, today, onWeek }: { week: string; today: string; onWeek:
         <ChevronLeft />
       </IconButton>
       <Box sx={{ flexGrow: 1, textAlign: 'center' }}>
-        <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '1.4rem' }}>{week === mondayOf(today) ? t('This week') : t('Week of {week}', { week: d(week) })}</Typography>
+        <Typography sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: '1.4rem' }}>{week === mondayOf(today) ? t('This week') : t('Week of {week}', { week: d(week) })}</Typography>
         <Typography variant="caption" color="text.secondary">
           {d(week)} – {d(addDays(week, 6))}
         </Typography>
@@ -138,7 +138,7 @@ function DaySummary({ data, settings, day, foods, recipes }: Ctx & { day: string
   const left = target.kcal - eaten.kcal;
   const w = (x: number, of: number) => `${Math.min(100, of > 0 ? (x / of) * 100 : 0)}%`;
   const bar = (k: keyof Macros, color: string, height: number) => (
-    <Box sx={{ position: 'relative', height, bgcolor: C.bandTrack, border: '2px solid var(--rtgt-band-track)' }}>
+    <Box sx={{ position: 'relative', height, borderRadius: 99, overflow: 'hidden', bgcolor: C.bandTrack }}>
       <Box sx={{ position: 'absolute', inset: 0, width: w(planned[k], target[k]), bgcolor: color, opacity: 0.4 }} />
       <Box sx={{ position: 'absolute', inset: 0, width: w(eaten[k], target[k]), bgcolor: color }} />
     </Box>
@@ -149,16 +149,16 @@ function DaySummary({ data, settings, day, foods, recipes }: Ctx & { day: string
         {formatDate(day, { weekday: 'long', day: 'numeric', month: 'short' })} · {t(DAY_KIND[target.kind])}
       </Typography>
       <Stack direction="row" sx={{ alignItems: 'flex-end', gap: 1.5, mt: 0.5, mb: 1 }}>
-        <Typography component="span" sx={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 'clamp(4.5rem, 27vw, 7rem)', lineHeight: 0.9, letterSpacing: '-0.015em' }}>
+        <Typography component="span" sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: 'clamp(3.4rem, 19vw, 5rem)', lineHeight: 0.9, letterSpacing: '-0.015em' }}>
           {n0(Math.abs(left))}
         </Typography>
-        <Typography component="span" sx={{ fontWeight: 700, lineHeight: 1.2, pb: 0.75 }}>
+        <Typography component="span" sx={{ fontWeight: 600, lineHeight: 1.2, pb: 0.75 }}>
           kcal
           <br />
           {left < 0 ? t('over') : t('left')}
         </Typography>
       </Stack>
-      {bar('kcal', C.bandAccent, 16)}
+      {bar('kcal', C.bandAccent, 8)}
       <Stack direction="row" sx={{ justifyContent: 'space-between', gap: 1, mt: 0.5, fontWeight: 600, fontSize: '0.9rem' }}>
         <span>{t('{n} eaten', { n: n0(eaten.kcal) })}</span>
         <span>{t('{n} planned', { n: n0(planned.kcal) })}</span>
@@ -167,7 +167,7 @@ function DaySummary({ data, settings, day, foods, recipes }: Ctx & { day: string
       <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 1.5, mt: 1.75 }}>
         {([['protein', t('Protein'), C.bandAccent], ['carbs', t('Carbs'), C.bandRun], ['fat', t('Fat'), C.bandThird]] as const).map(([k, label, color]) => (
           <Box key={k} sx={{ minWidth: 0 }}>
-            <Typography sx={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: '1.9rem', lineHeight: 1, whiteSpace: 'nowrap' }}>
+            <Typography sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: '1.45rem', lineHeight: 1.1, whiteSpace: 'nowrap' }}>
               {n0(eaten[k])}
               <Box component="span" sx={{ fontSize: '0.62em', ml: 0.5 }}>
                 / {n0(target[k])} g
@@ -176,7 +176,7 @@ function DaySummary({ data, settings, day, foods, recipes }: Ctx & { day: string
             <Typography noWrap sx={{ fontWeight: 600, fontSize: '0.88rem', mb: 0.5 }}>
               {label}
             </Typography>
-            {bar(k, color, 10)}
+            {bar(k, color, 5)}
           </Box>
         ))}
       </Box>
@@ -202,10 +202,10 @@ function WeekView({ data, settings, today, day, onDay, foods, recipes }: Ctx & {
           const run = data.targets.find((x) => x.date === d)?.kind !== 'rest';
           return (
             <ButtonBase key={d} onClick={() => onDay(d)} aria-pressed={on} aria-label={formatDate(d, { weekday: 'long', day: 'numeric', month: 'long' })} sx={{ flex: 1, flexDirection: 'column', py: 0.75, borderRadius: 1, bgcolor: on ? 'primary.main' : 'transparent', color: on ? 'primary.contrastText' : d === today ? 'secondary.main' : 'text.primary' }}>
-              <Typography variant="caption" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
+              <Typography variant="caption" sx={{ fontWeight: 600, lineHeight: 1.2 }}>
                 {formatDate(d, { weekday: 'short' })}
               </Typography>
-              <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '1.35rem', lineHeight: 1.2 }}>{Number(d.slice(8))}</Typography>
+              <Typography sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: '1.35rem', lineHeight: 1.2 }}>{Number(d.slice(8))}</Typography>
               <Stack direction="row" sx={{ gap: '3px', height: 6 }}>
                 {run && <Box sx={{ width: 6, height: 6, borderRadius: 9, bgcolor: 'secondary.main' }} />}
                 {has && <Box sx={{ width: 6, height: 6, borderRadius: 9, bgcolor: 'success.main' }} />}
@@ -259,9 +259,9 @@ function RecipesView({ data, settings, today, foods, recipes }: Ctx & { today: s
         {t('New recipe')}
       </Button>
       {[...data.recipes].sort((a, b) => a.name.localeCompare(b.name, 'de')).map((r) => (
-        <Card key={r.id} sx={{ borderRadius: '6px' }}>
+        <Card key={r.id} sx={{ borderRadius: '10px' }}>
           <ButtonBase onClick={() => setOpen(r)} sx={{ display: 'block', width: '100%', textAlign: 'left', p: 1.75 }}>
-            <Typography sx={{ fontWeight: 700 }}>{r.name}</Typography>
+            <Typography sx={{ fontWeight: 600 }}>{r.name}</Typography>
             <Typography variant="body2" color="text.secondary">
               {r.minutes ? `${t('{n} min', { n: r.minutes })} · ` : ''}
               {macroLine(perPortion(r, foods))}
@@ -333,10 +333,10 @@ function FoodsView({ foods }: { foods: Food[] }) {
       </Typography>
       {err && <Alert severity="error">{err}</Alert>}
       {list.map((f) => (
-        <Card key={f.id} sx={{ borderRadius: '6px' }}>
+        <Card key={f.id} sx={{ borderRadius: '10px' }}>
           <Stack direction="row" sx={{ alignItems: 'center' }}>
             <ButtonBase onClick={() => setOpen(f)} sx={{ flexGrow: 1, minWidth: 0, display: 'block', textAlign: 'left', p: 1.5 }}>
-              <Typography sx={{ fontWeight: 700 }}>
+              <Typography sx={{ fontWeight: 600 }}>
                 {f.name}
                 {f.brand ? ` (${f.brand})` : ''}
               </Typography>

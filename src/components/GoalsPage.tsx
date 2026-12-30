@@ -99,12 +99,12 @@ function Line({ label, value, share, color, onClick }: { label: string; value: s
   return (
     <ButtonBase onClick={onClick} sx={{ display: 'block', width: '100%', textAlign: 'left', borderRadius: 1 }}>
       <Stack direction="row" sx={{ alignItems: 'baseline', gap: 1, mb: 0.5 }}>
-        <Typography variant="body2" sx={{ fontWeight: 700, flexGrow: 1 }}>
+        <Typography variant="body2" sx={{ fontWeight: 600, flexGrow: 1 }}>
           {label}
         </Typography>
         <Typography variant="body2">{value}</Typography>
       </Stack>
-      <AnimatedBar value={share * 100} height={14} color={color} />
+      <AnimatedBar value={share * 100} color={color} />
     </ButtonBase>
   );
 }
@@ -127,7 +127,7 @@ function ThisWeek() {
     <Card>
       <CardContent>
         <Stack spacing={1.75}>
-          <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '1.35rem', lineHeight: 1.2 }}>{t('This week')}</Typography>
+          <Typography sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: '1.35rem', lineHeight: 1.2 }}>{t('This week')}</Typography>
           {week && <Line label={t('Kilometres')} value={of(kmText(week.actualKm), kmText(week.plannedKm))} share={week.plannedKm ? week.actualKm / week.plannedKm : 0} color={C.run} onClick={() => navigate('/training')} />}
           {strength.length > 0 && <Line label={t('Strength')} value={of(done, strength.length)} share={done / strength.length} color={C.ink} onClick={() => navigate('/training')} />}
           {s && <Line label={t('Days with enough protein')} value={of(good, 7)} share={good / 7} color={C.accent} onClick={() => navigate('/nutrition')} />}
@@ -170,14 +170,14 @@ function Weight({ goals, weights, onEdit }: { goals: Goals; weights: WeightEntry
     body = (
       <>
         <Stack direction="row" sx={{ alignItems: 'baseline', gap: 1 }}>
-          <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '2.07rem', flexGrow: 1 }}>{now ? kg(now.kg) : '–'}</Typography>
+          <Typography sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: '2.07rem', flexGrow: 1 }}>{now ? kg(now.kg) : '–'}</Typography>
           {next && (
             <Typography variant="body2">
               {t('Goal: {kg} by {date}', { kg: kg(next.kg), date: formatDate(next.by, { day: 'numeric', month: 'short' }) })}
             </Typography>
           )}
         </Stack>
-        {next && now && <AnimatedBar value={Math.max(0, Math.min(1, share)) * 100} height={14} color={C.accent} />}
+        {next && now && <AnimatedBar value={Math.max(0, Math.min(1, share)) * 100} color={C.accent} />}
         <Typography variant="caption" color="text.secondary">
           {now ? t(now.n === 1 ? 'From 1 reading this week. The average counts from 3 readings on.' : now.n < 3 ? 'From {n} readings this week. The average counts from 3 readings on.' : 'Weekly average of {n} readings', { n: now.n }) : t('No reading yet. Weigh yourself in the morning before breakfast.')}
         </Typography>
@@ -196,7 +196,7 @@ function Weight({ goals, weights, onEdit }: { goals: Goals; weights: WeightEntry
     <Card>
       <CardContent>
         <Stack spacing={1.25}>
-          <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '1.35rem', lineHeight: 1.2 }}>{t('Weight')}</Typography>
+          <Typography sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: '1.35rem', lineHeight: 1.2 }}>{t('Weight')}</Typography>
           {body}
           {(goals.weight.length > 0 || weights.length > 0) && <WeighIn weights={weights} />}
           {error && <Alert severity="error">{error}</Alert>}
@@ -211,7 +211,7 @@ function Weight({ goals, weights, onEdit }: { goals: Goals; weights: WeightEntry
                 <Typography variant="body2" sx={{ flexGrow: 1 }}>
                   {day(w.id)}
                 </Typography>
-                <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                <Typography variant="body2" sx={{ fontWeight: 600 }}>
                   {kg(w.kg)}
                 </Typography>
                 <IconButton size="small" onClick={() => void run(() => act.removeWeight(w.id))} aria-label={t('Delete')}>
@@ -233,7 +233,7 @@ function PlayLink() {
         <Badge color="error" badgeContent={n}>
           <GiftIcon color="secondary" />
         </Badge>
-        <Typography sx={{ fontWeight: 700, flexGrow: 1 }}>{t('Challenges & gifts')}</Typography>
+        <Typography sx={{ fontWeight: 600, flexGrow: 1 }}>{t('Challenges & gifts')}</Typography>
         <ChevronRight fontSize="small" color="action" />
       </ButtonBase>
     </Card>

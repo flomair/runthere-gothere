@@ -66,7 +66,7 @@ export function WikipediaList({ items, loading, journeyId }: { items: Surroundin
             ) : undefined
           }
         >
-          <ListItemButton component="a" href={a.url} target="_blank" rel="noopener" sx={{ borderRadius: '6px', alignItems: 'flex-start' }}>
+          <ListItemButton component="a" href={a.url} target="_blank" rel="noopener" sx={{ borderRadius: '10px', alignItems: 'flex-start' }}>
             <ListItemAvatar>
               <Avatar variant="rounded" src={a.thumbUrl} sx={{ width: 56, height: 56, mr: 1.5 }}>
                 W

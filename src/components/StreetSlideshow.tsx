@@ -126,13 +126,13 @@ export default function StreetSlideshow({ open, onClose, points, cum, doneM, jou
 
         {/* top bar */}
         <Stack direction="row" sx={{ position: 'absolute', top: 10, left: 10, right: 10, gap: 1, alignItems: 'flex-start' }}>
-          <Box sx={{ ...glass, px: 1.5, py: 0.75, borderRadius: '6px', minWidth: 0, flexGrow: 1, maxWidth: 520 }}>
+          <Box sx={{ ...glass, px: 1.5, py: 0.75, borderRadius: '10px', minWidth: 0, flexGrow: 1, maxWidth: 520 }}>
             <Typography variant="overline" sx={{ lineHeight: 1.4, opacity: 0.8, display: 'block' }}>
               {t('Along the route')} · {title}
             </Typography>
             {frame ? (
               <>
-                <Typography sx={{ fontWeight: 700, lineHeight: 1.25 }}>
+                <Typography sx={{ fontWeight: 600, lineHeight: 1.25 }}>
                   {km(frame.atM)}
                   {frame.photo.takenAt ? ` · ${formatDate(frame.photo.takenAt, { year: 'numeric', month: 'short' })}` : ''}
                 </Typography>
@@ -164,7 +164,7 @@ export default function StreetSlideshow({ open, onClose, points, cum, doneM, jou
         )}
 
         {/* bottom bar: progress segments, play, range */}
-        <Box sx={{ ...glass, position: 'absolute', left: { xs: 8, sm: 16 }, right: { xs: 8, sm: 16 }, bottom: { xs: 8, sm: 16 }, p: 1.25, borderRadius: '6px' }}>
+        <Box sx={{ ...glass, position: 'absolute', left: { xs: 8, sm: 16 }, right: { xs: 8, sm: 16 }, bottom: { xs: 8, sm: 16 }, p: 1.25, borderRadius: '10px' }}>
           <Stack direction="row" sx={{ gap: 0.5, mb: 1 }}>
             {frames.map((f, i) => (
               <Box key={f.photo.id} onClick={() => setIdx(i)} sx={{ flex: 1, height: 4, borderRadius: 1, bgcolor: 'rgb(255 255 255 / 30%)', overflow: 'hidden', cursor: 'pointer' }}>

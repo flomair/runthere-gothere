@@ -89,7 +89,7 @@ function Main() {
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', pb: BOTTOM_NAV_SPACE, '@media print': { pb: 0 } }}>
       <AppHeader />
-      <Container maxWidth="lg" sx={{ pt: { xs: 1.5, sm: 3 }, px: { xs: 1.5, sm: 3 } }}>
+      <Container maxWidth="lg" sx={{ pt: { xs: 1.5, sm: 3 }, px: { xs: 2, sm: 3 } }}>
         {error && (
           <Alert severity="error" onClose={() => journeyStore.clearError()} sx={{ mb: 2 }}>
             {error}

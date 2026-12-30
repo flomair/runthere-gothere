@@ -37,7 +37,7 @@ export default function SharedJourneys({ onPlanTogether }: { onPlanTogether?: ()
             <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
               <Emoji name="handshake" size={24} badge />
               <Box sx={{ flexGrow: 1 }}>
-                <Typography sx={{ fontWeight: 700 }}>{t('Plan a destination together')}</Typography>
+                <Typography sx={{ fontWeight: 600 }}>{t('Plan a destination together')}</Typography>
                 <Typography variant="body2" color="text.secondary">
                   {t('Pick a target with friends, race there or run it as a relay – with a shared surprise bucket.')}
                 </Typography>
@@ -108,7 +108,7 @@ export default function SharedJourneys({ onPlanTogether }: { onPlanTogether?: ()
                   <Emoji name="bucket" size={15} badge draw={false} />
                   <Typography variant="body2" sx={{ flexGrow: 1, minWidth: 0 }} noWrap>
                     {g.bucket?.toReveal ? (
-                      <Box component="span" sx={{ color: 'secondary.main', fontWeight: 700 }}>
+                      <Box component="span" sx={{ color: 'secondary.main', fontWeight: 600 }}>
                         {t('{n} new for you', { n: g.bucket.toReveal })}
                       </Box>
                     ) : (

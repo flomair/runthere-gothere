@@ -109,7 +109,7 @@ function PlanHero({ season, week, plan }: { season: SeasonWeek[]; week: SeasonWe
         />
       )}
       <Stack direction="row" sx={{ gap: 1, alignItems: 'baseline', justifyContent: 'space-between', mt: 2 }}>
-        <Typography sx={{ fontWeight: 700 }}>
+        <Typography sx={{ fontWeight: 600 }}>
           {idx >= 0 ? t('Week {n} of {total}', { n: idx + 1, total: season.length }) : t('Outside your plan')}
           {week && ` · ${t(PHASE[week.phase])}`}
           {week?.deload && ` · ${t('Lighter week')}`}
@@ -123,6 +123,7 @@ function PlanHero({ season, week, plan }: { season: SeasonWeek[]; week: SeasonWe
             title={`${formatDate(w.weekOf, { day: 'numeric', month: 'short' })} · ${t(PHASE[w.phase])}`}
             sx={{
               flex: 1,
+              borderRadius: '1px',
               height: w.phase === 'race' ? 22 : i === idx ? 20 : 6 + Math.min(10, (w.km / 55) * 10),
               bgcolor: w.phase === 'race' ? C.bandThird : i === idx ? C.bandAccent : C.bandInk,
               opacity: w.phase === 'race' || i <= idx ? 1 : 0.35,
@@ -155,7 +156,7 @@ function WeekPanel({ next, week, plan, today, initialOpen, onWeek }: { next?: Tr
           <ChevronLeft />
         </IconButton>
         <Box sx={{ flexGrow: 1, textAlign: 'center' }}>
-          <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '1.4rem' }}>{days.includes(today) ? t('This week') : t('Week of {week}', { week: formatDate(week.weekOf, { day: 'numeric', month: 'short' }) })}</Typography>
+          <Typography sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: '1.4rem' }}>{days.includes(today) ? t('This week') : t('Week of {week}', { week: formatDate(week.weekOf, { day: 'numeric', month: 'short' }) })}</Typography>
           <Typography variant="caption" color="text.secondary">
             {formatDate(days[0], { day: 'numeric', month: 'short' })} – {formatDate(days[6], { day: 'numeric', month: 'short' })}
           </Typography>
@@ -167,18 +168,20 @@ function WeekPanel({ next, week, plan, today, initialOpen, onWeek }: { next?: Tr
 
       <Box>
           <Stack direction="row" sx={{ alignItems: 'baseline', gap: 0.75 }}>
-            <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '2.2rem', lineHeight: 1.1 }}>{kmText(week.actualKm)}</Typography>
+            <Typography sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: '2.2rem', lineHeight: 1.1 }}>{kmText(week.actualKm)}</Typography>
             <Typography color="text.secondary" sx={{ flexGrow: 1 }}>
               {t('of {km} planned', { km: kmText(week.plannedKm) })}
             </Typography>
-            <Typography sx={{ fontWeight: 700 }}>{t('{done}/{total} done', { done, total: counted.length })}</Typography>
+            <Typography sx={{ fontWeight: 600 }}>{t('{done}/{total} done', { done, total: counted.length })}</Typography>
           </Stack>
-          <AnimatedBar value={week.plannedKm ? Math.min(1, week.actualKm / week.plannedKm) : 0} />
+          <Box sx={{ mt: 1 }}>
+            <AnimatedBar value={week.plannedKm ? (week.actualKm / week.plannedKm) * 100 : 0} />
+          </Box>
       </Box>
 
       {week.note && (
         <Box sx={{ bgcolor: 'action.hover', borderRadius: 1, p: 2, borderLeft: 0 }}>
-          <Typography variant="overline" color="primary" sx={{ fontWeight: 800 }}>
+          <Typography variant="overline" color="primary" sx={{ fontWeight: 600 }}>
             {t('Coach note for this week')}
           </Typography>
           <Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>
@@ -194,14 +197,14 @@ function WeekPanel({ next, week, plan, today, initialOpen, onWeek }: { next?: Tr
           const isToday = d === today;
           return (
             <Stack key={d} direction="row" sx={{ gap: 1.5, alignItems: 'center', minHeight: 64, py: 0.75, borderTop: 1, borderColor: 'divider' }}>
-              <Typography sx={{ width: 58, flexShrink: 0, alignSelf: ses.length > 1 ? 'flex-start' : 'center', pt: ses.length > 1 ? 1.25 : 0, fontFamily: DISPLAY, fontWeight: 700, fontSize: '1.5rem', lineHeight: 1.1, whiteSpace: 'nowrap' }}>
+              <Typography sx={{ width: 58, flexShrink: 0, alignSelf: ses.length > 1 ? 'flex-start' : 'center', pt: ses.length > 1 ? 1.25 : 0, fontFamily: DISPLAY, fontWeight: 600, fontSize: '1.25rem', lineHeight: 1.2, whiteSpace: 'nowrap' }}>
                 <Box component="span" sx={isToday ? { bgcolor: C.accent, color: C.onAccent, borderRadius: '3px', px: 0.5, ml: -0.5 } : undefined}>
                   {formatDate(d, { weekday: 'short' }).replace('.', '')} {Number(d.slice(8))}.
                 </Box>
               </Typography>
               <Stack spacing={1} sx={{ flexGrow: 1, minWidth: 0 }}>
                 {ses.length === 0 && !extra && (
-                  <Typography color="text.secondary" sx={{ pl: '18px' }}>
+                  <Typography color="text.secondary" sx={{ pl: '16px' }}>
                     {t('Rest day')}
                   </Typography>
                 )}
@@ -240,9 +243,9 @@ export function SessionTile({ s, refPace, onOpen, onToggle }: { s: TrainingSessi
   return (
     <Stack direction="row" sx={{ alignItems: 'center', opacity: s.status === 'skipped' ? 0.6 : 1 }}>
       <ButtonBase onClick={onOpen} sx={{ flexGrow: 1, minWidth: 0, justifyContent: 'flex-start', alignItems: 'stretch', textAlign: 'left', py: 0.75, gap: 1.5 }}>
-        <Box title={t(look.label)} sx={{ width: 6, bgcolor: look.color, flexShrink: 0 }} />
+        <Box title={t(look.label)} sx={{ width: 4, borderRadius: '2px', my: 0.25, bgcolor: look.color, flexShrink: 0 }} />
         <Box sx={{ minWidth: 0 }}>
-          <Typography sx={{ fontWeight: 700, fontSize: '1.05rem', lineHeight: 1.25, textDecoration: s.status === 'skipped' ? 'line-through' : 'none', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+          <Typography sx={{ fontWeight: 600, fontSize: '1rem', lineHeight: 1.3, textDecoration: s.status === 'skipped' ? 'line-through' : 'none', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
             {tx(s.title)}
           </Typography>
           <Typography variant="body2" color="text.secondary" noWrap>
@@ -258,9 +261,9 @@ export function SessionTile({ s, refPace, onOpen, onToggle }: { s: TrainingSessi
           onClick={onToggle}
           disabled={auto}
           aria-label={s.status === 'planned' ? t('Mark done') : t('Undo')}
-          sx={{ ml: 1, width: 40, height: 40, border: 2, borderColor: done ? C.accent : C.ink, bgcolor: done ? C.accent : 'transparent', color: done ? C.onAccent : s.status === 'skipped' ? 'text.primary' : 'transparent', '&:hover': { bgcolor: done ? C.accent : 'action.hover' }, '&.Mui-disabled': { color: C.onAccent, bgcolor: C.accent } }}
+          sx={{ ml: 1.5, width: 34, height: 34, p: 0, border: '1.5px solid', '&::after': { content: '""', position: 'absolute', inset: -7 }, borderColor: done ? C.accent : C.outline, bgcolor: done ? C.accent : 'transparent', color: done ? C.onAccent : s.status === 'skipped' ? 'text.primary' : 'transparent', '&:hover': { bgcolor: done ? C.accent : 'action.hover' }, '&.Mui-disabled': { color: C.onAccent, bgcolor: C.accent } }}
         >
-          {s.status === 'skipped' ? <SkipIcon fontSize="small" /> : <CheckIcon fontSize="small" />}
+          {s.status === 'skipped' ? <SkipIcon fontSize="small" /> : <CheckIcon sx={{ fontSize: 16 }} />}
         </IconButton>
       )}
     </Stack>

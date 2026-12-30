@@ -36,7 +36,7 @@ function Sheet({ s, days, ref10kS, onClose, onChange }: { s: TrainingSession; da
         <Stack direction="row" sx={{ alignItems: 'center', mb: 1.5 }}>
           <Stack direction="row" sx={{ alignItems: 'center', gap: 1, flexGrow: 1, opacity: 0.9 }}>
             <Icon fontSize="small" />
-            <Typography variant="body2" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.6 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.6 }}>
               {t(look.label)} · {formatDate(s.date, { weekday: 'long', day: 'numeric', month: 'short' })}
               {s.custom ? ` · ${t('adjusted')}` : ''}
             </Typography>
@@ -45,14 +45,14 @@ function Sheet({ s, days, ref10kS, onClose, onChange }: { s: TrainingSession; da
             <CloseIcon />
           </IconButton>
         </Stack>
-        <Typography component="h2" sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '2.32rem', lineHeight: 1.15 }}>
+        <Typography component="h2" sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: '2.32rem', lineHeight: 1.15 }}>
           {tx(s.title)}
         </Typography>
         <Typography sx={{ mt: 0.5, fontWeight: 600, opacity: 0.92 }}>{sessionMeta(s, ref10kS)}</Typography>
         {s.status !== 'planned' && (
           <Box sx={{ position: 'absolute', right: 20, bottom: -18, bgcolor: s.status === 'done' ? 'success.main' : 'grey.600', color: '#fff', borderRadius: 99, px: 1.5, py: 0.5, display: 'flex', alignItems: 'center', gap: 0.5, boxShadow: 2 }}>
             {s.status === 'done' ? <CheckIcon fontSize="small" /> : <SkipIcon fontSize="small" />}
-            <Typography variant="body2" sx={{ fontWeight: 700 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
               {s.status === 'done' ? t('Session done') : t('Skipped')}
             </Typography>
           </Box>
@@ -62,7 +62,7 @@ function Sheet({ s, days, ref10kS, onClose, onChange }: { s: TrainingSession; da
       <Box sx={{ flexGrow: 1, overflowY: 'auto', px: 2.5, py: 2.5 }}>
         {s.feedback && (
           <Box sx={{ border: 2, borderColor: 'primary.main', borderRadius: 1, p: 1.5, mb: 2.5 }}>
-            <Typography variant="overline" color="primary" sx={{ fontWeight: 800 }}>
+            <Typography variant="overline" color="primary" sx={{ fontWeight: 600 }}>
               {t('Feedback from your coach')}
             </Typography>
             <Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>
@@ -92,7 +92,7 @@ function Sheet({ s, days, ref10kS, onClose, onChange }: { s: TrainingSession; da
                   <Stack key={i} direction="row" sx={{ gap: 1.5, py: 1.25, borderBottom: 1, borderColor: 'divider' }}>
                     <Box sx={{ width: 6, borderRadius: 1, bgcolor: ZONE[b.work.intensity].color, flexShrink: 0 }} />
                     <Box sx={{ flexGrow: 1 }}>
-                      <Typography sx={{ fontWeight: 700 }}>{blockTitle(b)}</Typography>
+                      <Typography sx={{ fontWeight: 600 }}>{blockTitle(b)}</Typography>
                       <Typography variant="body2" color="text.secondary">
                         {t(ZONE[b.work.intensity].label)}
                         {pace ? ` · ${pace}` : ''}
@@ -113,7 +113,7 @@ function Sheet({ s, days, ref10kS, onClose, onChange }: { s: TrainingSession; da
 
         {s.actual && (
           <Box sx={{ border: 2, borderColor: 'success.main', borderRadius: 1, p: 1.5, mb: 2 }}>
-            <Typography variant="overline" sx={{ color: 'success.main', fontWeight: 800 }}>
+            <Typography variant="overline" sx={{ color: 'success.main', fontWeight: 600 }}>
               {t('Your run on Strava')}
             </Typography>
             <Stack direction="row" sx={{ gap: 1 }}>
@@ -201,10 +201,10 @@ function Sheet({ s, days, ref10kS, onClose, onChange }: { s: TrainingSession; da
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <Box sx={{ flex: 1, minWidth: 0 }}>
-      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: 700 }}>
+      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: 600 }}>
         {label}
       </Typography>
-      <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '1.52rem', lineHeight: 1.2 }} noWrap>
+      <Typography sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: '1.52rem', lineHeight: 1.2 }} noWrap>
         {value}
       </Typography>
     </Box>
@@ -225,7 +225,7 @@ function ExerciseRow({ e, done, kg, onToggle, onKg }: { e: Exercise; done: boole
     <Stack direction="row" sx={{ alignItems: 'flex-start', gap: 0.5, py: 1, borderBottom: 1, borderColor: 'divider' }}>
       <Checkbox checked={done} onChange={(_, v) => onToggle(v)} sx={{ mt: -0.5 }} slotProps={{ input: { 'aria-label': t(e.name) } }} />
       <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-        <Typography sx={{ fontWeight: 700, textDecoration: done ? 'line-through' : 'none' }}>{t(e.name)}</Typography>
+        <Typography sx={{ fontWeight: 600, textDecoration: done ? 'line-through' : 'none' }}>{t(e.name)}</Typography>
         <Typography variant="body2" sx={{ fontWeight: 600 }}>
           {e.sets > 1 ? `${e.sets} × ${reps}` : reps}
         </Typography>
@@ -250,7 +250,7 @@ function ExerciseRow({ e, done, kg, onToggle, onKg }: { e: Exercise; done: boole
             )}
             {mistakes && mistakes.length > 0 && (
               <>
-                <Typography variant="caption" sx={{ display: 'block', fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.5, mt: 1 }}>
+                <Typography variant="caption" sx={{ display: 'block', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5, mt: 1 }}>
                   {t('Watch out for')}
                 </Typography>
                 {mistakes.map((x, i) => (
@@ -261,7 +261,7 @@ function ExerciseRow({ e, done, kg, onToggle, onKg }: { e: Exercise; done: boole
               </>
             )}
             {video && (
-              <Link href={video} target="_blank" rel="noopener" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, mt: 1, fontWeight: 700 }}>
+              <Link href={video} target="_blank" rel="noopener" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, mt: 1, fontWeight: 600 }}>
                 {e.video ? t('Watch the video') : t('Find videos on YouTube')} <OpenInNew sx={{ fontSize: 14 }} />
               </Link>
             )}

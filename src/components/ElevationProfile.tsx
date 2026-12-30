@@ -148,14 +148,14 @@ export default function ElevationProfile({ profile, loading, error, doneM, highl
                   bgcolor: 'background.paper',
                   border: 1,
                   borderColor: 'divider',
-                  borderRadius: '6px',
+                  borderRadius: '10px',
                   px: 1,
                   py: 0.5,
                   pointerEvents: 'none',
                   boxShadow: 2,
                 }}
               >
-                <Typography variant="caption" sx={{ display: 'block', fontWeight: 700 }}>
+                <Typography variant="caption" sx={{ display: 'block', fontWeight: 600 }}>
                   {Math.round(geo.elevAt(hover))} m
                 </Typography>
                 <Typography variant="caption" color="text.secondary">

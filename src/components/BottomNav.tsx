@@ -16,7 +16,7 @@ const TABS: { value: TopTab; path: string; label: string; icon: ReactElement }[]
 ];
 
 /** Room a page (and its snackbars) must leave at the bottom so the bar covers nothing. */
-export const BOTTOM_NAV_SPACE = 'calc(92px + env(safe-area-inset-bottom))';
+export const BOTTOM_NAV_SPACE = 'calc(80px + env(safe-area-inset-bottom))';
 
 /** The app's main areas: a flat bar at the foot of every page. Tapping the current tab goes back to its start, or to the top. */
 export default function BottomNav({ value }: { value: TopTab | null }) {
@@ -31,12 +31,14 @@ export default function BottomNav({ value }: { value: TopTab | null }) {
         left: 0,
         right: 0,
         bottom: 0,
-        pb: 'env(safe-area-inset-bottom)',
+        // the home indicator needs less room than iOS reserves
+        pb: 'max(0px, calc(env(safe-area-inset-bottom) - 12px))',
         // above the page and the header, below sheets and dialogs
         zIndex: 1150,
         display: 'flex',
         justifyContent: 'center',
-        borderTop: '3px solid var(--rtgt-ink)',
+        borderTop: 1,
+        borderColor: 'divider',
         bgcolor: 'background.default',
       }}
     >
@@ -52,19 +54,20 @@ export default function BottomNav({ value }: { value: TopTab | null }) {
               flex: 1,
               maxWidth: 200,
               minWidth: 0,
-              height: 66,
+              position: 'relative',
+              height: 58,
               flexDirection: 'column',
-              gap: 0.5,
-              color: on ? 'primary.contrastText' : 'text.primary',
-              bgcolor: on ? 'primary.main' : 'transparent',
-              boxShadow: on ? `inset 0 5px 0 ${C.accent}` : 'none',
-              transition: 'background-color .2s ease, color .2s ease',
+              gap: '3px',
+              color: on ? 'text.primary' : 'text.secondary',
+              // a short mark above the current tab
+              '&::before': { content: '""', position: 'absolute', top: -1, width: 32, height: 3, borderRadius: '0 0 3px 3px', bgcolor: C.accent, opacity: on ? 1 : 0, transition: 'opacity .2s ease' },
+              '& svg': { fontSize: 21 },
             }}
           >
             <Badge color="error" badgeContent={x.value === 'goals' ? gifts : 0}>
               {x.icon}
             </Badge>
-            <Typography component="span" noWrap sx={{ fontSize: '0.82rem', fontWeight: on ? 700 : 600, lineHeight: 1, maxWidth: '100%' }}>
+            <Typography component="span" noWrap sx={{ fontSize: '0.75rem', fontWeight: on ? 600 : 500, lineHeight: 1.35, maxWidth: '100%' }}>
               {t(x.label)}
             </Typography>
           </ButtonBase>

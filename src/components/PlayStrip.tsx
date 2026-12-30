@@ -50,7 +50,7 @@ function Tile({ bg, eyebrow, title, sub, children, onClick, progress, emoji, lig
         width: { xs: 236, sm: 'auto' },
         minHeight: 150,
         p: 2,
-        borderRadius: '6px',
+        borderRadius: '10px',
         background: bg,
         color: light ? 'text.primary' : '#fff',
         border: light ? '1.5px dashed' : 'none',
@@ -73,8 +73,8 @@ function Tile({ bg, eyebrow, title, sub, children, onClick, progress, emoji, lig
       >
         <Emoji name={emoji} size={34} color={light ? undefined : '#fff'} idle />
       </Box>
-      <Typography sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', opacity: 0.85, pr: 7 }} noWrap>{eyebrow}</Typography>
-      <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '1.4rem', lineHeight: 1.2, mt: 0.5, pr: 6, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+      <Typography sx={{ fontSize: 11, fontWeight: 600, letterSpacing: '.1em', textTransform: 'uppercase', opacity: 0.85, pr: 7 }} noWrap>{eyebrow}</Typography>
+      <Typography sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: '1.4rem', lineHeight: 1.2, mt: 0.5, pr: 6, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
         {title}
       </Typography>
       {sub && (

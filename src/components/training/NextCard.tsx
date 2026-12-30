@@ -21,18 +21,18 @@ export default function NextCard({ s, today, refPace, onOpen, onDone }: { s: Tra
   const pace = main ? paceText(main, refPace) : null;
   const [, time] = sessionMeta(s, refPace).split(' · ');
   return (
-    <Box sx={{ borderBottom: '3px solid var(--rtgt-ink)' }}>
+    <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
       <ButtonBase onClick={onOpen} sx={{ display: 'block', width: '100%', textAlign: 'left' }}>
         <Box sx={{ pt: 0.5 }}>
           <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
-            <Box component="span" sx={{ bgcolor: C.accent, color: C.onAccent, borderRadius: '3px', px: 1, py: 0.25, fontWeight: 700, fontSize: '0.9rem' }}>
+            <Box component="span" sx={{ bgcolor: C.accent, color: C.onAccent, borderRadius: '6px', px: 1, py: 0.25, fontWeight: 600, fontSize: '0.82rem' }}>
               {dayLabel(s.date, today)}
             </Box>
             <Typography variant="body2" sx={{ fontWeight: 600 }}>
               {t(look.label)}
             </Typography>
           </Stack>
-          <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '2.5rem', lineHeight: 1.05, mt: 0.75 }}>{tx(s.title)}</Typography>
+          <Typography sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: '2rem', lineHeight: 1.1, mt: 0.75 }}>{tx(s.title)}</Typography>
         </Box>
         <Box sx={{ pt: 1.5, pb: 1 }}>
           <Stack direction="row" sx={{ gap: 1 }}>
@@ -40,7 +40,8 @@ export default function NextCard({ s, today, refPace, onOpen, onDone }: { s: Tra
             <Big label={t('Time')} value={time ?? (s.minutes ? t('{n} min', { n: s.minutes }) : '–')} />
             {main ? <Big label={pace ? t('Target pace') : t('Effort')} value={pace ? pace.replace(/ \/.*/, '') : t(ZONE[main].label)} /> : s.exercises ? <Big label={t('Exercises')} value={String(s.exercises.length)} /> : null}
           </Stack>
-          {s.blocks && (
+          {/* a steady run is one block: nothing to see in a chart */}
+          {s.blocks && (s.blocks.length > 1 || (s.blocks[0]?.reps ?? 1) > 1) && (
             <Box sx={{ mt: 1.5 }}>
               <WorkoutChart blocks={s.blocks} ref10kS={refPace} height={56} />
             </Box>
@@ -80,7 +81,7 @@ function Big({ label, value }: { label: string; value: string }) {
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontWeight: 600 }}>
         {label}
       </Typography>
-      <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 'clamp(1.35rem, 6.4vw, 1.75rem)', lineHeight: 1.2, whiteSpace: 'nowrap' }}>
+      <Typography sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: 'clamp(1.25rem, 5.6vw, 1.5rem)', lineHeight: 1.2, whiteSpace: 'nowrap' }}>
         {value}
       </Typography>
     </Box>

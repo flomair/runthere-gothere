@@ -17,7 +17,7 @@ export default function HeroSurface({ children, sx, ...rest }: BoxProps & { seed
       sx={{
         position: 'relative',
         overflow: 'hidden',
-        borderRadius: '6px',
+        borderRadius: '10px',
         color: '#fff',
         background: C.heroBg,
         isolation: 'isolate',

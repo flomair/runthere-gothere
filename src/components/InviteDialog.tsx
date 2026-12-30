@@ -79,13 +79,13 @@ export default function InviteDialog({ open, onClose, journey }: { open: boolean
           <Stack spacing={2.5} sx={{ pt: 1 }}>
             <ToggleButtonGroup exclusive fullWidth value={mode} onChange={(_, v) => v && setMode(v)}>
               <ToggleButton value="race" sx={{ flexDirection: 'column', py: 1.5 }}>
-                <Typography sx={{ fontWeight: 700 }}>{t('🏁 Race')}</Typography>
+                <Typography sx={{ fontWeight: 600 }}>{t('🏁 Race')}</Typography>
                 <Typography variant="caption" color="text.secondary">
                   {t('Everyone runs the whole route. Who arrives first?')}
                 </Typography>
               </ToggleButton>
               <ToggleButton value="relay" sx={{ flexDirection: 'column', py: 1.5 }}>
-                <Typography sx={{ fontWeight: 700 }}>{t('🤝 Relay')}</Typography>
+                <Typography sx={{ fontWeight: 600 }}>{t('🤝 Relay')}</Typography>
                 <Typography variant="caption" color="text.secondary">
                   {t('All kilometres add up. Get there as a team.')}
                 </Typography>

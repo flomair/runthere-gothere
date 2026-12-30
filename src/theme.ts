@@ -2,7 +2,7 @@ import { createTheme } from '@mui/material/styles';
 import { SCHEMES, type SchemeId, type Side } from './schemes';
 
 /**
- * Design "race bib": a coloured header band with white bibs, rules instead of shadows, tight corners,
+ * Design "race bib": a coloured header band with white bibs, fine lines instead of shadows,
  * big numbers in Barlow Condensed and everything else in Barlow. The colours come from the chosen
  * scheme (schemes.ts). Its accent only marks what matters: today, fast sessions, done, progress.
  */
@@ -26,6 +26,10 @@ export const C = {
   ink: 'var(--rtgt-ink)',
   accent: 'var(--rtgt-accent)',
   onAccent: 'var(--rtgt-on-accent)',
+  /** outline of an empty tick */
+  outline: 'color-mix(in srgb, var(--rtgt-ink) 38%, transparent)',
+  /** unfilled part of a bar on the page */
+  rail: 'color-mix(in srgb, var(--rtgt-ink) 11%, transparent)',
   run: 'var(--rtgt-run)',
   onRun: 'var(--rtgt-on-run)',
   bandTrack: 'var(--rtgt-band-track)',
@@ -79,18 +83,19 @@ const make = (id: SchemeId) => {
     light: { palette: { ...palette(light), success: { main: '#0F7F69', contrastText: '#fff' }, info: { main: '#3D6FA8' } } },
     dark: { palette: { ...palette(dark), success: { main: '#4FD1B5', contrastText: '#10244A' }, info: { main: '#7FA7D6' } } },
   },
-  shape: { borderRadius: 6 },
+  shape: { borderRadius: 10 },
   typography: {
     fontFamily: SANS,
-    fontWeightRegular: 500,
-    h1: { fontFamily: DISPLAY, fontWeight: 800, letterSpacing: '-0.005em' },
-    h2: { fontFamily: DISPLAY, fontWeight: 800, letterSpacing: '-0.005em' },
-    h3: { fontFamily: DISPLAY, fontWeight: 800, letterSpacing: '-0.005em' },
-    h4: { fontFamily: DISPLAY, fontWeight: 800, letterSpacing: '-0.005em' },
-    h5: { fontFamily: DISPLAY, fontWeight: 700, letterSpacing: 0, fontSize: '1.9rem', lineHeight: 1.15 },
-    h6: { fontFamily: DISPLAY, fontWeight: 700, letterSpacing: 0, fontSize: '1.4rem', lineHeight: 1.2 },
-    subtitle2: { fontWeight: 650 },
-    overline: { fontWeight: 650, letterSpacing: '0.12em', fontSize: '0.7rem' },
+    fontWeightRegular: 400,
+    fontWeightBold: 600,
+    h1: { fontFamily: DISPLAY, fontWeight: 600, letterSpacing: '-0.005em' },
+    h2: { fontFamily: DISPLAY, fontWeight: 600, letterSpacing: '-0.005em' },
+    h3: { fontFamily: DISPLAY, fontWeight: 600, letterSpacing: '-0.005em' },
+    h4: { fontFamily: DISPLAY, fontWeight: 600, letterSpacing: '-0.005em' },
+    h5: { fontFamily: DISPLAY, fontWeight: 600, letterSpacing: 0, fontSize: '1.7rem', lineHeight: 1.15 },
+    h6: { fontFamily: DISPLAY, fontWeight: 600, letterSpacing: 0, fontSize: '1.3rem', lineHeight: 1.2 },
+    subtitle2: { fontWeight: 600 },
+    overline: { fontWeight: 600, letterSpacing: '0.12em', fontSize: '0.7rem' },
     button: { textTransform: 'none', fontWeight: 600, letterSpacing: '0' },
   },
   components: {
@@ -106,7 +111,7 @@ const make = (id: SchemeId) => {
       defaultProps: { elevation: 0 },
       styleOverrides: {
         root: ({ theme }) => ({
-          borderRadius: 6,
+          borderRadius: 10,
           border: '1px solid',
           borderColor: theme.vars ? theme.vars.palette.divider : theme.palette.divider,
           boxShadow: 'none',
@@ -120,14 +125,14 @@ const make = (id: SchemeId) => {
       defaultProps: { disableElevation: true },
       styleOverrides: {
         root: {
-          borderRadius: 6,
+          borderRadius: 10,
           paddingInline: 18,
           transition: 'transform .15s ease, background-color .2s ease, box-shadow .2s ease',
           '&:active': { transform: 'scale(0.97)' },
           variants: [
             { props: { size: 'small' }, style: { paddingInline: 12 } },
             { props: { size: 'large' }, style: { paddingInline: 24, minHeight: 48 } },
-            { props: { variant: 'outlined' }, style: { borderWidth: 2, borderColor: 'currentColor', '&:hover': { borderWidth: 2 } } },
+            { props: { variant: 'outlined' }, style: { borderColor: 'color-mix(in srgb, currentColor 35%, transparent)', '&:hover': { borderColor: 'currentColor' } } },
           ],
         },
       },
@@ -140,7 +145,7 @@ const make = (id: SchemeId) => {
       styleOverrides: {
         root: {
           fontWeight: 600,
-          borderRadius: 4,
+          borderRadius: 6,
           variants: [
             // filled chips: soft tint
             { props: { variant: 'filled', color: 'default' }, style: { backgroundColor: 'color-mix(in srgb, var(--rtgt-run) 16%, transparent)', color: 'inherit' } },
@@ -151,21 +156,21 @@ const make = (id: SchemeId) => {
     },
     MuiToggleButton: { styleOverrides: { root: { textTransform: 'none', fontWeight: 600 } } },
     MuiTab: { styleOverrides: { root: { textTransform: 'none', fontWeight: 600, fontSize: '0.95rem', minHeight: 44 } } },
-    MuiTabs: { styleOverrides: { indicator: { height: 4, backgroundColor: 'var(--rtgt-accent)' } } },
-    MuiLinearProgress: { styleOverrides: { root: { borderRadius: 0, height: 8 }, bar: { borderRadius: 0 } } },
-    MuiDialog: { styleOverrides: { paper: { borderRadius: 8 } } },
+    MuiTabs: { styleOverrides: { indicator: { height: 3, borderRadius: 2, backgroundColor: 'var(--rtgt-accent)' } } },
+    MuiLinearProgress: { styleOverrides: { root: { borderRadius: 4, height: 6 }, bar: { borderRadius: 4 } } },
+    MuiDialog: { styleOverrides: { paper: { borderRadius: 14 } } },
     MuiAppBar: { defaultProps: { elevation: 0 } },
     // above the bottom navigation (BottomNav.tsx)
-    MuiSnackbar: { styleOverrides: { root: { bottom: 'calc(92px + env(safe-area-inset-bottom)) !important' } } },
+    MuiSnackbar: { styleOverrides: { root: { bottom: 'calc(80px + env(safe-area-inset-bottom)) !important' } } },
     MuiAlert: {
       styleOverrides: {
-        root: { borderRadius: 6, alignItems: 'center' },
+        root: { borderRadius: 10, alignItems: 'center' },
         standard: { border: '1px solid var(--mui-palette-divider)' },
       },
     },
     MuiTooltip: { styleOverrides: { tooltip: { borderRadius: 8, fontWeight: 500 } } },
     MuiTextField: { defaultProps: { variant: 'outlined' } },
-    MuiOutlinedInput: { styleOverrides: { root: { borderRadius: 6 } } },
+    MuiOutlinedInput: { styleOverrides: { root: { borderRadius: 10 } } },
   },
 });
 };

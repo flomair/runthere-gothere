@@ -208,11 +208,11 @@ export default function Flyover3D({ open, onClose, points, cum, doneM, title, jo
         {/* inline style: maplibre's stylesheet sets .maplibregl-map { position: relative } */}
         <div ref={setContainer} style={{ position: 'absolute', inset: 0 }} />
         <Stack direction="row" sx={{ position: 'absolute', top: 10, left: 10, right: 60, alignItems: 'flex-start', gap: 1, pointerEvents: 'none' }}>
-          <Box sx={{ px: 1.5, py: 0.75, borderRadius: '6px', bgcolor: 'rgb(0 0 0 / 55%)', color: '#fff', backdropFilter: 'blur(6px)', minWidth: 0 }}>
+          <Box sx={{ px: 1.5, py: 0.75, borderRadius: '10px', bgcolor: 'rgb(0 0 0 / 55%)', color: '#fff', backdropFilter: 'blur(6px)', minWidth: 0 }}>
             <Typography variant="overline" sx={{ lineHeight: 1.4, opacity: 0.8, display: 'block' }}>
               {t('3D flyover')}
             </Typography>
-            <Typography sx={{ fontWeight: 700, lineHeight: 1.2 }} noWrap>
+            <Typography sx={{ fontWeight: 600, lineHeight: 1.2 }} noWrap>
               {title}
             </Typography>
             <Typography variant="caption" sx={{ opacity: 0.85 }}>
@@ -235,7 +235,7 @@ export default function Flyover3D({ open, onClose, points, cum, doneM, title, jo
             right: { xs: 8, sm: 16 },
             bottom: { xs: 8, sm: 16 },
             p: 1.25,
-            borderRadius: '6px',
+            borderRadius: '10px',
             bgcolor: 'rgb(10 18 26 / 72%)',
             backdropFilter: 'blur(8px)',
             color: '#fff',

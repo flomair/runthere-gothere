@@ -82,7 +82,7 @@ export function AddPrizeDialog({ open, onClose, groupId }: { open: boolean; onCl
             {TIERS.map((x) => (
               <ToggleButton key={x} value={x} sx={{ flexDirection: 'column', textTransform: 'none', py: 1 }}>
                 <Emoji name={TIER_STYLE[x].emoji} size={26} color="inherit" />
-                <Box sx={{ fontWeight: 700 }}>{t(TIER_STYLE[x].label)}</Box>
+                <Box sx={{ fontWeight: 600 }}>{t(TIER_STYLE[x].label)}</Box>
               </ToggleButton>
             ))}
           </ToggleButtonGroup>
@@ -181,10 +181,10 @@ function RevealDialog({ open, onClose, groupId, won }: { open: boolean; onClose:
           ) : (
             <motion.div key="prize" initial={{ scale: 0.2, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }} style={{ textAlign: 'center', padding: 16 }}>
               <Emoji name={style!.emoji} size={56} color="#fff" />
-              <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase', fontSize: 13, opacity: 0.95, mt: 1 }}>
+              <Typography sx={{ fontFamily: DISPLAY, fontWeight: 600, letterSpacing: '.12em', textTransform: 'uppercase', fontSize: 13, opacity: 0.95, mt: 1 }}>
                 {t(`${style!.label} surprise`)}
               </Typography>
-              <Typography sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '1.95rem', lineHeight: 1.2, mt: 0.5 }}>{prize!.title}</Typography>
+              <Typography sx={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: '1.95rem', lineHeight: 1.2, mt: 0.5 }}>{prize!.title}</Typography>
             </motion.div>
           )}
         </AnimatePresence>
@@ -248,7 +248,7 @@ function RevealDialog({ open, onClose, groupId, won }: { open: boolean; onClose:
 function DeliveredPhoto({ groupId, prizeId }: { groupId: string; prizeId: string }) {
   const q = usePrizePhoto(groupId, prizeId, true);
   if (!q.data) return <Skeleton variant="rounded" height={120} />;
-  return <Box component="img" src={q.data} alt="" loading="lazy" sx={{ width: '100%', height: 120, objectFit: 'cover', borderRadius: '6px', display: 'block' }} />;
+  return <Box component="img" src={q.data} alt="" loading="lazy" sx={{ width: '100%', height: 120, objectFit: 'cover', borderRadius: '10px', display: 'block' }} />;
 }
 
 function RevealedItem({ p, groupId, me }: { p: BucketView['revealed'][number]; groupId: string; me: string }) {
@@ -259,11 +259,11 @@ function RevealedItem({ p, groupId, me }: { p: BucketView['revealed'][number]; g
   const st = TIER_STYLE[p.tier];
   const canDeliver = p.status === 'drawn' && (p.drawnBy === me || p.addedBy === me);
   return (
-    <Box sx={{ p: 1.25, borderRadius: '6px', border: 1, borderColor: 'divider' }}>
+    <Box sx={{ p: 1.25, borderRadius: '10px', border: 1, borderColor: 'divider' }}>
       <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
-        <Box sx={{ width: 40, height: 40, borderRadius: '6px', background: st.bg, display: 'grid', placeItems: 'center', flexShrink: 0 }}><Emoji name={st.emoji} size={22} color="#fff" /></Box>
+        <Box sx={{ width: 40, height: 40, borderRadius: '10px', background: st.bg, display: 'grid', placeItems: 'center', flexShrink: 0 }}><Emoji name={st.emoji} size={22} color="#fff" /></Box>
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-          <Typography sx={{ fontWeight: 700 }} noWrap>
+          <Typography sx={{ fontWeight: 600 }} noWrap>
             {p.title}
           </Typography>
           <Typography variant="caption" color="text.secondary" component="div">
@@ -359,14 +359,14 @@ export default function BucketCard({ group }: { group: Group }) {
 
             {b.toReveal.length > 0 && (
               <Box>
-                <Typography variant="overline" color="secondary" sx={{ fontWeight: 800 }}>
+                <Typography variant="overline" color="secondary" sx={{ fontWeight: 600 }}>
                   {t('New for you')}
                 </Typography>
                 <Stack spacing={1}>
                   {b.toReveal.map((p) => (
-                    <Stack key={p.id} direction="row" spacing={1.25} sx={{ alignItems: 'center', p: 1, pl: 1.5, borderRadius: '6px', background: TIER_STYLE[p.tier].bg, color: '#fff' }}>
+                    <Stack key={p.id} direction="row" spacing={1.25} sx={{ alignItems: 'center', p: 1, pl: 1.5, borderRadius: '10px', background: TIER_STYLE[p.tier].bg, color: '#fff' }}>
                       <Emoji name="gift" size={22} color="#fff" idle />
-                      <Typography sx={{ fontWeight: 800, flexGrow: 1 }}>{t('You won a {tier} surprise!', { tier: t(TIER_STYLE[p.tier].label).toLowerCase() })}</Typography>
+                      <Typography sx={{ fontWeight: 600, flexGrow: 1 }}>{t('You won a {tier} surprise!', { tier: t(TIER_STYLE[p.tier].label).toLowerCase() })}</Typography>
                       <Button size="small" variant="contained" sx={{ bgcolor: '#fff', color: '#10244A', backgroundImage: 'none', '&:hover': { bgcolor: '#fff' } }} onClick={() => setOpening(p)}>
                         {t('Reveal')}
                       </Button>
@@ -377,7 +377,7 @@ export default function BucketCard({ group }: { group: Group }) {
             )}
 
             <Box>
-              <Typography variant="overline" color="text.secondary" sx={{ fontWeight: 700 }}>
+              <Typography variant="overline" color="text.secondary" sx={{ fontWeight: 600 }}>
                 {t('How surprises are handed out')}
               </Typography>
               <Typography variant="body2" color="text.secondary">
@@ -388,10 +388,10 @@ export default function BucketCard({ group }: { group: Group }) {
                   {unused.map((d) => {
                     const odds = tierOdds(d.boost, b.counts);
                     return (
-                      <Stack key={d.id} direction="row" spacing={1.25} sx={{ alignItems: 'center', p: 1, pl: 1.5, borderRadius: '6px', bgcolor: 'action.hover' }}>
+                      <Stack key={d.id} direction="row" spacing={1.25} sx={{ alignItems: 'center', p: 1, pl: 1.5, borderRadius: '10px', bgcolor: 'action.hover' }}>
                         <Emoji name={SOURCE_EMOJI[d.source]} size={20} badge />
                         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-                          <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap>
+                          <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
                             {drawLabel(d)}
                           </Typography>
                           <Typography variant="caption" color="text.secondary">
@@ -412,7 +412,7 @@ export default function BucketCard({ group }: { group: Group }) {
 
             {b.mine.length > 0 && (
               <Box>
-                <Typography variant="overline" color="text.secondary" sx={{ fontWeight: 700 }}>
+                <Typography variant="overline" color="text.secondary" sx={{ fontWeight: 600 }}>
                   {t('Your surprises in the bucket')}
                 </Typography>
                 <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }}>
@@ -433,7 +433,7 @@ export default function BucketCard({ group }: { group: Group }) {
 
             {b.revealed.length > 0 && (
               <Box>
-                <Typography variant="overline" color="text.secondary" sx={{ fontWeight: 700 }}>
+                <Typography variant="overline" color="text.secondary" sx={{ fontWeight: 600 }}>
                   {t('Drawn so far')}
                 </Typography>
                 <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
