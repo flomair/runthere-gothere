@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Milestone } from '../shared/types';
-import { notify, notifyMilestones, setPushSender } from '../server/push';
+import { deliver, notifyMilestones, setPushSender } from '../server/push';
 import { setRepo } from '../server/repo';
 import { memoryRepo } from '../server/repo-memory';
 import { bearer, fakeVerify, req } from './helpers';
@@ -44,7 +44,7 @@ describe('push notifications', () => {
 
     const test = await import('../routes/push/test');
     const r = await test.POST(req('/api/push/test', { method: 'POST', headers: bearer('me', 'me@example.com') }));
-    expect(await r.json()).toEqual({ sent: 1 });
+    expect(await r.json()).toEqual({ devices: 1, sent: 1, errors: [] });
     expect(sent[0].data.title).toContain('Benachrichtigungen');
 
     const bad = await push.POST(req('/api/push', { method: 'POST', headers: bearer('me', 'me@example.com'), json: { token: 'x' } }));
@@ -54,7 +54,7 @@ describe('push notifications', () => {
   it('forgets devices FCM no longer knows', async () => {
     await store.addPushToken('me', TOKEN_A);
     await store.addPushToken('me', TOKEN_B);
-    expect(await notify('me', { title: 'Hi', body: 'there' })).toBe(1);
+    expect(await deliver('me', { title: 'Hi', body: 'there' })).toEqual({ devices: 2, sent: 1, errors: ['messaging/registration-token-not-registered'] });
     expect((await store.getUser('me'))?.pushTokens).toEqual([TOKEN_A]);
   });
 

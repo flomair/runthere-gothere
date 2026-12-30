@@ -36,20 +36,47 @@ export const setPushSender = (s: PushSender | null) => {
 
 const DEAD = /registration-token-not-registered|invalid-registration-token|invalid-argument|mismatched-credential/;
 
-/** Send to every device of the user; forgets devices FCM says are gone. Never throws. */
-export async function notify(uid: string, msg: PushMessage): Promise<number> {
+export interface Delivery {
+  /** Devices signed up before sending. */
+  devices: number;
+  sent: number;
+  /** Reasons for devices that were not reached, e.g. "messaging/registration-token-not-registered". */
+  errors: string[];
+}
+
+/** Send to every device of the user and say how it went; forgets devices FCM says are gone. Never throws. */
+export async function deliver(uid: string, msg: PushMessage): Promise<Delivery> {
+  let devices = 0;
   try {
     const tokens = (await repo.getUser(uid))?.pushTokens ?? [];
-    if (!tokens.length) return 0;
+    devices = tokens.length;
+    if (!devices) return { devices, sent: 0, errors: [] };
     const data = Object.fromEntries(Object.entries({ ...msg, url: msg.url ?? '/' }).filter(([, v]) => v != null).map(([k, v]) => [k, String(v).slice(0, 1000)]));
     const results = await sender(tokens, data);
-    const dead = results.filter((r) => !r.ok && DEAD.test(r.code ?? '')).map((r) => r.token);
+    const failed = results.filter((r) => !r.ok);
+    const dead = failed.filter((r) => DEAD.test(r.code ?? '')).map((r) => r.token);
     if (dead.length) await repo.removePushTokens(uid, dead);
-    return results.filter((r) => r.ok).length;
+    const errors = failed.map((r) => r.code ?? 'unknown');
+    if (errors.length) console.warn('push not delivered', errors.join(', '));
+    return { devices, sent: results.length - failed.length, errors };
   } catch (e) {
     console.error('push failed', e);
-    return 0;
+    return { devices, sent: 0, errors: [e instanceof Error ? e.message : String(e)] };
   }
+}
+
+/** Like deliver, for callers that only need the number of devices reached. */
+export const notify = async (uid: string, msg: PushMessage): Promise<number> => (await deliver(uid, msg)).sent;
+
+/** The test notification to all of the user's devices. */
+export async function sendTest(uid: string): Promise<Delivery> {
+  const de = (await repo.getUser(uid))?.pushLang === 'de';
+  return deliver(uid, {
+    title: de ? '🏃 Benachrichtigungen sind an' : '🏃 Notifications are on',
+    body: de ? 'Du hörst von uns, wenn du einen Meilenstein erreichst oder Freunde reagieren.' : "You'll hear from us when you reach a milestone or friends cheer you on.",
+    url: '/',
+    tag: 'test',
+  });
 }
 
 const ICON: Record<Milestone['kind'], string> = { waypoint: '📍', distance: '🏃', halfway: '⚖️', border: '🛂', finish: '🏁' };

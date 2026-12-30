@@ -1204,4 +1204,8 @@ export const DE: Record<string, string> = {
   "No goals yet.": "Noch keine Ziele.",
   "Notification in the morning": "Mitteilung am Morgen",
   "Sessions and dinner of the day": "Einheiten und Abendessen des Tages",
+  "Send a test notification": "Testnachricht senden",
+  "Sent. If nothing shows up, check the notification settings and focus mode of your phone.": "Gesendet. Falls nichts erscheint, prüfe die Mitteilungen in den Einstellungen deines Telefons und den Fokus-Modus.",
+  "Not delivered: {error}": "Nicht zugestellt: {error}",
+  "No device is signed up. Turn notifications off and on again in the account menu.": "Kein Gerät angemeldet. Schalte die Benachrichtigungen im Profilmenü aus und wieder an.",
 };

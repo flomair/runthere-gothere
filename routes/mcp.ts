@@ -2,6 +2,7 @@ import { type User, hasArea, requireUser } from '../server/access.js';
 import { HttpError, json, originOf } from '../server/http.js';
 import { goalsResponse, logWeight, saveGoals } from '../server/goals.js';
 import { repo } from '../server/repo.js';
+import { sendTest } from '../server/push.js';
 import { weeklyMeans } from '../shared/goals.js';
 import { syncIntervals } from '../server/intervals.js';
 import { deleteItem, lookupBarcode, nutritionResponse, saveFood, saveMeals, saveRecipe, saveSettings } from '../server/nutrition.js';
@@ -85,6 +86,11 @@ const TOOLS = [
   {
     name: 'list_strava_routes',
     description: "The runner's saved Strava routes (id, name, km, elevation, type 2 = run) to link to runs with update_session.route.",
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'send_test_notification',
+    description: "Send the app's fixed test notification to the account owner's own devices. Returns how many devices are signed up, how many were reached and why others were not. Only when he asks for it.",
     inputSchema: { type: 'object', properties: {} },
   },
 ] as const;
@@ -254,6 +260,8 @@ async function callTool(user: User, name: string, a: Args): Promise<unknown> {
       const routes = await listRoutes(tokens, doc.strava.athleteId);
       return { routes: routes.map(({ polyline: _p, ...r }) => r) };
     }
+    case 'send_test_notification':
+      return sendTest(user.uid);
     case 'get_nutrition': {
       const r = await nutritionResponse(user.uid, isIsoDate(a.week) ? a.week : localToday(null));
       const people = r.settings?.people ?? [];
