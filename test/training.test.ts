@@ -86,6 +86,54 @@ describe('season skeleton', () => {
   });
 });
 
+describe('checkpoint, long-run rule and running holidays', () => {
+  const flo: TrainingPlan = {
+    ...berlin,
+    startDate: '2026-11-30',
+    startKm: 12,
+    blackouts: [{ from: '2027-07-26', to: '2027-08-15', running: true }],
+    checkpoint: { from: '2027-02-01', km: 28, longKm: 9.9, mondayStart: true, shortReps: true },
+  };
+  const season = buildSeason(flo);
+  const from = season.findIndex((w) => w.weekOf === '2027-02-01');
+
+  it('continues from what the runner can do, no long run over 110 % of the last three weeks', () => {
+    expect(season[from].longKm).toBeLessThanOrEqual(11);
+    let recent = [9.9];
+    for (const w of season.slice(from)) {
+      if (w.phase !== 'race' && w.phase !== 'recovery') expect(w.longKm, w.weekOf).toBeLessThanOrEqual(Math.max(...recent) * 1.1 + 0.26);
+      recent = [...recent, w.longKm].slice(-3);
+    }
+    expect(Math.max(...season.filter((w) => w.phase !== 'race').map((w) => w.longKm))).toBeLessThanOrEqual(30);
+  });
+
+  it('runs on Mon, Wed, Fri and Sun with the hard session and legs on Wednesday', () => {
+    const s = planWeek(season[from], from);
+    expect(s.filter((x) => x.kind === 'run').map((x) => x.date)).toEqual(['2027-02-01', '2027-02-03', '2027-02-05', '2027-02-07']);
+    expect(s.find((x) => x.type === 'tempo')).toMatchObject({ date: '2027-02-03', id: '2027-02-01-tue-run' });
+    expect(s.filter((x) => x.kind === 'strength').map((x) => [x.date, x.title.en])).toEqual([['2027-02-01', 'Strength B: upper body & core'], ['2027-02-03', 'Strength A: legs']]);
+    // earlier weeks keep their days
+    expect(planWeek(season[from - 1], from - 1).find((x) => x.id.endsWith('tue-run'))?.date).toBe('2027-01-26');
+  });
+
+  it('keeps long runs in a running holiday', () => {
+    const h = season.filter((w) => w.phase === 'holiday');
+    expect(h).toHaveLength(3);
+    for (const w of h) {
+      expect(w.longKm).toBeGreaterThan(15);
+      expect(planWeek(w, 0).filter((x) => x.kind === 'run')).toHaveLength(3);
+    }
+  });
+
+  it('is kept when a form saves the plan without it, and checked', () => {
+    const base = { races: flo.races, startKm: 12, startLongKm: 8 };
+    const kept = validatePlan({ ...base, blackouts: [{ from: '2027-07-26', to: '2027-08-15' }] }, '2026-12-30', flo);
+    expect(kept).toMatchObject({ checkpoint: flo.checkpoint, blackouts: [{ running: true }] });
+    expect(validatePlan({ ...base, checkpoint: null }, '2026-12-30', flo)).not.toHaveProperty('checkpoint');
+    expect(validatePlan({ ...base, checkpoint: { from: '2027-02-02', km: 28, longKm: 10 } }, '2026-12-30', flo)).toMatch(/Monday/);
+  });
+});
+
 describe('week sessions', () => {
   const season = buildSeason(berlin);
   const idx = (d: string) => season.findIndex((w) => w.weekOf === mondayOf(d));
