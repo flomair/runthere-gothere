@@ -12,6 +12,7 @@ import { Bib, PageBand } from './Bib';
 import GoalsForm, { shortClock } from './GoalsForm';
 import JourneyList from './JourneyList';
 import { usePlayCount } from './PlayStrip';
+import ScaleDialog from './ScaleDialog';
 import WeighIn from './WeighIn';
 import { AnimatedBar } from './motion';
 import { n1 } from './nutrition/look';
@@ -142,6 +143,7 @@ function Weight({ goals, weights, onEdit }: { goals: Goals; weights: WeightEntry
   const act = useGoalActions();
   const [error, setError] = useState<string | null>(null);
   const [all, setAll] = useState(false);
+  const [scale, setScale] = useState(false);
   const means = weeklyMeans(weights);
   const now = means.at(-1);
   const next = nextMilestone(goals.weight, today);
@@ -200,11 +202,17 @@ function Weight({ goals, weights, onEdit }: { goals: Goals; weights: WeightEntry
           {body}
           {(goals.weight.length > 0 || weights.length > 0) && <WeighIn weights={weights} />}
           {error && <Alert severity="error">{error}</Alert>}
-          {weights.length > 0 && (
-            <Button size="small" onClick={() => setAll(!all)} sx={{ alignSelf: 'flex-start' }}>
-              {all ? t('Hide readings') : t('Show readings')}
+          <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }}>
+            <Button size="small" onClick={() => setScale(true)}>
+              {t('Connect scale')}
             </Button>
-          )}
+            {weights.length > 0 && (
+              <Button size="small" onClick={() => setAll(!all)}>
+                {all ? t('Hide readings') : t('Show readings')}
+              </Button>
+            )}
+          </Stack>
+          <ScaleDialog open={scale} onClose={() => setScale(false)} />
           {all &&
             [...weights].reverse().slice(0, 30).map((w) => (
               <Stack key={w.id} direction="row" sx={{ alignItems: 'center', gap: 1 }}>

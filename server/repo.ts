@@ -30,8 +30,8 @@ export interface ApiToken {
   label: string;
   /** First characters, to tell keys apart. */
   prefix: string;
-  /** Keys from before the nutrition area only open training. */
-  scope: 'training' | 'training nutrition' | 'training nutrition goals';
+  /** Keys from before the nutrition area only open training; 'weight' may only send weight readings. */
+  scope: 'training' | 'training nutrition' | 'training nutrition goals' | 'weight';
   createdAt: string;
   lastUsedAt?: string;
 }

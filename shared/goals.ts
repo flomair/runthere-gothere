@@ -91,3 +91,22 @@ export function parseWeight(x: unknown, today: string): WeightEntry | string {
   if (!kgOk(b.kg)) return 'kg must be 35–250';
   return { id: b.date, kg: r1(b.kg) };
 }
+
+const MONTHS = ['jan', 'feb', 'mär|mar', 'apr', 'mai|may', 'jun', 'jul', 'aug', 'sep', 'okt|oct', 'nov', 'dez|dec'];
+/**
+ * What a Shortcut sends: "88,4 kg" or 88.4, and a date as ISO text or the way the iPhone writes it
+ * ("31.12.2026, 07:12", "31. Dez. 2026 um 07:12"). No date means today.
+ */
+export function parseScale(kg: unknown, date: unknown, today: string): { kg: number; date: string } | string {
+  const n = typeof kg === 'number' ? kg : Number(/^\s*(\d+(?:[.,]\d+)?)\s*(?:kg)?\s*$/i.exec(String(kg ?? ''))?.[1]?.replace(',', '.') ?? NaN);
+  if (!Number.isFinite(n)) return 'kg must be a number';
+  const text = typeof date === 'string' ? date.trim() : '';
+  if (!text) return { kg: n, date: today };
+  let d = text.slice(0, 10);
+  const num = /^(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4}|\d{2})\b/.exec(text);
+  const word = /(\d{1,2})\.?\s+(\p{L}+)\.?\s+(\d{4})/u.exec(text);
+  const iso = (y: string, m: number, day: string) => `${y.length === 2 ? `20${y}` : y}-${String(m).padStart(2, '0')}-${day.padStart(2, '0')}`;
+  if (num) d = iso(num[3], Number(num[2]), num[1]);
+  else if (word) d = iso(word[3], MONTHS.findIndex((m) => new RegExp(`^(${m})`, 'i').test(word[2])) + 1, word[1]);
+  return isIsoDate(d) ? { kg: n, date: d } : 'date is not readable';
+}

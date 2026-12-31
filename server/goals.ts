@@ -1,6 +1,7 @@
-import { type Goals, type GoalsResponse, NO_GOALS, parseGoals, parseWeight } from '../shared/goals.js';
+import { type Goals, type GoalsResponse, NO_GOALS, parseGoals, parseScale, parseWeight } from '../shared/goals.js';
 import { isIsoDate } from '../shared/training.js';
 import { HttpError } from './http.js';
+import { berlinToday } from './morning.js';
 import { repo } from './repo.js';
 import { localToday } from './training.js';
 
@@ -23,6 +24,14 @@ export async function logWeight(uid: string, b: unknown) {
   const w = ok(parseWeight(b, localToday(null)));
   await repo.putNutrition(uid, 'weights', w);
   return w;
+}
+/** From the scale: only fills an empty day, so an evening reading never replaces the morning one. */
+export async function logScaleWeight(uid: string, kg: unknown, date: unknown) {
+  const today = berlinToday();
+  const w = ok(parseWeight(ok(parseScale(kg, date, today)), today));
+  const before = (await repo.listNutrition(uid, 'weights')).find((x) => x.id === w.id);
+  if (!before) await repo.putNutrition(uid, 'weights', w);
+  return { saved: !before, date: w.id, kg: (before ?? w).kg };
 }
 export async function deleteWeight(uid: string, date: unknown) {
   if (!isIsoDate(date)) throw new HttpError(400, 'date is required');

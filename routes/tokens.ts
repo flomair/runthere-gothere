@@ -12,14 +12,18 @@ export const GET = authed(async (_req, user) => {
   return json({ tokens: list.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(view) }, { headers: { 'Cache-Control': 'no-store' } });
 });
 
-/** POST { label } – a new key for the training and nutrition routes. The key is in this response only. */
+/** POST { label, scope? } – a new key; scope 'weight' may only send weight readings and replaces an earlier one. The key is in this response only. */
 export const POST = authed(async (req, user) => {
-  const b = await readJson<{ label?: unknown }>(req);
+  const b = await readJson<{ label?: unknown; scope?: unknown }>(req);
   const label = typeof b.label === 'string' && b.label.trim() ? b.label.trim().slice(0, 60) : 'API key';
-  if ((await repo.listApiTokens(user.uid)).length >= MAX) throw new HttpError(400, `At most ${MAX} keys. Revoke one first.`);
+  const weight = b.scope === 'weight';
+  const all = await repo.listApiTokens(user.uid);
+  const old = weight ? all.filter((k) => k.scope === 'weight') : [];
+  if (all.length - old.length >= MAX) throw new HttpError(400, `At most ${MAX} keys. Revoke one first.`);
   const token = `${API_TOKEN_PREFIX}${randomBytes(32).toString('base64url')}`;
-  const rec = { hash: hashToken(token), uid: user.uid, email: user.email, label, prefix: token.slice(0, 10), scope: 'training nutrition goals' as const, createdAt: new Date().toISOString() };
+  const rec = { hash: hashToken(token), uid: user.uid, email: user.email, label, prefix: token.slice(0, 10), scope: weight ? ('weight' as const) : ('training nutrition goals' as const), createdAt: new Date().toISOString() };
   await repo.putApiToken(rec);
+  await Promise.all(old.map((k) => repo.deleteApiToken(k.hash)));
   return json({ token, key: view(rec) }, { headers: { 'Cache-Control': 'no-store' } });
 });
 
