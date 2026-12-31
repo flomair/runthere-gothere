@@ -22,8 +22,8 @@ export function adminEmails(): string[] {
 export const API_TOKEN_PREFIX = 'rtgt_';
 export const hashToken = (t: string) => createHash('sha256').update(t).digest('hex');
 
-/** true: any key; otherwise only keys that include this area. */
-export type ApiAccess = boolean | 'nutrition' | 'goals';
+/** true: any coach key; otherwise only keys that include this area. A weight key opens the scale route and nothing else. */
+export type ApiAccess = boolean | 'nutrition' | 'goals' | 'weight';
 export const hasArea = (scope: string | undefined, area: 'nutrition' | 'goals') => (scope ?? 'training nutrition goals').split(' ').includes(area);
 
 /**
@@ -40,7 +40,8 @@ export async function requireUser(req: Request, allowApiToken: ApiAccess = false
     const hash = hashToken(token);
     const k = await repo.getApiToken(hash);
     if (!k) throw new HttpError(401, 'Unknown or revoked API key');
-    if (allowApiToken !== true && !hasArea(k.scope, allowApiToken)) throw new HttpError(403, `This key does not include ${allowApiToken}. Create a new one (or reconnect Claude) to add it.`);
+    if ((k.scope === 'weight') !== (allowApiToken === 'weight')) throw new HttpError(403, k.scope === 'weight' ? 'This key can only send weight readings' : 'This is not a weight key. Create one under Goals, Weight, Connect scale.');
+    if (allowApiToken !== true && allowApiToken !== 'weight' && !hasArea(k.scope, allowApiToken)) throw new HttpError(403, `This key does not include ${allowApiToken}. Create a new one (or reconnect Claude) to add it.`);
     const isAdmin = adminEmails().includes(k.email);
     if (!isAdmin && !(await repo.isAllowed(k.email))) throw new HttpError(403, `not_allowed: ${k.email}`);
     await repo.touchApiToken(hash, new Date().toISOString());

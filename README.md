@@ -60,6 +60,7 @@ routes/         the /api handlers (all require sign-in except Strava's callbacks
   mcp.ts        MCP server (Streamable HTTP) for Claude: training tools, auth via OAuth or a personal key
   oauth/        register (dynamic client registration), authorize, approve (consent at #/connect), token (PKCE)
   well-known.ts OAuth discovery (/.well-known/oauth-protected-resource, oauth-authorization-server)
+  scale.ts      weight from Apple Health via an iPhone Shortcut (key may only send weight)
   tokens.ts     personal API keys (rtgt_…) for the training and nutrition routes (keys from before the nutrition area open training only); stored as SHA-256 hashes
   ai-key.ts     save / test / delete your own Anthropic key (encrypted)
   narrate.ts    AI narrator (streams text, saves the story)
