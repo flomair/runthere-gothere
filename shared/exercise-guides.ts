@@ -303,6 +303,10 @@ export const GUIDES: Record<string, { en: GuideText; de: GuideText }> = {
       video: 'Dead Bug Übung Rumpf Ausführung',
     },
   },
+  'lateral-raise': {
+    en: { steps: ["Stand upright with a light dumbbell in each hand at your sides.", "Lift both arms out to the sides to shoulder height, elbows slightly bent, little finger and thumb level.", "Lower over 2–3 seconds."], mistakes: ["Weight too heavy, so you swing", "Shoulders pulled up to the ears", "Lifting above shoulder height"], video: 'dumbbell lateral raise form' },
+    de: { steps: ["Stell dich aufrecht hin, in jeder Hand eine leichte Hantel neben dem Körper.", "Heb beide Arme seitlich bis auf Schulterhöhe, Ellbogen leicht gebeugt, kleiner Finger und Daumen auf einer Höhe.", "Senk sie in 2–3 Sekunden ab."], mistakes: ["Gewicht zu schwer, du holst Schwung", "Schultern wandern zu den Ohren", "Arme höher als die Schultern"], video: 'Seitheben Kurzhantel Ausführung' },
+  },
   'floor-press': {
     en: { steps: ["Lie on your back with your knees bent and your feet flat. Hold a dumbbell in each hand, upper arms on the floor at about 45 degrees to the body.", "Press both dumbbells straight up until the arms are almost straight.", "Lower over 2–3 seconds until the upper arms touch the floor softly, then press again."], mistakes: ["Elbows flared out to the sides", "Dropping the arms onto the floor", "Arching the lower back"], video: "dumbbell floor press form" },
     de: { steps: ["Leg dich auf den Rücken, Knie gebeugt, Füße flach auf dem Boden. Halte in jeder Hand eine Kurzhantel, die Oberarme liegen etwa 45 Grad vom Körper entfernt am Boden.", "Drück beide Hanteln gerade nach oben, bis die Arme fast gestreckt sind.", "Senk sie in 2–3 Sekunden ab, bis die Oberarme den Boden sanft berühren, dann wieder drücken."], mistakes: ["Ellbogen stehen weit zur Seite ab", "Arme fallen auf den Boden", "Hohlkreuz"], video: "Floor Press Kurzhantel Ausführung" },

@@ -116,6 +116,13 @@ describe('checkpoint, long-run rule and running holidays', () => {
     expect(planWeek(season[from - 1], from - 1).find((x) => x.id.endsWith('tue-run'))?.date).toBe('2027-01-26');
   });
 
+  it('practises marathon pace from 16 weeks out and keeps three leg sets until the taper', () => {
+    const weeks = season.map((w, i) => ({ w, x: planWeek(w, i) }));
+    const mp = weeks.filter(({ x }) => x.some((r) => r.type === 'long' && r.blocks?.some((b) => b.work.intensity === 'mp'))).map(({ w }) => w.weeksToRace);
+    expect(mp.slice(0, 2)).toEqual([16, 13]);
+    for (const { w, x } of weeks.filter(({ w }) => w.phase === 'specific' && !w.deload)) expect(x.find((r) => r.title.en === 'Strength A: legs')?.exercises?.[0].sets, w.weekOf).toBe(3);
+  });
+
   it('has no leg strength in the first week after a race', () => {
     for (const d of ['2027-04-05', '2027-09-27']) {
       const i = season.findIndex((w) => w.weekOf === d);

@@ -226,7 +226,7 @@ const weeksBetween = (a: string, b: string) => Math.round(daysBetween(mondayOf(a
 // ---- the season skeleton ----
 
 /** Highest weekly km and longest run for a 4-run week, per goal distance. */
-const PEAK_KM: Record<RaceDistance, number> = { '5k': 30, '10k': 32, half: 44, marathon: 60 };
+const PEAK_KM: Record<RaceDistance, number> = { '5k': 30, '10k': 32, half: 44, marathon: 54 };
 const LONG_CAP: Record<RaceDistance, number> = { '5k': 12, '10k': 15, half: 21, marathon: 32 };
 /** Largest share of the week in the long run (marathon training leans on it). */
 const LONG_SHARE: Record<RaceDistance, number> = { '5k': 0.4, '10k': 0.45, half: 0.5, marathon: 0.62 };
@@ -405,21 +405,24 @@ const HEAVY_LEGS = (lv: Level): Exercise[] => [
   { id: 'calf-raise', name: 'Single-leg calf raise', sets: SETS[lv], reps: range(8, 10), weighted: true, cue: 'On a step edge, all the way up and slowly down.' },
   { id: 'step-down', name: 'Step-down', sets: SETS[lv], reps: range(6, 8), cue: 'From a step, lower slowly; knee stays in line with the foot. Good for the front of the thigh.' },
 ];
+/** Muscle grows across 8–12 reps when the last ones are hard; more weight once 12 are clean. */
+const grow: Txt = { en: '{a}–{b} reps', vars: { a: 8, b: 12 } };
 const UPPER = (lv: Level): Exercise[] => [
-  { id: 'push-up', name: 'Push-up', sets: SETS[lv], reps: reps(10), cue: 'Body in one line; on the knees or hands raised if needed.' },
-  { id: 'row', name: 'One-arm dumbbell row', sets: SETS[lv], reps: perSide(10), weighted: true, cue: 'Hand and knee on a chair or sofa, pull the elbow back.' },
-  { id: 'press', name: 'Shoulder press', sets: SETS[lv], reps: reps(10), weighted: true, cue: 'Standing, ribs down, press straight up.' },
+  { id: 'push-up', name: 'Push-up', sets: SETS[lv], reps: grow, cue: 'Body in one line; on the knees or hands raised if needed.' },
+  { id: 'row', name: 'One-arm dumbbell row', sets: SETS[lv], reps: range(8, 12), weighted: true, cue: 'Hand and knee on a chair or sofa, pull the elbow back.' },
+  { id: 'press', name: 'Shoulder press', sets: SETS[lv], reps: grow, weighted: true, cue: 'Standing, ribs down, press straight up.' },
+  { id: 'lateral-raise', name: 'Lateral raise', sets: SETS[lv], reps: reps(12), weighted: true, cue: 'Light weight, arms out to shoulder height, lower slowly.' },
   { id: 'plank', name: 'Plank', sets: SETS[lv], reps: secs(30, 45), cue: 'Elbows under the shoulders, squeeze the glutes.' },
   { id: 'side-plank', name: 'Side plank', sets: SETS[lv], reps: secsSide(25), cue: 'Hips high, body in one line.' },
   { id: 'dead-bug', name: 'Dead bug', sets: SETS[lv], reps: perSide(8), cue: 'Lower back stays on the floor.' },
 ];
 /** Second upper-body day of the week, so that every muscle gets two turns with fresh arms. */
 const UPPER_2 = (lv: Level): Exercise[] => [
-  { id: 'floor-press', name: 'Dumbbell floor press', sets: SETS[lv], reps: reps(10), weighted: true, cue: 'Lie on your back, elbows at 45 degrees, press up.' },
-  { id: 'bent-row', name: 'Bent-over dumbbell row', sets: SETS[lv], reps: reps(10), weighted: true, cue: 'Hips back, back flat, pull both dumbbells to the hips.' },
+  { id: 'floor-press', name: 'Dumbbell floor press', sets: SETS[lv], reps: grow, weighted: true, cue: 'Lie on your back, elbows at 45 degrees, press up.' },
+  { id: 'bent-row', name: 'Bent-over dumbbell row', sets: SETS[lv], reps: grow, weighted: true, cue: 'Hips back, back flat, pull both dumbbells to the hips.' },
   { id: 'reverse-fly', name: 'Reverse fly', sets: SETS[lv], reps: reps(12), weighted: true, cue: 'Light weight, arms wide, squeeze the shoulder blades.' },
-  { id: 'curl', name: 'Biceps curl', sets: SETS[lv], reps: reps(10), weighted: true, cue: 'Elbows stay at the body, no swinging.' },
-  { id: 'triceps', name: 'Overhead triceps extension', sets: SETS[lv], reps: reps(10), weighted: true, cue: 'One dumbbell in both hands, elbows point forward.' },
+  { id: 'curl', name: 'Biceps curl', sets: SETS[lv], reps: grow, weighted: true, cue: 'Elbows stay at the body, no swinging.' },
+  { id: 'triceps', name: 'Overhead triceps extension', sets: SETS[lv], reps: grow, weighted: true, cue: 'One dumbbell in both hands, elbows point forward.' },
 ];
 const MOBILITY: Exercise[] = [
   { id: 'hip-flexor', name: 'Hip flexor stretch', sets: 1, reps: secsSide(45), cue: 'Half kneeling, push the hip forward, glute tight.' },
@@ -436,7 +439,8 @@ function strengthLevel(s: SeasonWeek): { legs: Level | null; upper: Level | null
     case 'base':
       return { legs: s.deload ? 'maintain' : 'build', upper: s.deload ? 'maintain' : 'build' };
     case 'specific':
-      return { legs: s.deload ? 'light' : s.race?.distance === 'marathon' ? 'build' : 'maintain', upper: 'maintain' };
+      // tired thighs decide the last third of a long race: keep building until the taper
+      return { legs: s.deload ? 'light' : s.race?.distance === 'marathon' || s.race?.distance === 'half' ? 'build' : 'maintain', upper: s.deload ? 'maintain' : 'build' };
     case 'taper':
       return { legs: s.weeksToRace === 1 ? 'light' : 'maintain', upper: 'maintain' };
     case 'race':
@@ -555,6 +559,8 @@ const easyBlocks = (km: number, strides = false): Block[] => (strides ? [{ kind:
 
 // ---- the sessions of a week ----
 
+const UPPER_TXT = (lv: Level): Txt => ({ en: '{sets} rounds, 60–90 s rest. The last two reps should be hard but clean. Once you reach the top number in every set, take more weight.', vars: { sets: SETS[lv] } });
+
 const WEEKDAY = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
 function strengthSession(id: string, weekOf: string, date: string, which: 'legs' | 'upper' | 'upper2', lv: Level): PlannedSession {
@@ -570,8 +576,10 @@ function strengthSession(id: string, weekOf: string, date: string, which: 'legs'
       which === 'legs' && (lv === 'build' || lv === 'maintain')
         ? { en: '{sets} sets, heavy enough that at most two more clean reps were left. 2 min rest. After the run or in the evening.', vars: { sets: SETS[lv] } }
         : which === 'upper2'
-          ? { en: '{sets} rounds in the morning, 60–90 s rest. The last two reps should be hard but clean.', vars: { sets: SETS[lv] } }
-          : { en: '{sets} rounds, 60–90 s rest between exercises. Then 10 min mobility.', vars: { sets: SETS[lv] } },
+          ? UPPER_TXT(lv)
+          : which === 'upper'
+            ? UPPER_TXT(lv)
+            : { en: '{sets} rounds, 60–90 s rest between exercises. Then 10 min mobility.', vars: { sets: SETS[lv] } },
       ...(lv === 'light' ? [{ en: 'Light week: one round, no fatigue.' }] : []),
     ],
     minutes: lv === 'light' ? 15 : (SETS[lv] === 3 ? 35 : 25) - (which === 'upper2' ? 5 : 0),
@@ -695,15 +703,17 @@ export function planWeek(s: SeasonWeek, weekIdx: number): PlannedSession[] {
     out.push(run(1, weekIdx % 2 ? 'intervals' : 'tempo', d === 'half' ? { en: 'Half-marathon pace session' } : d === 'marathon' ? { en: 'Threshold intervals' } : { en: 'Intervals' }, qualityBlocks(set, weekIdx, q), [{ en: 'Even pace across all reps. The last one should feel like the first.' }]));
   }
   out.push(run(2, 'easy', EASY, easyBlocks(e1), [easyTxt]));
+  // marathon pace on tired legs starts 16 weeks out, every third week, in small doses
+  const early = d === 'marathon' && s.phase === 'base' && (s.weeksToRace ?? 99) <= 16 && (s.weeksToRace ?? 0) % 3 === 1 && long >= 18;
+  const finish = !s.deload && (early || (s.phase === 'specific' && weekIdx % 2 === 1 && (d === 'half' || d === 'marathon')));
   // short and fast every other week, never before a long run with race pace
-  if (s.shortReps && !s.deload && (s.phase === 'base' || s.phase === 'specific') && weekIdx % 2 === 0)
+  if (s.shortReps && !finish && !s.deload && (s.phase === 'base' || s.phase === 'specific') && weekIdx % 2 === 0)
     out.push(run(4, 'intervals', { en: 'Short intervals' }, qualityBlocks([M(8, { intensity: '5k', seconds: 45 }, jog(90))], 0, Math.max(5.5, e2)), [{ en: 'Quick but controlled, you should finish feeling you could do more. Heavy legs or a sore knee: just run easy.' }]));
   else out.push(run(4, 'easy', EASY_STRIDES, easyBlocks(e2, true), [easyTxt, stridesTxt]));
 
   const longTxt: Txt = { en: 'Easy, conversational pace. Drink and eat as you would on race day.' };
-  const finish = s.phase === 'specific' && !s.deload && weekIdx % 2 === 1 && (d === 'half' || d === 'marathon');
   if (finish) {
-    const fk = d === 'marathon' ? Math.min(12, Math.max(6, Math.round(long * 0.4))) : Math.min(8, Math.max(3, Math.round(long * 0.3)));
+    const fk = early ? Math.min(8, Math.max(5, Math.round(long * 0.25))) : d === 'marathon' ? Math.min(12, Math.max(6, Math.round(long * 0.4))) : Math.min(8, Math.max(3, Math.round(long * 0.3)));
     out.push(
       run(6, 'long', d === 'marathon' ? { en: 'Long run with marathon-pace finish' } : { en: 'Long run with half-marathon-pace finish' }, [
         { kind: 'main', reps: 1, work: { intensity: 'long', km: long - fk } },

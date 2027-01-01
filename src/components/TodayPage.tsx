@@ -110,7 +110,7 @@ export default function TodayPage() {
             </Box>
           )}
           {meals.map((m) => (
-            <MealRow key={m.id} m={m} macros={macros(m)} foods={nut.foods} recipes={nut.recipes} label={t(SLOT[m.slot])} onOpen={() => setEdit(m)} onToggle={() => void food.saveMeal(monday, { ...m, eaten: !m.eaten }).catch(fail)} />
+            <MealRow key={m.id} m={m} macros={macros(m)} foods={nut.foods} recipes={nut.recipes} label={m.slot === 'lunch' && target?.kind === 'run' ? `${t(SLOT[m.slot])}, ${t('after your run')}` : t(SLOT[m.slot])} onOpen={() => setEdit(m)} onToggle={() => void food.saveMeal(monday, { ...m, eaten: !m.eaten }).catch(fail)} />
           ))}
           {!meals.length && (
             <Button size="small" startIcon={<AddIcon />} onClick={() => navigate('/nutrition')} sx={{ ml: -1.5 }}>
