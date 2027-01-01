@@ -1,12 +1,12 @@
-import { type Block, type Intensity, type TrainingSession, addDays, paceRange } from '../shared/training.js';
+import { type Block, type Intensity, type Segment, type TrainingSession, addDays, paceRange } from '../shared/training.js';
 import { seal, unseal } from './crypto.js';
 import { HttpError } from './http.js';
 import { repo } from './repo.js';
 import { loadWeeks } from './training.js';
 
 /**
- * Sends the planned runs of the next two weeks to Intervals.icu as structured workouts (heart-rate
- * zones from the runner's Intervals settings), so apps like Watchletic put them on the watch.
+ * Sends the planned runs of the next two weeks to Intervals.icu as structured workouts (fast parts
+ * with a pace window, easy parts with the heart-rate zones from the runner's Intervals settings), so apps like Watchletic put them on the watch.
  * Events are matched by external_id `rtgt-<session id>`: changes update them, removed or skipped
  * sessions are deleted there. Only events this app created are touched.
  */
@@ -52,10 +52,13 @@ async function intervalsFor(uid: string): Promise<{ key: string; athleteId: stri
 
 // ---- workout text (Intervals.icu workout format) ----
 
-/** Heart-rate zone per effort (Intervals' 7 zones, the runner's own boundaries). */
+/**
+ * Heart-rate zone per effort (Intervals' 7 zones, the runner's own boundaries). Recoveries have no
+ * target: heart rate falls too slowly to follow one.
+ */
 const ZONE: Record<Intensity, string | null> = {
-  walk: 'Z1 HR',
-  jog: 'Z1 HR',
+  walk: null,
+  jog: null,
   easy: 'Z2 HR',
   long: 'Z2 HR',
   steady: 'Z3 HR',
@@ -66,6 +69,8 @@ const ZONE: Record<Intensity, string | null> = {
   '5k': 'Z5 HR',
   stride: null,
 };
+/** Fast parts go by pace: heart rate lags 1–2 minutes behind, longer than a short rep. */
+const PACED: Intensity[] = ['mp', 'hmp', 'threshold', '10k', '5k'];
 /** Step names without digits, so Intervals does not read them as a duration. */
 const NAME: Record<Intensity, string> = {
   walk: 'Gehen',
@@ -89,15 +94,19 @@ const dur = (km?: number, seconds?: number) => {
   const r = s % 60;
   return m && r ? `${m}m${r}s` : m ? `${m}m` : `${r}s`;
 };
-const step = (name: string, i: Intensity, km?: number, seconds?: number) => `- ${name} ${dur(km, seconds)}${ZONE[i] ? ` ${ZONE[i]}` : ''}`;
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+function target(i: Intensity, ref10kS?: number): string | null {
+  const r = PACED.includes(i) ? paceRange(i, ref10kS) : null;
+  return r ? `${fmt(r[0])}-${fmt(r[1])}/km Pace` : ZONE[i];
+}
+const step = (name: string, { intensity, km, seconds }: Segment, ref10kS?: number) => [`- ${name}`, dur(km, seconds), target(intensity, ref10kS)].filter(Boolean).join(' ');
 
-function blockText(b: Block): string {
+function blockText(b: Block, ref10kS?: number): string {
   const name = b.kind === 'warmup' ? 'Einlaufen' : b.kind === 'cooldown' ? 'Auslaufen' : NAME[b.work.intensity];
   const header = b.kind === 'warmup' ? 'Warmup' : b.kind === 'cooldown' ? 'Cooldown' : b.kind === 'strides' ? 'Steigerungen' : 'Main Set';
-  const work = step(name, b.work.intensity, b.work.km, b.work.seconds);
+  const work = step(name, b.work, ref10kS);
   if (b.reps <= 1) return `${header}\n${work}`;
-  const rest = b.rest ? `\n${step(NAME[b.rest.intensity], b.rest.intensity, b.rest.km, b.rest.seconds)}` : '';
+  const rest = b.rest ? `\n${step(NAME[b.rest.intensity], b.rest, ref10kS)}` : '';
   return `${header}\n\n${b.reps}x\n${work}${rest}`;
 }
 
@@ -111,7 +120,7 @@ export function workoutText(s: TrainingSession, ref10kS?: number): string {
       return r && LABEL[i] ? `${LABEL[i]}: ${fmt(r[1])}–${fmt(r[0])} /km` : null;
     })
     .filter(Boolean);
-  const steps = (s.blocks ?? [{ kind: 'main', reps: 1, work: { intensity: 'easy', km: s.km ?? 5 } } as Block]).map(blockText);
+  const steps = (s.blocks ?? [{ kind: 'main', reps: 1, work: { intensity: 'easy', km: s.km ?? 5 } } as Block]).map((b) => blockText(b, ref10kS));
   return [...notes, ...(paces.length ? ['', `Pace: ${paces.join(' · ')}`] : []), '', steps.join('\n\n')].join('\n').trim();
 }
 

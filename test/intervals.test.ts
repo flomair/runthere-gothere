@@ -39,9 +39,11 @@ describe('Intervals.icu workouts', () => {
     expect(text).toContain('4 × 5 min an der Schwelle.');
     expect(text).toMatch(/Schwelle: \d:\d\d–\d:\d\d \/km/);
     expect(text).toContain('Warmup\n- Einlaufen 2km Z2 HR');
-    expect(text).toContain('Main Set\n\n4x\n- Schwelle 5m Z4 HR\n- Traben 1m30s Z1 HR');
+    expect(text).toContain('Main Set\n\n4x\n- Schwelle 5m 6:05-5:55/km Pace\n- Traben 1m30s\n');
     expect(text).toContain('Cooldown\n- Auslaufen 1.5km Z2 HR');
-    expect(text).toContain('4x\n- Steigerung 20s\n- Gehen 1m Z1 HR');
+    expect(text).toContain('4x\n- Steigerung 20s\n- Gehen 1m');
+    // without a 10k time there is no pace to run by
+    expect(workoutText(s)).toContain('- Schwelle 5m Z4 HR');
     // step names carry no digits, so Intervals cannot misread them as durations
     for (const line of text.split('\n').filter((l) => l.startsWith('- '))) expect(line.replace(/ [\dm.s]+(km|m|s)\b.*$/, '')).not.toMatch(/\d/);
   });
