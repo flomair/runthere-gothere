@@ -1002,7 +1002,7 @@ export const DE: Record<string, string> = {
   "This link has expired. Start connecting again in Claude.": "Dieser Link ist abgelaufen. Starte die Verbindung in Claude neu.",
   // Intervals.icu
   "Watch: Intervals.icu": "Uhr: Intervals.icu",
-  "Your runs of the next two weeks go to Intervals.icu with heart-rate zones, after every change and once a day. Watchletic and other watch apps pick them up from there.": "Deine Läufe der nächsten zwei Wochen gehen mit Pulszonen nach Intervals.icu, nach jeder Änderung und einmal am Tag. Watchletic und andere Uhren-Apps holen sie von dort.",
+  "Your runs of the next two weeks go to Intervals.icu (fast parts by pace, easy parts by heart rate), after every change and once a day. Watchletic and other watch apps pick them up from there.": "Deine Läufe der nächsten zwei Wochen gehen nach Intervals.icu (schnelle Teile nach Pace, lockere nach Puls), nach jeder Änderung und einmal am Tag. Watchletic und andere Uhren-Apps holen sie von dort.",
   "Connected{name}.": "Verbunden{name}.",
   "Last sent {date}: {n} runs.": "Zuletzt übertragen {date}: {n} Läufe.",
   "Last attempt failed: {error}": "Letzter Versuch fehlgeschlagen: {error}",

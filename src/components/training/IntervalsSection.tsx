@@ -41,7 +41,7 @@ export default function IntervalsSection() {
       <Box>
         <Typography variant="subtitle2">{t('Watch: Intervals.icu')}</Typography>
         <Typography variant="caption" color="text.secondary">
-          {t('Your runs of the next two weeks go to Intervals.icu with heart-rate zones, after every change and once a day. Watchletic and other watch apps pick them up from there.')}
+          {t('Your runs of the next two weeks go to Intervals.icu (fast parts by pace, easy parts by heart rate), after every change and once a day. Watchletic and other watch apps pick them up from there.')}
         </Typography>
       </Box>
       {conn ? (
