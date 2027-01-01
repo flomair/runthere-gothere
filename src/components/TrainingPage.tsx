@@ -9,6 +9,7 @@ import { C, DISPLAY } from '../theme';
 import { Bib, PageBand } from './Bib';
 import { shortClock } from './GoalsForm';
 import { AnimatedBar } from './motion';
+import AheadStrip from './training/AheadStrip';
 import ClaudeAccess from './training/ClaudeAccess';
 import IntervalsSection from './training/IntervalsSection';
 import NextCard from './training/NextCard';
@@ -151,6 +152,7 @@ function WeekPanel({ next, week, plan, today, initialOpen, onWeek }: { next?: Tr
   return (
     <>
       {nextUp && <NextCard s={nextUp} today={today} refPace={plan.ref10kS} onOpen={() => setOpenId(nextUp.id)} onDone={nextUp.date <= today ? () => change(nextUp, nextUp.exercises?.length ? { done: nextUp.exercises.map((e) => e.id) } : { status: 'done' }) : undefined} />}
+      {days.includes(today) && <AheadStrip today={today} refPace={plan.ref10kS} onChange={change} />}
       <Stack direction="row" sx={{ alignItems: 'center' }}>
         <IconButton onClick={() => onWeek(addDays(week.weekOf, -7))} aria-label={t('Previous week')}>
           <ChevronLeft />
