@@ -303,6 +303,26 @@ export const GUIDES: Record<string, { en: GuideText; de: GuideText }> = {
       video: 'Dead Bug Übung Rumpf Ausführung',
     },
   },
+  'floor-press': {
+    en: { steps: ["Lie on your back with your knees bent and your feet flat. Hold a dumbbell in each hand, upper arms on the floor at about 45 degrees to the body.", "Press both dumbbells straight up until the arms are almost straight.", "Lower over 2–3 seconds until the upper arms touch the floor softly, then press again."], mistakes: ["Elbows flared out to the sides", "Dropping the arms onto the floor", "Arching the lower back"], video: "dumbbell floor press form" },
+    de: { steps: ["Leg dich auf den Rücken, Knie gebeugt, Füße flach auf dem Boden. Halte in jeder Hand eine Kurzhantel, die Oberarme liegen etwa 45 Grad vom Körper entfernt am Boden.", "Drück beide Hanteln gerade nach oben, bis die Arme fast gestreckt sind.", "Senk sie in 2–3 Sekunden ab, bis die Oberarme den Boden sanft berühren, dann wieder drücken."], mistakes: ["Ellbogen stehen weit zur Seite ab", "Arme fallen auf den Boden", "Hohlkreuz"], video: "Floor Press Kurzhantel Ausführung" },
+  },
+  'bent-row': {
+    en: { steps: ["Stand hip-width apart, knees slightly bent, a dumbbell in each hand.", "Push your hips back until your upper body is about 45 degrees forward, back flat.", "Pull both dumbbells towards your hips, squeeze the shoulder blades, then lower slowly."], mistakes: ["Rounding the back", "Swinging with the upper body", "Pulling the shoulders up to the ears"], video: "bent over dumbbell row form" },
+    de: { steps: ["Stell dich hüftbreit hin, Knie leicht gebeugt, in jeder Hand eine Kurzhantel.", "Schieb die Hüfte nach hinten, bis der Oberkörper etwa 45 Grad nach vorn geneigt ist. Der Rücken bleibt gerade.", "Zieh beide Hanteln Richtung Hüfte, zieh die Schulterblätter zusammen und senk langsam ab."], mistakes: ["Rücken wird rund", "Schwung aus dem Oberkörper", "Schultern wandern zu den Ohren"], video: "Kurzhantel Rudern vorgebeugt Ausführung" },
+  },
+  'reverse-fly': {
+    en: { steps: ["Take light dumbbells and lean forward from the hips with a flat back, arms hanging down.", "Lift both arms out to the sides up to shoulder height, elbows slightly bent.", "Hold for a moment, then lower slowly."], mistakes: ["Weight too heavy, so you swing", "Shrugging the shoulders", "Rounding the back"], video: "dumbbell reverse fly form" },
+    de: { steps: ["Nimm leichte Hanteln und neig dich mit geradem Rücken aus der Hüfte nach vorn, die Arme hängen nach unten.", "Heb beide Arme seitlich bis auf Schulterhöhe, Ellbogen leicht gebeugt.", "Kurz halten, dann langsam absenken."], mistakes: ["Gewicht zu schwer, du holst Schwung", "Schultern hochgezogen", "Rücken wird rund"], video: "Reverse Fly Kurzhantel Ausführung" },
+  },
+  'curl': {
+    en: { steps: ["Stand upright, a dumbbell in each hand, palms facing forward.", "Bend the elbows and bring the dumbbells up to the shoulders. The upper arms do not move.", "Lower over 2–3 seconds until the arms are almost straight."], mistakes: ["Swinging with the back", "Elbows drifting forward", "Dropping the weight quickly"], video: "dumbbell biceps curl form" },
+    de: { steps: ["Stell dich aufrecht hin, in jeder Hand eine Kurzhantel, Handflächen nach vorn.", "Beug die Ellbogen und führ die Hanteln zu den Schultern. Die Oberarme bleiben ruhig.", "Senk sie in 2–3 Sekunden ab, bis die Arme fast gestreckt sind."], mistakes: ["Schwung aus dem Rücken", "Ellbogen wandern nach vorn", "Gewicht fällt schnell nach unten"], video: "Bizepscurls Kurzhantel Ausführung" },
+  },
+  'triceps': {
+    en: { steps: ["Sit or stand upright and hold one dumbbell with both hands above your head.", "Lower it slowly behind the head by bending only the elbows.", "Straighten the arms again. Keep the core tight and the ribs down."], mistakes: ["Arching the lower back", "Elbows falling out to the sides", "Moving the upper arms"], video: "overhead dumbbell triceps extension form" },
+    de: { steps: ["Setz oder stell dich aufrecht hin und halte eine Kurzhantel mit beiden Händen über dem Kopf.", "Senk sie langsam hinter den Kopf, dabei bewegen sich nur die Ellbogen.", "Streck die Arme wieder. Der Bauch bleibt fest, die Rippen bleiben unten."], mistakes: ["Hohlkreuz", "Ellbogen fallen zur Seite", "Oberarme bewegen sich mit"], video: "Trizepsdrücken über Kopf Kurzhantel Ausführung" },
+  },
   'hip-flexor': {
     en: {
       steps: [

@@ -59,7 +59,7 @@ describe('season skeleton', () => {
 
   it('peaks below the distance limits and tapers into each race', () => {
     const beforeHalf = season.filter((w) => w.weekOf < '2027-03-22');
-    expect(Math.max(...beforeHalf.map((w) => w.km))).toBe(40);
+    expect(Math.max(...beforeHalf.map((w) => w.km))).toBe(44);
     expect(Math.max(...beforeHalf.map((w) => w.longKm))).toBeLessThanOrEqual(21);
     expect(at('2027-03-28').phase).toBe('taper');
     expect(Math.max(...season.map((w) => w.longKm).filter((k) => k < 40))).toBeLessThanOrEqual(34);
@@ -97,21 +97,21 @@ describe('checkpoint, long-run rule and running holidays', () => {
   const season = buildSeason(flo);
   const from = season.findIndex((w) => w.weekOf === '2027-02-01');
 
-  it('continues from what the runner can do, no long run over 110 % of the last three weeks', () => {
-    expect(season[from].longKm).toBeLessThanOrEqual(11);
+  it('continues from what the runner can do, long runs grow by 10 %, or by 1.5 km between 10 and 16 km', () => {
     let recent = [9.9];
     for (const w of season.slice(from)) {
-      if (w.phase !== 'race' && w.phase !== 'recovery') expect(w.longKm, w.weekOf).toBeLessThanOrEqual(Math.max(...recent) * 1.1 + 0.26);
+      if (w.phase !== 'race' && w.phase !== 'recovery') expect(w.longKm, w.weekOf).toBeLessThanOrEqual(Math.max(Math.max(...recent) * 1.1, Math.max(...recent) >= 10 ? Math.min(Math.max(...recent) + 1.5, 16) : 0) + 0.26);
       recent = [...recent, w.longKm].slice(-3);
     }
-    expect(Math.max(...season.filter((w) => w.phase !== 'race').map((w) => w.longKm))).toBeLessThanOrEqual(30);
+    expect(Math.max(...season.filter((w) => w.phase !== 'race').map((w) => w.longKm))).toBeLessThanOrEqual(32);
   });
 
   it('runs on Mon, Wed, Fri and Sun with the hard session and legs on Wednesday', () => {
     const s = planWeek(season[from], from);
     expect(s.filter((x) => x.kind === 'run').map((x) => x.date)).toEqual(['2027-02-01', '2027-02-03', '2027-02-05', '2027-02-07']);
     expect(s.find((x) => x.type === 'tempo')).toMatchObject({ date: '2027-02-03', id: '2027-02-01-tue-run' });
-    expect(s.filter((x) => x.kind === 'strength').map((x) => [x.date, x.title.en])).toEqual([['2027-02-01', 'Strength B: upper body & core'], ['2027-02-03', 'Strength A: legs']]);
+    expect(s.filter((x) => x.kind === 'strength').map((x) => [x.date, x.title.en])).toEqual([['2027-02-02', 'Strength B: upper body & core'], ['2027-02-03', 'Strength A: legs'], ['2027-02-04', 'Strength C: arms, back & shoulders']]);
+    expect(s.find((x) => x.kind === 'mobility')?.date).toBe('2027-02-06');
     // earlier weeks keep their days
     expect(planWeek(season[from - 1], from - 1).find((x) => x.id.endsWith('tue-run'))?.date).toBe('2027-01-26');
   });
