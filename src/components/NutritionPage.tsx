@@ -232,6 +232,11 @@ function WeekView({ data, settings, today, day, onDay, foods, recipes }: Ctx & {
               <AddIcon fontSize="small" />
             </IconButton>
           </Stack>
+          {slot === 'lunch' && data.targets.find((x) => x.date === day)?.kind === 'run' && (
+            <Typography variant="body2" color="text.secondary" sx={{ pb: 0.75 }}>
+              {t('After your run: eat within about an hour. A banana an hour before the run helps.')}
+            </Typography>
+          )}
           <Stack spacing={1}>
             {meals.filter((m) => m.slot === slot).map((m) => (
               <MealRow key={m.id} m={m} macros={macros(m)} foods={foods} recipes={recipes} onOpen={() => setEdit(m)} onToggle={() => void act.saveMeal(data.weekOf, { ...m, eaten: !m.eaten }).catch((e: Error) => setErr(e.message))} />

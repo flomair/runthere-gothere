@@ -1259,4 +1259,10 @@ export const DE: Record<string, string> = {
   "Fast": "Schnell",
   "Stretch": "Dehnen",
   "Off": "Frei",
+  "{a}–{b} reps": "{a}–{b} Wiederholungen",
+  "Lateral raise": "Seitheben",
+  "Light weight, arms out to shoulder height, lower slowly.": "Leichtes Gewicht, Arme bis Schulterhöhe, langsam absenken.",
+  "{sets} rounds, 60–90 s rest. The last two reps should be hard but clean. Once you reach the top number in every set, take more weight.": "{sets} Runden, 60–90 s Pause. Die letzten zwei Wiederholungen sollen schwer, aber sauber sein. Schaffst du in jedem Satz die höchste Zahl, nimm mehr Gewicht.",
+  "After your run: eat within about an hour. A banana an hour before the run helps.": "Nach dem Lauf: innerhalb etwa einer Stunde essen. Eine Stunde vorher hilft eine Banane.",
+  "after your run": "nach dem Lauf",
 };
