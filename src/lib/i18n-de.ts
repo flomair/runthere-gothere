@@ -1255,4 +1255,8 @@ export const DE: Record<string, string> = {
   "Elbows stay at the body, no swinging.": "Ellbogen bleiben am Körper, kein Schwung.",
   "Overhead triceps extension": "Trizepsstrecken über Kopf",
   "One dumbbell in both hands, elbows point forward.": "Eine Hantel in beiden Händen, Ellbogen zeigen nach vorn.",
+  "The next two weeks": "Die nächsten zwei Wochen",
+  "Fast": "Schnell",
+  "Stretch": "Dehnen",
+  "Off": "Frei",
 };
