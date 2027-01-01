@@ -226,8 +226,8 @@ const weeksBetween = (a: string, b: string) => Math.round(daysBetween(mondayOf(a
 // ---- the season skeleton ----
 
 /** Highest weekly km and longest run for a 4-run week, per goal distance. */
-const PEAK_KM: Record<RaceDistance, number> = { '5k': 30, '10k': 32, half: 40, marathon: 55 };
-const LONG_CAP: Record<RaceDistance, number> = { '5k': 12, '10k': 15, half: 21, marathon: 30 };
+const PEAK_KM: Record<RaceDistance, number> = { '5k': 30, '10k': 32, half: 44, marathon: 60 };
+const LONG_CAP: Record<RaceDistance, number> = { '5k': 12, '10k': 15, half: 21, marathon: 32 };
 /** Largest share of the week in the long run (marathon training leans on it). */
 const LONG_SHARE: Record<RaceDistance, number> = { '5k': 0.4, '10k': 0.45, half: 0.5, marathon: 0.62 };
 /** Weeks of taper including race week, recovery weeks after, and weeks of race-specific work before the taper. */
@@ -242,6 +242,8 @@ const DELOAD_EVERY = 4;
 const MIN_EASY = 4;
 /** No run much longer than the longest of the past weeks (Frandsen et al., BJSM 2025). */
 const LONG_GROWTH = 1.1;
+/** 10 % of a short run is very little: between 10 and 16 km steps of 1.5 km are fine. */
+const longLimit = (before: number) => Math.max(before * LONG_GROWTH, before >= 10 ? Math.min(before + 1.5, 16) : 0);
 
 const round = (n: number) => Math.round(n);
 const half = (n: number) => Math.round(n * 2) / 2;
@@ -366,7 +368,7 @@ export function buildSeason(plan: TrainingPlan): SeasonWeek[] {
     longKm = half(Math.min(longKm, Math.max(6, km * LONG_SHARE[race.distance])));
     // the first week has nothing before it, a checkpoint brings its own longest run
     const before = cp?.from === w || !out.length ? (cp?.from === w ? cp.longKm : plan.startLongKm) : recentLong();
-    if (before > 0) longKm = Math.min(longKm, Math.max(6, half(before * LONG_GROWTH)));
+    if (before > 0) longKm = Math.min(longKm, Math.max(6, half(longLimit(before))));
     if (!deload) longLevel = Math.max(Math.min(longLevel, longKm), 6);
     const minEasy = phase === 'return' ? 3 : MIN_EASY;
     km = round(Math.max(km, longKm + 3 * minEasy));
@@ -410,6 +412,14 @@ const UPPER = (lv: Level): Exercise[] => [
   { id: 'plank', name: 'Plank', sets: SETS[lv], reps: secs(30, 45), cue: 'Elbows under the shoulders, squeeze the glutes.' },
   { id: 'side-plank', name: 'Side plank', sets: SETS[lv], reps: secsSide(25), cue: 'Hips high, body in one line.' },
   { id: 'dead-bug', name: 'Dead bug', sets: SETS[lv], reps: perSide(8), cue: 'Lower back stays on the floor.' },
+];
+/** Second upper-body day of the week, so that every muscle gets two turns with fresh arms. */
+const UPPER_2 = (lv: Level): Exercise[] => [
+  { id: 'floor-press', name: 'Dumbbell floor press', sets: SETS[lv], reps: reps(10), weighted: true, cue: 'Lie on your back, elbows at 45 degrees, press up.' },
+  { id: 'bent-row', name: 'Bent-over dumbbell row', sets: SETS[lv], reps: reps(10), weighted: true, cue: 'Hips back, back flat, pull both dumbbells to the hips.' },
+  { id: 'reverse-fly', name: 'Reverse fly', sets: SETS[lv], reps: reps(12), weighted: true, cue: 'Light weight, arms wide, squeeze the shoulder blades.' },
+  { id: 'curl', name: 'Biceps curl', sets: SETS[lv], reps: reps(10), weighted: true, cue: 'Elbows stay at the body, no swinging.' },
+  { id: 'triceps', name: 'Overhead triceps extension', sets: SETS[lv], reps: reps(10), weighted: true, cue: 'One dumbbell in both hands, elbows point forward.' },
 ];
 const MOBILITY: Exercise[] = [
   { id: 'hip-flexor', name: 'Hip flexor stretch', sets: 1, reps: secsSide(45), cue: 'Half kneeling, push the hip forward, glute tight.' },
@@ -547,22 +557,24 @@ const easyBlocks = (km: number, strides = false): Block[] => (strides ? [{ kind:
 
 const WEEKDAY = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
-function strengthSession(id: string, weekOf: string, date: string, which: 'legs' | 'upper', lv: Level): PlannedSession {
-  const exercises = which === 'upper' ? UPPER(lv) : lv === 'build' || lv === 'maintain' ? HEAVY_LEGS(lv) : LEGS(lv);
+function strengthSession(id: string, weekOf: string, date: string, which: 'legs' | 'upper' | 'upper2', lv: Level): PlannedSession {
+  const exercises = which === 'upper' ? UPPER(lv) : which === 'upper2' ? UPPER_2(lv) : lv === 'build' || lv === 'maintain' ? HEAVY_LEGS(lv) : LEGS(lv);
   return {
     id,
     weekOf,
     date,
     kind: 'strength',
     type: 'strength',
-    title: which === 'legs' ? { en: 'Strength A: legs' } : { en: 'Strength B: upper body & core' },
+    title: which === 'legs' ? { en: 'Strength A: legs' } : which === 'upper2' ? { en: 'Strength C: arms, back & shoulders' } : { en: 'Strength B: upper body & core' },
     details: [
       which === 'legs' && (lv === 'build' || lv === 'maintain')
         ? { en: '{sets} sets, heavy enough that at most two more clean reps were left. 2 min rest. After the run or in the evening.', vars: { sets: SETS[lv] } }
-        : { en: '{sets} rounds, 60–90 s rest between exercises. Then 10 min mobility.', vars: { sets: SETS[lv] } },
+        : which === 'upper2'
+          ? { en: '{sets} rounds in the morning, 60–90 s rest. The last two reps should be hard but clean.', vars: { sets: SETS[lv] } }
+          : { en: '{sets} rounds, 60–90 s rest between exercises. Then 10 min mobility.', vars: { sets: SETS[lv] } },
       ...(lv === 'light' ? [{ en: 'Light week: one round, no fatigue.' }] : []),
     ],
-    minutes: lv === 'light' ? 15 : SETS[lv] === 3 ? 35 : 25,
+    minutes: lv === 'light' ? 15 : (SETS[lv] === 3 ? 35 : 25) - (which === 'upper2' ? 5 : 0),
     exercises,
   };
 }
@@ -581,7 +593,7 @@ const mobilitySession = (id: string, weekOf: string, date: string): PlannedSessi
 
 /**
  * The planned sessions of one week (Mon–Sun). Pattern: Tue quality + legs, Wed easy, Thu mobility, Fri easy + strides + upper body, Sun long;
- * with mondayStart: Mon easy + upper body, Wed quality + legs. Ids keep the names of the first pattern, so changes stay attached.
+ * with mondayStart: Mon easy, Tue upper body, Wed quality + legs, Thu second upper body, Fri easy, Sat mobility, Sun long. Ids keep the names of the first pattern, so changes stay attached.
  */
 export function planWeek(s: SeasonWeek, weekIdx: number): PlannedSession[] {
   const w = s.weekOf;
@@ -589,8 +601,8 @@ export function planWeek(s: SeasonWeek, weekIdx: number): PlannedSession[] {
   const shift = !!s.mondayStart && ['return', 'base', 'specific', 'taper', 'race'].includes(s.phase) && (s.phase !== 'race' || !s.race || daysBetween(w, s.race.date) === 6);
   const DAYS = shift ? [0, 2, 0, 3, 4, 5, 6] : [0, 1, 2, 3, 4, 5, 6];
   const day = (i: number) => addDays(w, DAYS[i]);
-  /** Upper body: Friday, or Monday next to the easy run. */
-  const upperDay = shift ? w : day(4);
+  /** Upper body: Friday, or Tuesday when that is a day without a run. */
+  const upperDay = shift ? addDays(w, 1) : day(4);
   const run = (i: number, type: WorkoutType, title: Txt, blocks: Block[], details: Txt[]): PlannedSession => ({
     id: `${w}-${WEEKDAY[i]}-run`,
     weekOf: w,
@@ -660,7 +672,7 @@ export function planWeek(s: SeasonWeek, weekIdx: number): PlannedSession[] {
       km: RACE_KM[s.race.distance],
       blocks: [{ kind: 'main', reps: 1, work: { intensity: ri, km: RACE_KM[s.race.distance] } }],
     });
-    if (lv.upper && raceDay > 3) out.push(strengthSession(`${w}-tue-strength`, w, shift ? w : day(1), 'upper', lv.upper));
+    if (lv.upper && raceDay > 3) out.push(strengthSession(`${w}-tue-strength`, w, shift ? upperDay : day(1), 'upper', lv.upper));
     out.push(mobilitySession(`${w}-thu-mobility`, w, day(Math.min(3, Math.max(0, raceDay - 2)))));
     return sortSessions(out);
   }
@@ -700,8 +712,10 @@ export function planWeek(s: SeasonWeek, weekIdx: number): PlannedSession[] {
     );
   } else out.push(run(6, 'long', { en: 'Long run' }, [{ kind: 'main', reps: 1, work: { intensity: 'long', km: long } }], [longTxt]));
   if (lv.legs) out.push(strengthSession(`${w}-tue-strength`, w, day(1), 'legs', lv.legs));
-  out.push(mobilitySession(`${w}-thu-mobility`, w, day(3)));
+  const second = shift && !!lv.upper && s.phase !== 'taper';
+  out.push(mobilitySession(`${w}-thu-mobility`, w, day(second ? 5 : 3)));
   if (lv.upper) out.push(strengthSession(`${w}-fri-strength`, w, upperDay, 'upper', lv.upper));
+  if (second && lv.upper) out.push(strengthSession(`${w}-thu-strength`, w, day(3), 'upper2', lv.upper));
   return sortSessions(out);
 }
 
