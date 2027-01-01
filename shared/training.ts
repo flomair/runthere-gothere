@@ -443,7 +443,7 @@ function strengthLevel(s: SeasonWeek): { legs: Level | null; upper: Level | null
       // no leg session in the last 5 days before a race
       return { legs: null, upper: 'light' };
     case 'recovery':
-      return { legs: s.weeksToRace !== undefined && s.km < 18 ? null : 'intro', upper: 'intro' };
+      return { legs: s.km < 22 ? null : 'intro', upper: 'intro' };
     case 'holiday':
       return { legs: null, upper: 'intro' };
     case 'maintain':
